@@ -149,3 +149,10 @@ El archivo `opencode-worker-preflight-readonly.v2.2.ps1` recuperado de Bibliotec
 - Material histórico: recuperado, útil como contexto, no como evidencia contemporánea.
 - Diagnóstico del PC/Ollama: no ejecutado.
 - Próximo paso exacto: ubicar el checkout local o la ruta/commit/repositorio que contiene los cinco informes M-01; verificar hashes y leerlos completos antes de preparar la prueba de autonomía Ollama. No reconstruir ni reemplazar informes originales con fragmentos históricos.
+
+
+## Capacidad reutilizable — misión de recuperación local M-01 (2026-12-06)
+
+Se creó y releyó desde GitHub la misión `out/integracion_modelos/MISION_RECUPERAR_M01_LOCAL_SOLO_LECTURA_2026-12-06.md` (blob SHA `574daab2514cca94f1236f7e5ad38f96d0692765`). Define búsqueda por nombres exactos dentro de rutas históricas conocidas, exclusión de directorios pesados, SHA-256, branch/HEAD/status y tracking Git. No escanea el disco completo ni cambia de branch, no hace fetch/pull, no ejecuta modelos/scripts ni modifica archivos. Si no encuentra checkout o hay versiones duplicadas, debe detenerse y reportar.
+
+Esta misión deja una capacidad reutilizable para localizar los originales sin sustituirlos por reconstrucciones. La siguiente etapa, una vez recibido su receipt, será verificar hashes y leer los documentos completos antes de auditar benchmark/autonomía.
