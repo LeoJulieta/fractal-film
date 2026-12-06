@@ -128,3 +128,24 @@ El flujo de worker OpenCode Task conserva su registro independiente:
 - Blob SHA recuperado en esta sesión: `b8180a19f226ccdf0bc2f2ed6cb70a5a85b1b831`
 
 Ese documento sigue siendo la fuente de verdad para el preflight v2.2, harness, misión local y contrato de recepción de receipt. Este registro de `fractal-film` conserva el estado Ollama/modelos y las dependencias entre ambos flujos sin fusionar sus criterios de aceptación.
+
+
+## Addendum — recuperación de originales M-01 y auditoría del preflight encontrado (2026-12-06)
+
+### Búsqueda de los informes M-01
+Se amplió la recuperación en GitHub y Biblioteca:
+- La carpeta `out/integracion_modelos/` consultada en `main` devolvió HTTP 404.
+- La búsqueda de código de GitHub para `M01_AUDITORIA_OLLAMA` y `M01_BENCHMARK_AUTONOMIA` no devolvió coincidencias en el repositorio consultado.
+- Las ramas visibles de `fractal-film` son `main` y `docs/continuidad-ollama-2026-12-06`; no se encontró una rama M-01 en la consulta realizada.
+- La búsqueda de Biblioteca por los nombres `INFORME_AUDITORIA_ENTORNO.md`, `CATALOGO_PROVEEDORES_MODELOS_GRATUITOS.md`, `INTEGRACION_DEEPSEEK_MIMO.md`, `REGISTRO_MODELOS_OPENCODE.md`, `ROUTER_MULTIPROVEEDOR.md`, `M01_AUDITORIA_OLLAMA.md`, `M01_BENCHMARK_AUTONOMIA.md` y `M01_DECISIONES_Y_BLOQUEOS.md` no recuperó esos originales.
+
+Esto no demuestra inexistencia en el checkout local, otra ruta no indexada o un repositorio distinto. Se recuperaron materiales históricos de Biblioteca (`auditoria_opencode.txt` y `Texto pegado (2).txt`) con registros de noviembre sobre Kaggle T4 x2, router :1100, Ollama local y endpoint efímero. Son antecedentes históricos, no sustituyen los informes M-01 originales ni verifican el estado actual.
+
+### Separación de flujos
+El archivo `opencode-worker-preflight-readonly.v2.2.ps1` recuperado de Biblioteca pertenece al preflight del worker OpenCode Task, no al diagnóstico de Ollama/modelos. Se auditó en el repositorio independiente `LeoJulieta/infraestructura-ia-inventario`; el resultado queda registrado en `HERRAMIENTAS/opencode-preflight/AUDITORIA_ESTATICA_PREFLIGHT_V2.2_2026-12-06.md`. No mezclar sus hallazgos ni su gate de ejecución con la auditoría M-01.
+
+### Estado y siguiente paso
+- Informes M-01 originales: **NO RECUPERADOS**; búsqueda ampliada sin coincidencias en las fuentes consultadas.
+- Material histórico: recuperado, útil como contexto, no como evidencia contemporánea.
+- Diagnóstico del PC/Ollama: no ejecutado.
+- Próximo paso exacto: ubicar el checkout local o la ruta/commit/repositorio que contiene los cinco informes M-01; verificar hashes y leerlos completos antes de preparar la prueba de autonomía Ollama. No reconstruir ni reemplazar informes originales con fragmentos históricos.
