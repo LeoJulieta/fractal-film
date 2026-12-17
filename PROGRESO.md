@@ -1,7 +1,7 @@
 # PROGRESO — fractal-film
 
 > **Documento de arranque autónomo.** Si estás en una sesión NUEVA: lee este
-> archivo, inspecciona los archivos listados abajo, y continúa desde el
+> archivo, inspepciona los archivos listados abajo, y continúa desde el
 > checklist. Todo el código vive en disco; nada depende de una conversación
 > previa.
 
@@ -16,6 +16,199 @@ Seguí el checklist en orden bajo el protocolo: 1 turno = 1 unidad de trabajo,
 con reporte corto (qué hice / qué verifiqué / qué sigue). No reesbas archivos
 existentes sin leerlos.
 ```
+
+---
+
+# ESTADO ACTUAL — 2026-12-01/02 (leer esto primero)
+
+> Resumen ejecutivo para retomar sin leer toda la bitácora.
+> Memoria completa: `BITACORA_VIVA.md` (UTF-8 válido, reparado 2026-12-01).
+> Reglas: `REGLAS.md` · Crítico: `BITACORA_CRITICA.md`.
+
+## M-17 COMPLETADA (2026-12-08/09) — validación estadística de A08 v1.6.0
+- **Veredicto: APTO CON LIMITACIONES.** Todo en `out/integracion_modelos/M17/`.
+- 3 conjuntos separados: regresión 60 (M-16), validación 55 y holdout ciego 55 = **170 workflows**
+  (110 adversariales nuevos), hashes congelados en `artifacts/congelacion_fase1.json`.
+- Métricas binarias perfectas en los 3 conjuntos (TP/FP/TN/FN: 30/0/30/0, 30/0/25/0, 28/0/27/0),
+  precisión/recall/F1/TNR = 1.0 con IC 95% Wilson (inferiores 0.8668–0.8865). **No es garantía
+  universal** (corpus sintético, n chico).
+- Acuerdo a nivel de hallazgo 152/170 (89.4%): 18 discrepancias clasificadas en
+  `M17_DISCREPANCIAS.md` (10 regex `require` heredada de A07, 5 f-string del corpus de A08,
+  3 error de etiquetado M-17). Baseline **no** corregido (hash `906c55f1…` intacto).
+- Revisión independiente real: DeepSeek 10/10 y MiMo 10/10 sobre muestra ciega (reveal 10/10 ambos).
+- Verificación independiente **17/17 PASS** (`scripts/m17_verificar_independiente.py`);
+  manifiesto **206 OK, 0 FALLO**; receipt 1/1 PASS.
+- Límite clave: el holdout es ciego para el proceso de ejecución (V06/V07 verificables) pero el
+  mismo coordinador preparó las etiquetas → no se declara "validación ciega" absoluta.
+
+## M-18 COMPLETADA (2026-12-09) — ejecutor integral A06 → A07
+- **Veredicto: APTO CON LIMITACIONES.** Todo en `out/integracion_modelos/M18/`.
+- **Ejecutor CLI:** `out/integracion_modelos/M18/cli/ejecutor_auditoria.py` — recibe workflow JSON
+  de n8n, corre A06+A07, consolida hallazgos sin duplicar lógica, genera informe MD + receipt +
+  manifiesto SHA-256. No modifica originales A06/A07/A08.
+- **Pruebas E2E (FASE C):** 61/61 OK (100%), 0 errores de contrato, 0 duplicados.
+- **Reproducibilidad (FASE D):** 10/10 idénticos en 2 ejecuciones.
+- **Manifiesto:** 19 OK, 0 FALLO (`MANIFIESTO_SHA256.txt` verificado con `verificar_manifiesto.py`).
+- **Revisión cooperativa:** NO DISPONIBLE (límite créditos OpenCode para DeepSeek/MiMo;
+  Ollama local sin respuesta válida). Documentado como "no disponible", no se fingió colaboración.
+- **Baseline intacto:** A06 `019e467e…`, A07 `834fc522…`, A08 `906c55f1…` sin modificar.
+- **Costo USD 0, sin n8n, sin push, sin credenciales.** Registrado en BITACORA_VIVA.md.
+
+## M-19 COMPLETADA (2026-12-09) — ejecutor portable A06 → A07
+- **Veredicto: APTO CON LIMITACIONES.** Todo en `out/integracion_modelos/M19/`.
+- **Ejecutor portable:** `out/integracion_modelos/M19/distribucion/cli/ejecutor_auditoria_portable.py` —
+  busca módulos A06/A07 relativo a su propia ubicación (no 5 niveles arriba del repo).
+  Puede ejecutarse desde cualquier workspace.
+- **Distribución autocontenida:** `distribucion/` con cli/, modulos/ (A06+A07 copiados), schemas/,
+  corpus/ (ejemplo_workflow.json), docs/.
+- **Probado desde workspace aislado:** `workspace_prueba/` — 7 hallazgos (1C/4A/2I),
+  errores manejados (JSON malformado, archivo inexistente, sin nodos).
+- **Reproducibilidad:** hashes de contenido idénticos en 2 ejecuciones (`63e4f2e4…`).
+- **Manifiesto:** 15 OK, 0 FALLO (`MANIFIESTO_SHA256.txt` verificado).
+- **Alcance explícito A06+A07:** No se afirma integración de A08 (no participa en el ejecutor).
+- **Costo USD 0, sin n8n, sin push, sin credenciales.** Registrado en BITACORA_VIVA.md.
+- No se inició M-20 (según directiva M-19 sección 12).
+
+## M-19.1 COMPLETADA (2026-12-09) — cierre de evidencia portabilidad/seguridad/independencia
+- **Veredicto: APTO CON LIMITACIONES.** Todo en `out/integracion_modelos/M19_1/`.
+- **5 documentos:** DISCREPANCIAS, PRUEBAS_SEGURIDAD, INTEGRIDAD, INDEPENDENCIA, DECISION.
+- **7 pruebas de seguridad** desde workspace limpio (todas PASS o DOCUMENTADO): JSON vacío, caracteres especiales, ruta ../, ruta absoluta salida, escritura fuera workspace, directorio salida inexistente, integridad de entrada.
+- **Manifiesto:** 5 OK, 0 FALLO (`MANIFIESTO_SHA256.txt` verificado).
+- **Receipt:** `receipts/m191_receipt.json` con baselines verificados.
+- **Independencia parcial:** hashes independientes (SHA-256), contenido de hallazgos depende del ejecutor.
+- **Baselines intactos:** A06 `019e467e…`, A07 `834fc522…`, A08 `906c55f1…` sin modificar.
+- **Costo USD 0, sin n8n, sin push, sin credenciales.** Registrado en BITACORA_VIVA.md.
+- Listo para revisión de ChatGPT antes de autorizar M-20.
+
+## M-20 PREPARADA (bloqueada por insumo) — Piloto controlado de auditoría sobre workflow real anonimizado
+- **Veredicto: BLOQUEADA POR INSUMO.** Todo en `out/integracion_modelos/M20/`.
+- **ChatGPT autorizó M-20** tras revisar M-19.1, pero requiere workflow n8n real anonimizado del usuario (no se inventa ni busca privado).
+- **8 documentos creados** (regla acumulativa - cada uno deja capacidad reutilizable):
+  - `M20_PREFLIGHT.md` — Documentación de continuidad, baselines verificados, reglas de autorización
+  - `M20_ANONIMIZACION_Y_PRIVACIDAD.md` — Procedimiento reutilizable de anonimización + preflight (checklist, reglas de seguridad, plantilla de workflow)
+  - `M20_RESULTADO_AUDITORIA.md` — Formato normalizado de hallazgos, casos de regresión, medición de calidad del auditor
+  - `M20_REVISION_HUMANA.md` — Mecanismo de revisión humana independiente (clasificación: Confirmado/Probable/Falso positivo/Requiere contexto externo/No verificable)
+  - `M20_DISCREPANCIAS.md` — Formato normalizado de discrepancias ejecutor vs humano
+  - `M20_REPRODUCIBILIDAD.md` — Medición de calidad del auditor (precisión, recall, F1, TNR a lo largo del tiempo)
+  - `M20_LIMITACIONES.md` — Limitaciones técnicas y de alcance
+  - `M20_DECISION.md` — Veredicto final (bloqueada por insumo)
+- **Script de preflight reutilizable:** `out/integracion_modelos/M20/preflight_validar_workflow.py` (compila OK) — valida JSON, detecta secretos, calcula SHA-256 de entrada
+- **Manifiesto:** 8 OK, 0 FALLO (`MANIFIESTO_SHA256.txt` verificado)
+- **Capacidades reutilizables dejadas:** procedimiento de anonimización, formato normalizado de hallazgos, mecanismo de revisión humana, formato de discrepancias, medición de calidad del auditor, casos de regresión, script de preflight
+- **Baselines intactos:** A06 `019e467e…`, A07 `834fc522…`, A08 `906c55f1…` sin modificar
+- **Costo USD 0, sin n8n, sin push, sin credenciales.** Registrado en BITACORA_VIVA.md.
+- **Siguiente paso:** Usuario debe proporcionar workflow n8n real anonimizado para desbloquear ejecución de fases 2-5.
+
+## Router LLM `:1100` — OPERATIVO
+- Iniciar: `python scripts\llm-router.py --port 1100`
+- Verificar: `Invoke-WebRequest localhost:1100/health` (esperado HTTP 200)
+- Health actual: **kaggle=listo, gemini=listo, ollama=listo**
+  (groq=sin-clave, colab=sin-url).
+- Failover: `kaggle → groq → gemini → colab → ollama`, con detección de
+  errores reintentables ITPM/size ("too large", "token limit", "ITPM",
+  "maximum context") — un 400 de Groq saltea al siguiente backend.
+- Modelo Gemini: **gemini-3.8-flash** (gemini-2.5-flash ya no existe).
+- Kaggle backend: lee `out/kaggle/llm-endpoint.json` (URL tunel + token),
+  timeout 120s, agrega `/v1` a rutas dynamic, warm-up + `keep_alive=-1`
+  vía `scripts/fijar_modelo_kaggle.py`.
+
+## Claves (`.env`)
+- `GEMINI_API_KEY` → presente, verificada ("listo" en /health).
+- `BYBIT_API_KEY` / `BYBIT_API_SECRET` → presentes, `BYBIT_TESTNET=true`
+  (cero riesgo: solo testnet, sin retiros).
+- `GROQ_API_KEY` → **sin clave** (opcional; el failover la saltea).
+- Verificación: `python scripts\verificar_claves.py`.
+
+## Subagentes: 12 COMPLETADOS (costo $0, modo demo)
+- **5 estrategias originales**: Fiverr IA, comercios locales, productos
+  digitales, Clickworker, monitoreo/arbitraje demo.
+- **7 mejora continua** (ecosistema): mejorador_productos,
+  alternativas_gratuitas, mejorador_comercios, generador_multimedia,
+  escaneo_oportunidades, conector_github, retroalimentador_general.
+- Salida consolidada: **`out/mejoras/` = 69 archivos** (planes, rankings,
+  precios, mejoras v2, código actualizado, estrategias YouTube…).
+
+## Entregables verificados en disco (con conteo)
+| Carpeta | Contenido |
+|---|---|
+| `out/contacto_frio/` | **20 contactos** (15 peluquería + 5 dentista, Madrid) en 55 archivos de lotes |
+| `out/mockups/` | **39 archivos** (HTML + PNG demo-first por comercio) |
+| `out/bybit_demo/` | **6** (estrategias_avanzadas, plan_operaciones, gestión_riesgo, mejoras…) |
+| `out/multimedia/` | **7** (audio WAV, guion, SRT, PNG CTA, análisis herramientas) |
+| `out/productos/` | **58** · `out/ofertas/` = **90** (26 dolores → producto + oferta) |
+| `out/mejoras/` | **69** (12 subagentes) |
+| `out/youtube_kit/` | **9** (VIDEO_1_short/: guion, 5 títulos CTR, descripción, 27 tags, SRT, pasos de subida; PLAN_30_DIAS_RESUMEN.md — 19 Shorts + 7 largos) |
+| `out/film.mp4` | Película entregada (1350 frames, 45 s, audio integrado) |
+
+## Scripts nuevos (2026-12-01)
+- `scripts/youtube_monitor_agent.py` — monitoreo YouTube con
+  **yt-dlp + whisper + ffmpeg, todos instalados y verificados**.
+- `scripts/bybit_estrategias_demo.py` — estrategias demo Bybit testnet.
+- `scripts/ecosistema_mejora.py` — orquestador de los 7 subagentes de
+  mejora continua (uso: `--ejecutar <nombre_subagente> --objeto "<tema>"`).
+
+## Reparaciones de integridad (2026-12-01)
+- `BITACORA_VIVA.md` era UTF-8 inválido (bytes cp1252 sueltos) → reparado
+  con `scripts/_fix_bitacora_encoding.py`; **respaldo `.bak_cp1252`**.
+  La herramienta `edit` vuelve a funcionar sobre él.
+- `scripts/registrar.ps1` fixeado: **verifica la escritura antes de imprimir
+  "REGISTRADO"** (fallback .NET UTF8 sin BOM; exit 1 si falla).
+  Uso: `powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\registrar.ps1 -Tipo avance -Mensaje "..."` (mensaje ASCII).
+
+## Dinero (honestidad)
+- **Ganancia real: $0.00.** Los $575.1459 que muestra `profit_tracker.py`
+  son **DEMO/simulación**, no dinero real. Cualquier reporte debe distinguir
+  demo vs real.
+
+## Automatizaciones activas
+- `pipeline-auto-arbitraje` (ID `aut_2315a5ddf001FmJBxG3jEIhRBa`): corre
+  `pipeline_auto.py` **cada 1 h** (arb → scheduler → profit → IA → resumen).
+- `watchdog-llm-kaggle` (ID `aut_231c82763001uVM6GG9AmjNSP8`): cron
+  `0 */6` (cada 6 h, America/Argentina/Buenos_Aires), corre
+  `llm-watchdog --once`, expira 2026-12-31.
+
+## Kaggle
+- **3/3 pushes agotados hoy** (ventana móvil 24 h, ETAPA 3) — no hacer push
+  hasta que libere cupo.
+- El kernel LLM puede seguir vivo: endpoint en `out/kaggle/llm-endpoint.json`
+  (`ep_alive` flag). Si está vivo, NO relanzar kernel.
+
+## Errores conocidos pendientes
+- **Ninguno crítico.**
+- Gemini 503 "Service Untransitorio" → transitorio de Google en tier
+  gratuito; el failover lo cubre (kaggle/ollama responden).
+- Groq sin clave (opcional, no bloquea).
+
+## Cómo retomar (comandos clave)
+```powershell
+cd "C:\Users\Usuario\Documents\Proyecto predeterminado\fractal-film"
+# Router LLM
+python scripts\llm-router.py --port 1100
+Invoke-WebRequest localhost:1100/health
+# Pipeline automático (5 pasos manuales)
+python scripts\pipeline_auto.py
+# Claves
+python scripts\verificar_claves.py
+# Prospección (1 comando)
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\iniciar-primer-centavo.ps1 -Ciudad "Madrid" -Tipo "peluqueria"
+# Registro en bitácora
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\registrar.ps1 -Tipo avance -Mensaje "..."
+```
+
+## Siguientes pasos (pendientes del USUARIO — acciones manuales)
+1. **Clickworker**: registrarse, completar tests, tomar tareas
+   (`out/clickworker_plan.md`; `task_scheduler.py` respeta 20 min/tarea).
+2. **Fiverr**: publicar gig `agente_ia` (`out/fiverr_plan_agente_ia.md`,
+   paquetes $10/$35/$75).
+3. **Comercios**: mandar los 20 contactos de `out/contacto_frio/`
+   (máx 15/día; ver `out/comercios_plan_contacto.md`).
+4. **Gumroad**: subir top 3 productos (`out/productos_top3.md`).
+5. Elegir oportunidad top de `out/mejoras/ranking_redes.md` o
+   `out/mejoras/ranking_viabilidad.md`.
+
+---
+
+# PARTE HISTÓRICA — Proyecto película (fractal-film)
 
 ## Protocolo de trabajo (acordado con el usuario)
 - **1 turn = 1 unidad concreta** + reporte corto al final.
@@ -60,10 +253,9 @@ existentes sin leerlos.
 | `src/Main.tsx` | ✅ | Ahora sí: `<GLCanvas scene={filmScene}>` (dejó de ser el test) |
 | `src/Root.tsx` | ✅ | durationInFrames=1350, fps 30, 1920×1080 |
 | `src/lib/filmScene.ts` | ✅ | Escena: scene→FBO lineal→present→pantalla, lee cameraAt/worldAt de timeline |
-| `src/shaders/world1.ts` | ✅ | Prueba mandelbulb (superada por film.ts, queda como referencia) |
 | `PROGRESO.md` | ✅ | este archivo |
 
-## Decisiones de diseño (Fase 2 — pipeline, aún no escrita)
+## Decisiones de diseño (Fase 2 — pipeline)
 - Passes por frame: **scene(FBO lineal 1920×1080) → bright(umbral 0.6, media) →
   blurH → blurV(cuarto) → composite(scene+bloom+aberración+viñeta+gamma) →
   FXAA+grano → pantalla**.
@@ -114,7 +306,7 @@ existentes sin leerlos.
       blanco cálido (`mix(edgeCol,vec3(1),0.45)`), emisión 0.70, rim*rim. Ahora
       es un túnel de cristal perlado con filamentos incandescentes (out/w1_post.png)
 
-### Fase 3 — Audio (EN PROCESO)
+### Fase 3 — Audio (HECHO ✅)
 - [x] **TTS = Kokoro-82M instalado y verificado** (Python 3.12 + `.venv-kokoro`,
       español `lang_code='e'`, voces `em_alex` masc / `ef_dora` fem). 1.35× realtime en CPU
 - [x] `scripts/generate-voices.py`: las 4 frases → `out/audio/voice{1..4}.wav` (24 kHz,
@@ -128,7 +320,7 @@ existentes sin leerlos.
 - [x] Potenciación verificada (CPU i5-14400F, 7.8 GB RAM, 105 GB libre, GPU 210/WARP); nube gratuita (Colab/GPU) como fallback documentado
 - [x] Render completo `out/film.mp4` entregado (1350 frames, 45 s, 1.94 MB, h264, audio integrado)
 
-### Fase 4 — Composición final
+### Fase 4 — Composición final (PENDIENTE — única fase abierta de la película)
 - [ ] Textos: apertura mínima + tarjeta final (google-fonts, delayRender en Main)
 - [ ] Typecheck + stills de control + verify audio
 - [ ] Render completo → out/film.mp4 → ffprobe (duración/fps/audio) → entrega
@@ -146,7 +338,7 @@ existentes sin leerlos.
 - W2 monolitos: [690,960) · morph [960,1020) → W3
 - W3 mar/agujas: [1020,1350)
 
-## Comandos útiles
+## Comandos útiles (película)
 ```powershell
 cd "C:\Users\Usuario\Documents\Proyecto predeterminado\fractal-film"
 $env:Path = [System.Environment]::GetEnvironmentVariable("Path","Machine") + ";" + [System.Environment]::GetEnvironmentVariable("Path","User")
@@ -168,6 +360,7 @@ npx.cmd remotion render src/index.ts Main out/film.mp4
 - Escena sale LINEAL; el tonemap (ACES) + contraste/sat van en el composite de
   post, NO en el shader de escena (evita doble tonemap y control por frame).
 
+---
 
 ## Estado 2026-10-30 — Pipeline "PC como mando, nube como músculo" (IMPLEMENTADO)
 
@@ -195,3 +388,59 @@ con `powershell.exe -NoProfile -ExecutionPolicy Bypass -File`.
 
 Medición de PC (2026-10-30): i5-14400F 10C/16T OK; RAM 7.84 GB (cuello de botella);
 GPU 210 WARP (nunca render local pesado); disco C: 95 GB libres.
+
+---
+
+## Estado 2026-12-01 — Proyecto "Primer Centavo" (Categoría E, costo $0)
+
+Plan maestro: `COMO_CONSEGUIR_EL_PRIMER_CENTAVO.md` (3 rutas con fuentes).
+Memoria viva: `BITACORA_VIVA.md` (leer antes de continuar).
+
+### Pipeline de prospección — CONSTRUIDO Y VERIFICADO (1 comando)
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\iniciar-primer-centavo.ps1 -Ciudad "Madrid" -Tipo "peluqueria"
+```
+| Paso | Script | Verificación |
+|---|---|---|
+| Escaneo OSM sin web + con teléfono | `escaner_comercios.py --con-contacto` | ✅ Madrid: peluquería 15, cafetería 5, pizzería 5 |
+| Mockups demo-first HTML + PNG | `generador_mockup.py --png` (Edge headless) | ✅ 15+15, PNG revisado visualmente |
+| Contactos ritmo humano (15/día, pausas 90-300 s, 3 toques) | `generador_contacto_frio.py` | ✅ end-to-end, mensajes en pasado con mockup |
+| Gig Fiverr IA (mejor ratio +938%) | `gig_generator_fiverr.py --servicio agente_ia` | ✅ JSON UTF-8 en `out/gigs_fiverr_generados.json` |
+
+Errores ya corregidos (no repetir): sintaxis Overpass `["a"|"b"]` NO válida
+(usar líneas separadas en unión); `;` = AND en tags; alias OSM en inglés
+(`dentist`, no `dentista`); consola cp1252 → `safe_print`/`PYTHONIOENCODING=utf-8`.
+
+### Kaggle LLM (nube gratis, qwen3:32b en T4) — ✅ OPERATIVO (2026-12-01)
+- **End-to-end verificado**: `localhost:1100/v1/chat/completions` → tunel →
+  proxy Bearer → Ollama T4 → `qwen3:32b` responde (15.1s, `KAGGLE_OK`).
+- Push #3 exitoso: warm-up + auth 401 + autotest real sin reintentos.
+- `scripts/fijar_modelo_kaggle.py` fija el modelo (`keep_alive=-1`) para que
+  Ollama no lo descargue a los 5 min. Repetir si el kernel se relanza.
+- Router: backend kaggle habilitado, `/v1` agregado a backends dynamic,
+  timeout 120s, envía `Authorization: Bearer <token>` desde llm-endpoint.json.
+- Lecciones: CLI 2.2.5 `kernels logs` da vacío en RUNNING → usar `-f`;
+  qwen3 en modo thinking consume max_tokens → pedir >=600.
+- Límite ETAPA 3: 3/3 intentos usados hoy (ventana móvil 24h).
+- Router: failover automático agregado para errores de token/size (ITPM, "too large", "token limit", "maximum context") — antes solo saltaba 429/5xx; ahora un 400 de Groq ITPM saltea a Kaggle/Ollama automáticamente.
+- Gemini: GEMINI_API_KEY agregada en .env y verificada ("listo" en /health). Modelo actualizado a gemini-3.8-flash (gemini-2.5-flash ya no existe en el catálogo de Google).
+
+### Errores resueltos (2026-12-01)
+| Error | Causa | Solución |
+|---|---|---|
+| "No cookie auth credentials found" | No proviene del proyecto; algún cliente intenta login con cookies de navegador | El router usa API keys (`GROQ_API_KEY`, `GEMINI_API_KEY`) o Bearer token dinámico (Kaggle/Colab). Nunca cookies. Usar API keys o dejar que el router gestione el Bearer. |
+| Groq ITPM: "Request too large ... Limit 7000, Requested 55824" | Tier gratuito on_demand limita a 7000 tokens/min de entrada | `try_backend()` detecta "too large"/"token limit"/"ITPM"/"maximum context" y hace failover automático al siguiente backend. |
+| BITACORA_VIVA UTF-8 inválido (byte 44987) | 14 bytes cp1252 sueltos; `edit` no podía escribir | `scripts/_fix_bitacora_encoding.py` (surrogateescape → cp1252 → UTF-8), respaldo `.bak_cp1252` |
+| registrar.ps1 imprimía "REGISTRADO" con fallo de escritura | Add-Content fallaba sin detener el script | Fix: verifica escritura antes de imprimir (fallback .NET UTF8 sin BOM, exit 1 si falla) |
+
+### Rutas al primer centavo (documentadas, costo $0)
+- `out/clickworker_plan.md` · `out/fiverr_plan_agente_ia.md` ·
+  `out/productos_top3.md` · `out/comercios_plan_contacto.md` ·
+  `out/monitoreo_resumen.md` · `COMO_CONSEGUIR_EL_PRIMER_CENTAVO.md`
+- Rankings de oportunidades: `out/mejoras/ranking_viabilidad.md`,
+  `out/mejoras/ranking_redes.md` (empate #1: Custom GPT y propuestas anti-IA).
+
+---
+
+*Actualizado: 2026-12-01/02 — sección ESTADO ACTUAL agregada al inicio.*
+*Actualizaciones previas del histórico: 2026-10-30 (nube), 2026-12-01 (primer centavo).*

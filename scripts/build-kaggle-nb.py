@@ -1,5 +1,14 @@
 # -*- coding: utf-8 -*-
-"""Genera scripts/kaggle-film.ipynb validando JSON con json.dump (BITACORA_CRITICA.md regla 3)."""
+"""Genera scripts/kaggle-film.ipynb validando JSON con json.dump (BITACORA_CRITICA.md regla 3).
+
+v3 (2026-11-01): tras diagnostico del run 4 (cancelado a los 90 min con logs mudos):
+  - render intenta GPU REAL ('angle-egl' sobre T4) y cae a 'swangle' si falla,
+  - sin '| tail' en celdas criticas -> progreso EN VIVO en logs del kernel,
+  - sonda nvidia-smi para probar que el T4 esta realmente ahi.
+v2 (2026-10-30): notebook AUTONOMO — clona el repo publico de GitHub en vez de esperar
+un zip subido manualmente. Pipeline: git clone -> npm install -> render T4 -> film.mp4
+en /kaggle/working/ (descargable como output del kernel).
+"""
 import json
 import os
 
@@ -14,44 +23,53 @@ def md_cell(src):
 
 cells = [
     md_cell(
-        "# Fractal Film — Render en Kaggle (gratis, GPU)\n"
-        "Prioridad: nube gratuita > PC local (REGLAS.md). En Kaggle: **Settings → Accelerator → GPU (T4 x2 o P100)**.\n"
-        "Flujo: subir `fractal-film.zip` a `/kaggle/working/` (botón 'Add data' o arrastrar) → Ejecutar todas → descargar de la pestaña **Output**."
+        "# Fractal Film — Render AUTONOMO en Kaggle (gratis, GPU T4)\n"
+        "Sin subidas manuales: clona el repo publico `LeoJulieta/fractal-film` desde GitHub.\n"
+        "Disparado por `scripts/kaggle_auto.py` (local) o manualmente con **Run all**.\n"
+        "Prioridad: nube gratuita > PC local (REGLAS.md regla 3)."
     ),
     code_cell(
-        "# 1. Verificar zip subido en /kaggle/working\n"
-        "!ls -l /kaggle/working/fractal-film.zip 2>/dev/null || echo 'SUBE fractal-film.zip a /kaggle/working (Add data > Upload files)'"
+        "# 1. Preflight de red + cloner el repo publico con reintentos\n"
+        "#    (run 1: 'Could not resolve host: github.com' — DNS fallo pese a enable_internet=true)\n"
+        "!echo '--- probe de red ---'\n"
+        "!cat /etc/resolv.conf || true\n"
+        "!getent hosts github.com || echo 'DNS github.com FALLO'\n"
+        "!curl -sS -m 10 -o /dev/null -w 'HTTP github=%{http_code}\\n' https://github.com || echo 'curl github FALLO'\n"
+        "!echo '--- clone (5 intentos) ---'\n"
+        "!for i in 1 2 3 4 5; do rm -rf /kaggle/working/fractal-film && git clone --depth 1 https://github.com/LeoJulieta/fractal-film.git /kaggle/working/fractal-film && break || { echo \"intento $i fallo\"; sleep 15; }; done\n"
+        "!ls /kaggle/working/fractal-film/src/index.ts || echo 'ERROR: clone fallo tras 5 intentos'"
     ),
     code_cell(
-        "# 2. Descomprimir proyecto\n"
-        "!rm -rf /kaggle/working/fractal-film\n"
-        "!mkdir -p /kaggle/working/fractal-film\n"
-        "!unzip -q /kaggle/working/fractal-film.zip -d /kaggle/working/fractal-film\n"
-        "!ls /kaggle/working/fractal-film/src/index.ts 2>/dev/null || echo 'ERROR: src/index.ts no encontrado. Verifica la estructura del zip (debe contener la carpeta del proyecto).'"
+        "# 2. Node.js (incluido en las imagenes de Kaggle)\n"
+        "!node --version && npm --version || (apt-get update -qq && apt-get install -y -qq nodejs npm > /dev/null && node --version)"
     ),
     code_cell(
-        "# 3. Node.js (incluido en las imágenes de Kaggle)\n"
-        "!node --version && npm --version || (echo 'Instalando node...' && apt-get update -qq && apt-get install -y -qq nodejs npm > /dev/null && node --version)"
+        "# 3. Dependencias del proyecto (requiere internet ON en metadata del kernel)\n"
+        "#    SIN '| tail': si npm falla, el error completo debe verse en los logs (diagnostico).\n"
+        "!cd /kaggle/working/fractal-film && npm install --no-audit --no-fund"
     ),
     code_cell(
-        "# 4. Dependencias del proyecto (nube, cero carga local)\n"
-        "!cd /kaggle/working/fractal-film && npm install --no-audit --no-fund 2>&1 | tail -n 3"
+        "# 4. Audio verificado (public/music.wav esta commiteado; staticFile lo lee de public/)\n"
+        "!ls -lh /kaggle/working/fractal-film/public/music.wav"
     ),
     code_cell(
-        "# 5. Audio: garantizar public/music.wav\n"
-        "!mkdir -p /kaggle/working/fractal-film/public\n"
-        "!cp /kaggle/working/fractal-film/out/audio/music.wav /kaggle/working/fractal-film/public/music.wav 2>/dev/null || echo 'public/music.wav ya incluido en el zip (staticFile lo lee de public/)'"
-        "\n!ls -lh /kaggle/working/fractal-film/public/music.wav"
+        "# 5. Render completo (1350 frames @30fps = 45 s)\n"
+        "#    DIAGNOSTICO run 4 (2026-11-01): '--gl=swangle' = SwiftShader (CPU puro) => el T4 NO\n"
+        "#    se usaba y 90 min no alcanzaban. Ademas '| tail -n 8' dejo los logs MUDOS 80 min.\n"
+        "#    Ahora: 1) sonda de GPU real (T4)  2) intenta angle-egl (GPU por hardware)\n"
+        "#           3) si angle-egl falla, cae a swangle (software)  4) SIN tail (log en vivo).\n"
+        "!nvidia-smi -L || echo 'nvidia-smi NO disponible'\n"
+        "!cd /kaggle/working/fractal-film && (npx remotion render src/index.ts Main out/film.mp4 --gl=angle-egl --concurrency=4 2>&1 || (echo '--- angle-egl FALLO -> fallback swangle (software) ---' && npx remotion render src/index.ts Main out/film.mp4 --gl=swangle --concurrency=4 2>&1))\n"
+        "!echo '--- render terminado ---'\n"
+        "!ls -lh /kaggle/working/fractal-film/out/film.mp4 || echo 'ERROR: film.mp4 NO generado'"
     ),
     code_cell(
-        "# 6. Render completo (1350 frames @30fps = 45 s). --gl=swangle: render por software en Linux (GPU no disponible para WebGL en runners)\n"
-        "!cd /kaggle/working/fractal-film && npx remotion render src/index.ts Main out/film.mp4 --gl=swangle --concurrency=4 2>&1 | tail -n 8"
-    ),
-    code_cell(
-        "# 7. Verificar + enlace de descarga (pestaña Output / Kaggle Files)\n"
-        "!ls -lh /kaggle/working/fractal-film/out/film.mp4 && echo 'Duracion: 1350 frames @30fps = 45 s'\n"
+        "# 6. Verificar + dejar film.mp4 en raiz de working (kaggle kernels output lo descarga)\n"
+        "!ls -lh /kaggle/working/fractal-film/out/film.mp4\n"
+        "!cp /kaggle/working/fractal-film/out/film.mp4 /kaggle/working/film.mp4\n"
+        "!echo 'Duracion: 1350 frames @30fps = 45 s'\n"
         "from IPython.display import FileLink, display\n"
-        "display(FileLink('/kaggle/working/fractal-film/out/film.mp4'))"
+        "display(FileLink('/kaggle/working/film.mp4'))"
     ),
 ]
 
@@ -69,8 +87,9 @@ nb = {
 with open(out_path, "w", encoding="utf-8") as f:
     json.dump(nb, f, indent=1, ensure_ascii=False)
 
-# Validacion inmediata (leer lo recien escrito)
+# Validacion inmediata (leer lo recien escrito — regla 6)
 with open(out_path, "r", encoding="utf-8") as f:
     data = json.load(f)
-print("OK notebook generado y validado:", out_path)
-print("Celdas:", len(data["cells"]), "(markdown:", sum(1 for c in data["cells"] if c["cell_type"] == "markdown"), "| code:", sum(1 for c in data["cells"] if c["cell_type"] == "code"), ")")
+print("OK notebook v3 autónomo generado y validado:", out_path)
+print("Celdas:", len(data["cells"]), "(markdown:", sum(1 for c in data["cells"] if c["cell_type"] == "markdown"),
+      "| code:", sum(1 for c in data["cells"] if c["cell_type"] == "code"), ")")

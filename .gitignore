@@ -3,3 +3,6 @@ out/
 .venv-kokoro/
 *.zip
 *.log
+.env
+
+.keys/

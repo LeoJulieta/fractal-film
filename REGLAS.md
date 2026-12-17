@@ -43,8 +43,10 @@
 
 ## 8. LLM siempre activo (rotación de modelos gratuitos)
 - Si el modelo actual llega a su límite de cuota, rotar con `/models` a otro modelo
-  gratuito (lista en `scripts/GUIA_LLMS.md`: deepseek-v4.1-flash-free, glm-5.3-flash-free,
-  flint-40b-free, beam-free, nemotron-3.5-super-vl-free, mimo-v2.6-flash-free).
+  gratuito. Ampliado 2026-10-30: providers gratis nuevos en `opencode.json`
+  (`openrouter` con 20+ `:free`, `google` gemini-2.5) + `opencode` 7 gratis + Groq
+  (qwen3.8-27b) → ~30+ modelos rotables gratis. Lista viva y ampliada en
+  `scripts/GUIA_LLMS.md`.
 - Ollama local (gemma4:12b/26b) SOLO como último recurso sin internet: 8 GB de RAM no
   sostienen esos tamaños sin swap letal (medido 2026-10-30).
 - La configuración `opencode.json` (raíz del proyecto) carga REGLAS + BITACORAs como
