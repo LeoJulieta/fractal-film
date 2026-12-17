@@ -848,3 +848,21 @@ usar el agente de Shorts y el de largos; al editor le faltan opciones
   vineta). a28 los expone en la UI y valida contra los catalogos del motor.
   Tests: test_short_fac.py 5/5 PASS + check_a29 4/4 PASS.
 - Costo USD 0.
+
+## E51 - INTEL herramientas video/imagen/voz gratis (Parte 1 de transcripciones)
+- Fecha: 2026-12-17. Fuente: transcripciones del usuario (Silica Core, AI PI,
+  Ismael Murillo IA) + verificacion en vivo web.
+- Documento: agente_v2/INTEL_HERRAMIENTAS_VIDEO_IA.md (verificado, tabla, plan).
+- VERIFICADO USAR YA:
+  * TAAFT (theresanaiforthat.com): 100 videos/dia gratis, uso comercial, sin
+    marca de agua, hasta 6 refs - B-roll estilo publicidad de lujo.
+  * DiGen MiniMax H3: 5s 360P free / unlimited standard - clips gratis sin GPU.
+  * HuggingFace Wan 2.2: foto->video 5s gratis en Spaces.
+  * ZONOS3-Mini (Zyphra): VERIFICADO - Apache 2.0, clonacion zero-shot voz
+    propia (clip 60s = voz usuario), 43 idiomas (es/pt-BR/en), LOCAL gratis
+    (ggml CPU/WebGPU/HF Space). DESBLOQUEA pendiente voz propia. Cloud API
+    /1M = evitar.
+- DESCARTADO: Hyperflow H3 Flash (licencia MiniMax restringida US/UK/EU/KR).
+- DOC: Open Higgsfield (solo local GPU fuerte, nube paga), FreeVideo FlashML
+  (16GB RAM req., nuestra PC 8GB no alcanza), Astryx Meta (UI gratis).
+- Push GitHub primero. Costo USD 0.
