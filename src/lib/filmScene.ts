@@ -1,7 +1,7 @@
 import {GL, Pass, Target, createTarget} from './gl';
 import {SCENE_FRAG} from '../shaders/film';
 import {BRIGHT_FRAG, BLUR_FRAG, COMPOSITE_FRAG, FXAA_FRAG} from '../shaders/post';
-import {FPS, cameraAt, worldAt} from '../timeline';
+import {FPS, TOTAL, cameraAt, worldAt} from '../timeline';
 
 type GlScene = {
   setup: (gl: GL) => (frame: number) => void;
@@ -11,11 +11,18 @@ type GlScene = {
 const BLOOM_SCALE = 0.25;
 
 /**
+ * Crea la escena de la película desplazada `desde` frames.
+ *
+ * `desde` permite renderizar un TRAMO distinto de la misma película
+ * (apertura, ventana de morfo, mundos 1-3) sin tocar los shaders ni la
+ * línea de tiempo. Se usa por la composición vertical `Short` para que
+ * cada Short pueda empezar en un mundo distinto.
+ *
  * Cadena de post de la película (Fase 2):
  * scene (FBO lineal) → bright(umbral) → blurH → blurV →
  * composite (aberración + bloom + ACES + contraste/sat + viñeta) → FXAA+grano → pantalla.
  */
-export const filmScene: GlScene = {
+export const makeFilmScene = (desde = 0): GlScene => ({
   setup: (gl: GL) => {
     const W = gl.drawingBufferWidth;
     const H = gl.drawingBufferHeight;
@@ -37,9 +44,11 @@ export const filmScene: GlScene = {
     const fxaaPass = new Pass(gl, FXAA_FRAG);
 
     return (frame: number) => {
-      const t = frame / FPS;
-      const cam = cameraAt(frame);
-      const world = worldAt(frame);
+      // desplazamiento de tramo (clamp para no salirse de la línea de tiempo)
+      const f = Math.min(Math.max(0, frame + Math.max(0, desde)), TOTAL);
+      const t = f / FPS;
+      const cam = cameraAt(f);
+      const world = worldAt(f);
 
       // 1) escena → FBO lineal
       scenePass.use();
@@ -96,4 +105,7 @@ export const filmScene: GlScene = {
       fxaaPass.draw(null);
     };
   },
-};
+});
+
+/** Escena por defecto (tramo 0) — la que usa la composición Main. */
+export const filmScene: GlScene = makeFilmScene(0);
