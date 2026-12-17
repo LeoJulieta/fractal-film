@@ -1,0 +1,3 @@
+$m = 'PIEZA 1 COMPLETADA: Paquete comercial demo-first creado en out/paquete_comercial_louan/ con: index.html (producto abre y muestra), louan_evidencia.png (evidencia visual), prueba_funcionamiento.md (8/8 pruebas pasan), OFERTA_COMERCIAL.md (50 USD precio concreto), GUIA_ENTREGA.md (instrucciones entrega). Listo para entregar al cliente.'
+Add-Content -Path BITACORA_VIVA.md -Value ('- [2026-12-02 14:30] [avance] PIEZA 1 COMPLETADA - ' + $m) -Encoding UTF8
+Write-Output 'REGISTRADO en BITACORA_VIVA.md'

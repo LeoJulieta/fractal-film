@@ -1,0 +1,26 @@
+# Modelfile coder-rapido — optimizado para PC real del proyecto (medido 2026-11-01)
+# CPU: Intel i5-14400F = 10 nucleos fisicos / 16 logicos
+# RAM: 7.8 GB  |  Disco: SSD 240 GB (HS-SSD-WAVE)
+# Base: qwen3.5:4b (3.3 GB, cuantizacion Q4 — el punto dulce para 8 GB RAM)
+FROM qwen3.5:4b
+
+# Contexto limitado a 4096 tokens: suficiente para archivos de codigo y ahorra
+# ~1.5 GB de RAM frente a la ventana por defecto (critico con 7.8 GB totales).
+PARAMETER num_ctx 4096
+
+# 10 = nucleos FISICOS del i5-14400F (no los 16 logicos). Mas hilos que nucleos
+# estanca la RAM de solo 7.8 GB y no mejora tokens/seg en inferencia local.
+PARAMETER num_thread 10
+
+# Temperamento de codigo: respuestas directas, sin relleno.
+PARAMETER temperature 0.2
+PARAMETER top_p 0.9
+PARAMETER repeat_penalty 1.1
+
+PARAMETER stop "<|im_start|>"
+PARAMETER stop "<|im_end|>"
+
+SYSTEM """Eres un agente de desarrollo autonomo del proyecto fractal-film (Remotion + WebGL2,
+pipeline 100% gratis, PC local como mando y nube como musculo). Respondes en castellano,
+directo y conciso. Priorizas soluciones gratuitas y verificables. Antes de declarar algo
+funcionado, lo verificas con sandbox/simulacion."""

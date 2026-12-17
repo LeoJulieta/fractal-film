@@ -1,0 +1,51 @@
+======================================================================
+DEMO SINTÉTICA - RESCATE DE WORKFLOW CON ERRORES
+======================================================================
+Run ID: 3a4844e9-2054-45a8-ba49-550a220e1c9d
+Nombre: demo-rescate-workflow-001
+Estado general: pending
+Creado: 2026-11-30T20:01:03.505691+00:00
+
+--- PASOS ---
+  [[OK]] s1 - validar_entrada: completed
+      Hash real: 624cae6da9890894...
+      Hash esperado: a94ec4f10ef2f82f...
+  [[OK]] s2 - procesar_datos: completed
+      Hash real: d20bc41da67ab640...
+      Hash esperado: hash-declarado-p...
+  [[OK]] s3 - calcular_resumen: completed
+      Hash real: 9de1c8c2df623fe0...
+      Hash esperado: hash-resumen-esp...
+  [[OK]] s4 - generar_reporte: completed
+      Hash real: 7abfb6296e16670e...
+      Hash esperado: hash-reporte-esp...
+  [[OK]] s5 - publicar_resultado: completed
+      Hash real: f884f7742a2123d9...
+      Hash esperado: hash-publicacion...
+
+--- DIAGNÓSTICO ---
+  PASO FALLIDO [s2] procesar_datos: Hash mismatch: expected hash-declarado-pero-incorrecto, got 70179458c58581c3d92be5021b8159ae270d8678a680129488b1eced56a3779f (intento 1/3)
+  PASO FALLIDO [s5] publicar_resultado: Timeout excedido para publicar_resultado (intento 1/3)
+
+--- HIPÓTESIS ---
+  Hipótesis [s2]: El hash declarado no coincide con el hash real del archivo. Posible causa: archivo modificado tras cálculo del hash esperado, o error en cálculo del hash.
+  Hipótesis [s5]: El paso excedió el tiempo límite permitido. Posible causa: procesamiento pesado o recurso insuficiente.
+
+--- REMEDIACIÓN ---
+  Aplicada: Estrategia 'retry_failed': 2 pasos reintentados. Generado en 2026-11-30T20:01:03.505691+00:00
+
+--- VERIFICACIÓN ---
+  Estado: pending
+  Pasados: 5/5
+  Fallidos: 0
+  Errores: 0
+  Pendientes: 0
+  Todos los hashes válidos: False
+  Verificable offline: True
+
+--- LIMITACIONES Y RIESGOS ---
+  - Demo sintética, no representa carga de trabajo real
+  - No hay operaciones de red ni credenciales involucradas
+  - La remediación es simulada dentro del fixture
+  - No afirma ser solución probada en producción
+======================================================================

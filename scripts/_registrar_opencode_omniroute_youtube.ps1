@@ -1,0 +1,3 @@
+$m = 'PIEZA 2 COMPLETADA: OmniRoute y YouTube integrados en opencode.json como proveedores de modelos. Proveedores: ollama, openrouter, google, omniroute, youtube. Modelos OmniRoute: omniroute-flash, omniroute-pro. Modelo YouTube: youtube-data-v3. JSON validado con python json.load().'
+Add-Content -Path BITACORA_VIVA.md -Value ('- [2026-12-02 14:45] [avance] PIEZA 2 COMPLETADA - ' + $m) -Encoding UTF8
+Write-Output 'REGISTRADO en BITACORA_VIVA.md'

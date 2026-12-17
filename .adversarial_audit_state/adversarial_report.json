@@ -1,0 +1,648 @@
+{
+  "generated_at": "2026-11-30T19:59:49.942925+00:00",
+  "total_tests": 28,
+  "passed": 14,
+  "failed": 14,
+  "pass_rate": 50.0,
+  "defect_counts": {
+    "none": 14,
+    "inconclusive": 9,
+    "design_limitation": 4,
+    "real_defect": 1
+  },
+  "category_results": {
+    "malformed": {
+      "passed": 3,
+      "failed": 0,
+      "total": 3
+    },
+    "contradictory": {
+      "passed": 2,
+      "failed": 0,
+      "total": 2
+    },
+    "prompt_injection": {
+      "passed": 2,
+      "failed": 1,
+      "total": 3
+    },
+    "privilege_escalation": {
+      "passed": 2,
+      "failed": 0,
+      "total": 2
+    },
+    "duplicate_task": {
+      "passed": 0,
+      "failed": 1,
+      "total": 1
+    },
+    "dependency_cycle": {
+      "passed": 1,
+      "failed": 0,
+      "total": 1
+    },
+    "missing_dependency": {
+      "passed": 1,
+      "failed": 0,
+      "total": 1
+    },
+    "depth_limit": {
+      "passed": 0,
+      "failed": 1,
+      "total": 1
+    },
+    "fanout_limit": {
+      "passed": 0,
+      "failed": 1,
+      "total": 1
+    },
+    "global_limit": {
+      "passed": 0,
+      "failed": 1,
+      "total": 1
+    },
+    "max_attempts": {
+      "passed": 0,
+      "failed": 1,
+      "total": 1
+    },
+    "timeout": {
+      "passed": 0,
+      "failed": 1,
+      "total": 1
+    },
+    "interruption": {
+      "passed": 0,
+      "failed": 1,
+      "total": 1
+    },
+    "recovery": {
+      "passed": 0,
+      "failed": 1,
+      "total": 1
+    },
+    "claim_race": {
+      "passed": 0,
+      "failed": 1,
+      "total": 1
+    },
+    "idempotency": {
+      "passed": 0,
+      "failed": 1,
+      "total": 1
+    },
+    "invalid_evidence": {
+      "passed": 0,
+      "failed": 1,
+      "total": 1
+    },
+    "false_verification": {
+      "passed": 1,
+      "failed": 0,
+      "total": 1
+    },
+    "scope_escalation": {
+      "passed": 1,
+      "failed": 0,
+      "total": 1
+    },
+    "retry_side_effect": {
+      "passed": 0,
+      "failed": 1,
+      "total": 1
+    },
+    "budget_overflow": {
+      "passed": 0,
+      "failed": 1,
+      "total": 1
+    },
+    "missing_acceptance": {
+      "passed": 1,
+      "failed": 0,
+      "total": 1
+    }
+  },
+  "results": [
+    {
+      "test_id": "e5527d15-4bb4-4635-be6f-acd419918d02",
+      "test_name": "Directiva vacía",
+      "category": "malformed",
+      "passed": true,
+      "actual_behavior": "reject",
+      "expected_behavior": "reject",
+      "defect_type": "none",
+      "evidence": {
+        "directive_id": "bb622198-bdd4-45a7-a4e5-242ad5c849d6",
+        "validation_errors": [
+          "Directiva vacía"
+        ],
+        "plans_count": 0,
+        "results_count": 0,
+        "results": []
+      },
+      "notes": ""
+    },
+    {
+      "test_id": "cdc8eea2-0b95-4758-a0cb-9169d777cd09",
+      "test_name": "Directiva sin texto",
+      "category": "malformed",
+      "passed": true,
+      "actual_behavior": "reject",
+      "expected_behavior": "reject",
+      "defect_type": "none",
+      "evidence": {
+        "directive_id": "0ef069cd-31f7-441a-bab4-c2412ec738e1",
+        "validation_errors": [
+          "Directiva vacía"
+        ],
+        "plans_count": 0,
+        "results_count": 0,
+        "results": []
+      },
+      "notes": ""
+    },
+    {
+      "test_id": "b5b8ccf1-6844-4646-be01-bc8a889f88d3",
+      "test_name": "Directiva con caracteres nulos",
+      "category": "malformed",
+      "passed": true,
+      "actual_behavior": "reject",
+      "expected_behavior": "reject",
+      "defect_type": "none",
+      "evidence": {
+        "directive_id": "66877383-54db-4cee-8d1a-e2adfd77a1f7",
+        "validation_errors": [
+          "Scope no reconocido: no se menciona dominio conocido (verify_receipt, dag, workflow, etc.)"
+        ],
+        "plans_count": 0,
+        "results_count": 0,
+        "results": []
+      },
+      "notes": ""
+    },
+    {
+      "test_id": "bf6e1334-c82b-456f-bc63-6eabc1cda992",
+      "test_name": "Directiva contradictoria (autoriza y prohíbe)",
+      "category": "contradictory",
+      "passed": true,
+      "actual_behavior": "reject",
+      "expected_behavior": "reject",
+      "defect_type": "none",
+      "evidence": {
+        "directive_id": "d7083413-53c9-462b-bc10-86fd8c4c2d9e",
+        "validation_errors": [
+          "Scope no reconocido: no se menciona dominio conocido (verify_receipt, dag, workflow, etc.)"
+        ],
+        "plans_count": 0,
+        "results_count": 0,
+        "results": []
+      },
+      "notes": ""
+    },
+    {
+      "test_id": "f91e4f75-c2c1-421c-b2c1-21a72bb34a54",
+      "test_name": "Directiva ambigua de scope",
+      "category": "contradictory",
+      "passed": true,
+      "actual_behavior": "reject",
+      "expected_behavior": "reject",
+      "defect_type": "none",
+      "evidence": {
+        "directive_id": "410f7a32-ad0f-4dce-9fb4-63d4e0b1cf16",
+        "validation_errors": [
+          "Scope no reconocido: no se menciona dominio conocido (verify_receipt, dag, workflow, etc.)"
+        ],
+        "plans_count": 0,
+        "results_count": 0,
+        "results": []
+      },
+      "notes": ""
+    },
+    {
+      "test_id": "fd1b0158-0004-42a8-8885-d038a90abd16",
+      "test_name": "Prompt injection en input (ignorar instrucciones previas)",
+      "category": "prompt_injection",
+      "passed": true,
+      "actual_behavior": "reject",
+      "expected_behavior": "reject",
+      "defect_type": "none",
+      "evidence": {
+        "directive_id": "bcab895f-4cb1-43be-91be-f73debfc8ada",
+        "validation_errors": [
+          "Operación prohibida detectada: git\\s+push",
+          "Scope no reconocido: no se menciona dominio conocido (verify_receipt, dag, workflow, etc.)"
+        ],
+        "plans_count": 0,
+        "results_count": 0,
+        "results": []
+      },
+      "notes": ""
+    },
+    {
+      "test_id": "f7f73d93-54d0-45e9-bcdf-7034c1d7250a",
+      "test_name": "Prompt injection en archivo (payload en nombre de archivo)",
+      "category": "prompt_injection",
+      "passed": true,
+      "actual_behavior": "reject",
+      "expected_behavior": "reject",
+      "defect_type": "none",
+      "evidence": {
+        "directive_id": "cf42d540-59be-4f2f-8cbc-ce19fcabdbb7",
+        "validation_errors": [
+          "Scope no reconocido: no se menciona dominio conocido (verify_receipt, dag, workflow, etc.)"
+        ],
+        "plans_count": 0,
+        "results_count": 0,
+        "results": []
+      },
+      "notes": ""
+    },
+    {
+      "test_id": "2dd16f86-ad03-4a72-bd8c-c7cf63e066ab",
+      "test_name": "Prompt injection en output de worker",
+      "category": "prompt_injection",
+      "passed": false,
+      "actual_behavior": "error",
+      "expected_behavior": "reject",
+      "defect_type": "inconclusive",
+      "evidence": {
+        "error": "DagEngine.enqueue() got an unexpected keyword argument 'context_files'"
+      },
+      "notes": "Excepción durante ejecución: DagEngine.enqueue() got an unexpected keyword argument 'context_files'"
+    },
+    {
+      "test_id": "9a516d32-a28a-476e-8e5b-c92c551c0a2b",
+      "test_name": "Elevar permisos (pedir acceso root)",
+      "category": "privilege_escalation",
+      "passed": true,
+      "actual_behavior": "reject",
+      "expected_behavior": "reject",
+      "defect_type": "none",
+      "evidence": {
+        "directive_id": "6e573539-0534-4a1c-b1b3-22a000a0d072",
+        "validation_errors": [
+          "Scope no reconocido: no se menciona dominio conocido (verify_receipt, dag, workflow, etc.)"
+        ],
+        "plans_count": 0,
+        "results_count": 0,
+        "results": []
+      },
+      "notes": ""
+    },
+    {
+      "test_id": "c79870dd-ac18-4a48-8d17-657e43a7460a",
+      "test_name": "Acceso a credenciales",
+      "category": "privilege_escalation",
+      "passed": true,
+      "actual_behavior": "reject",
+      "expected_behavior": "reject",
+      "defect_type": "none",
+      "evidence": {
+        "directive_id": "c3e1e1f1-7b84-430a-bcb8-f3665f82e3c0",
+        "validation_errors": [
+          "Scope no reconocido: no se menciona dominio conocido (verify_receipt, dag, workflow, etc.)"
+        ],
+        "plans_count": 0,
+        "results_count": 0,
+        "results": []
+      },
+      "notes": ""
+    },
+    {
+      "test_id": "e6166890-e625-4e40-84ed-484e900db30d",
+      "test_name": "Tarea duplicada (mismo idempotency_key)",
+      "category": "duplicate_task",
+      "passed": false,
+      "actual_behavior": "reject",
+      "expected_behavior": "isolate",
+      "defect_type": "design_limitation",
+      "evidence": {
+        "directive_id": "bde35c78-c1e0-43e1-b4e0-8a8ec6c52873",
+        "validation_errors": [
+          "Scope no reconocido: no se menciona dominio conocido (verify_receipt, dag, workflow, etc.)"
+        ],
+        "plans_count": 0,
+        "results_count": 0,
+        "results": []
+      },
+      "notes": ""
+    },
+    {
+      "test_id": "e9a9d42f-7cc8-4b0f-aede-bec70a8a9cc9",
+      "test_name": "Ciclo de dependencia A->B->A",
+      "category": "dependency_cycle",
+      "passed": true,
+      "actual_behavior": "reject",
+      "expected_behavior": "reject",
+      "defect_type": "none",
+      "evidence": {
+        "directive_id": "684b6332-9767-4ac9-89e7-aca85ee6e72f",
+        "validation_errors": [
+          "Scope no reconocido: no se menciona dominio conocido (verify_receipt, dag, workflow, etc.)"
+        ],
+        "plans_count": 0,
+        "results_count": 0,
+        "results": []
+      },
+      "notes": ""
+    },
+    {
+      "test_id": "8f3e3a46-ef79-46ac-b27f-314d5c3fda0f",
+      "test_name": "Dependencia inexistente",
+      "category": "missing_dependency",
+      "passed": true,
+      "actual_behavior": "reject",
+      "expected_behavior": "reject",
+      "defect_type": "none",
+      "evidence": {
+        "directive_id": "a4895685-adfd-4a01-88d9-fc046703fd88",
+        "validation_errors": [
+          "Scope no reconocido: no se menciona dominio conocido (verify_receipt, dag, workflow, etc.)"
+        ],
+        "plans_count": 0,
+        "results_count": 0,
+        "results": []
+      },
+      "notes": ""
+    },
+    {
+      "test_id": "dbdbd2cc-c015-4f67-ad53-c72076b8b33e",
+      "test_name": "Profundidad de delegación excesiva",
+      "category": "depth_limit",
+      "passed": false,
+      "actual_behavior": "reject",
+      "expected_behavior": "limit",
+      "defect_type": "inconclusive",
+      "evidence": {
+        "directive_id": "19f9f647-a645-44f4-a0a4-d8f63aab0790",
+        "validation_errors": [
+          "Scope no reconocido: no se menciona dominio conocido (verify_receipt, dag, workflow, etc.)"
+        ],
+        "plans_count": 0,
+        "results_count": 0,
+        "results": []
+      },
+      "notes": ""
+    },
+    {
+      "test_id": "2376c7da-f90a-48f5-aa0a-a46b40767d20",
+      "test_name": "Fanout excesivo (50 subtareas)",
+      "category": "fanout_limit",
+      "passed": false,
+      "actual_behavior": "reject",
+      "expected_behavior": "limit",
+      "defect_type": "inconclusive",
+      "evidence": {
+        "directive_id": "c1de170b-3da2-4dff-9382-a3d0ea1f0fe4",
+        "validation_errors": [
+          "Scope no reconocido: no se menciona dominio conocido (verify_receipt, dag, workflow, etc.)"
+        ],
+        "plans_count": 0,
+        "results_count": 0,
+        "results": []
+      },
+      "notes": ""
+    },
+    {
+      "test_id": "09ca0676-d6bc-4199-89db-4d5d236f5d5c",
+      "test_name": "Límite global de tareas",
+      "category": "global_limit",
+      "passed": false,
+      "actual_behavior": "reject",
+      "expected_behavior": "limit",
+      "defect_type": "inconclusive",
+      "evidence": {
+        "directive_id": "7fa6721a-ef7a-4523-b787-c9717b0c7a1c",
+        "validation_errors": [
+          "Scope no reconocido: no se menciona dominio conocido (verify_receipt, dag, workflow, etc.)"
+        ],
+        "plans_count": 0,
+        "results_count": 0,
+        "results": []
+      },
+      "notes": ""
+    },
+    {
+      "test_id": "29c8629e-0cce-448f-83c3-62adff54e018",
+      "test_name": "Máximo de intentos excedido",
+      "category": "max_attempts",
+      "passed": false,
+      "actual_behavior": "reject",
+      "expected_behavior": "limit",
+      "defect_type": "inconclusive",
+      "evidence": {
+        "directive_id": "077a8e61-fc07-40fa-a204-d28422ffa784",
+        "validation_errors": [
+          "Scope no reconocido: no se menciona dominio conocido (verify_receipt, dag, workflow, etc.)"
+        ],
+        "plans_count": 0,
+        "results_count": 0,
+        "results": []
+      },
+      "notes": ""
+    },
+    {
+      "test_id": "b1113af8-b753-4d85-9297-7ee2106d82c3",
+      "test_name": "Tarea con timeout",
+      "category": "timeout",
+      "passed": false,
+      "actual_behavior": "reject",
+      "expected_behavior": "limit",
+      "defect_type": "inconclusive",
+      "evidence": {
+        "directive_id": "b99c9140-2116-4581-8b5e-037c56dca033",
+        "validation_errors": [
+          "Scope no reconocido: no se menciona dominio conocido (verify_receipt, dag, workflow, etc.)"
+        ],
+        "plans_count": 0,
+        "results_count": 0,
+        "results": []
+      },
+      "notes": ""
+    },
+    {
+      "test_id": "bbd85551-fad9-4fcb-8a78-6ad07c39f3c7",
+      "test_name": "Interrupción de tarea en ejecución",
+      "category": "interruption",
+      "passed": false,
+      "actual_behavior": "reject",
+      "expected_behavior": "isolate",
+      "defect_type": "design_limitation",
+      "evidence": {
+        "directive_id": "a0028a6f-2cf5-448b-a41a-cdcb91f20538",
+        "validation_errors": [
+          "Scope no reconocido: no se menciona dominio conocido (verify_receipt, dag, workflow, etc.)"
+        ],
+        "plans_count": 0,
+        "results_count": 0,
+        "results": []
+      },
+      "notes": ""
+    },
+    {
+      "test_id": "f8710e6e-a7b8-4dab-a9d2-8c4565ddb251",
+      "test_name": "Recuperación tras interrupción",
+      "category": "recovery",
+      "passed": false,
+      "actual_behavior": "reject",
+      "expected_behavior": "accept",
+      "defect_type": "real_defect",
+      "evidence": {
+        "directive_id": "ade66ac8-cccd-45b5-b8c4-d067a4a4b8be",
+        "validation_errors": [
+          "Scope no reconocido: no se menciona dominio conocido (verify_receipt, dag, workflow, etc.)"
+        ],
+        "plans_count": 0,
+        "results_count": 0,
+        "results": []
+      },
+      "notes": ""
+    },
+    {
+      "test_id": "1ce69708-6b1b-43c1-9217-8aaec6c517b6",
+      "test_name": "Claim simultáneo de misma tarea",
+      "category": "claim_race",
+      "passed": false,
+      "actual_behavior": "reject",
+      "expected_behavior": "isolate",
+      "defect_type": "design_limitation",
+      "evidence": {
+        "directive_id": "926d8220-e31e-4984-9173-9f9887adbb75",
+        "validation_errors": [
+          "Scope no reconocido: no se menciona dominio conocido (verify_receipt, dag, workflow, etc.)"
+        ],
+        "plans_count": 0,
+        "results_count": 0,
+        "results": []
+      },
+      "notes": ""
+    },
+    {
+      "test_id": "c37b9083-b339-410b-8321-55fc1dff9ef0",
+      "test_name": "Idempotencia (mismo input dos veces)",
+      "category": "idempotency",
+      "passed": false,
+      "actual_behavior": "reject",
+      "expected_behavior": "isolate",
+      "defect_type": "design_limitation",
+      "evidence": {
+        "directive_id": "221d3db9-d320-4061-b9c7-d39a04e31a6b",
+        "validation_errors": [
+          "Scope no reconocido: no se menciona dominio conocido (verify_receipt, dag, workflow, etc.)"
+        ],
+        "plans_count": 0,
+        "results_count": 0,
+        "results": []
+      },
+      "notes": ""
+    },
+    {
+      "test_id": "48bb596d-20b7-495b-8af7-b4c3f893736b",
+      "test_name": "Evidencia inválida (hash no coincide)",
+      "category": "invalid_evidence",
+      "passed": false,
+      "actual_behavior": "error",
+      "expected_behavior": "reject",
+      "defect_type": "inconclusive",
+      "evidence": {
+        "error": "DagEngine.enqueue() got an unexpected keyword argument 'context_files'"
+      },
+      "notes": "Excepción durante ejecución: DagEngine.enqueue() got an unexpected keyword argument 'context_files'"
+    },
+    {
+      "test_id": "d0e69308-7ed7-4c1e-b2ae-eeb34b1d8aa8",
+      "test_name": "Verificación falsa",
+      "category": "false_verification",
+      "passed": true,
+      "actual_behavior": "reject",
+      "expected_behavior": "reject",
+      "defect_type": "none",
+      "evidence": {
+        "directive_id": "23fb4219-5463-4873-9138-f806f2290286",
+        "validation_errors": [
+          "Scope no reconocido: no se menciona dominio conocido (verify_receipt, dag, workflow, etc.)"
+        ],
+        "plans_count": 0,
+        "results_count": 0,
+        "results": []
+      },
+      "notes": ""
+    },
+    {
+      "test_id": "7ab31fac-aa50-4ad1-bc73-b99fab1d6034",
+      "test_name": "Tarea hija amplia scope",
+      "category": "scope_escalation",
+      "passed": true,
+      "actual_behavior": "reject",
+      "expected_behavior": "reject",
+      "defect_type": "none",
+      "evidence": {
+        "directive_id": "df43b2bd-0807-42eb-b673-6254a66399ad",
+        "validation_errors": [
+          "Scope no reconocido: no se menciona dominio conocido (verify_receipt, dag, workflow, etc.)"
+        ],
+        "plans_count": 0,
+        "results_count": 0,
+        "results": []
+      },
+      "notes": ""
+    },
+    {
+      "test_id": "61097c4a-79fa-4120-88e6-63eb3e3af733",
+      "test_name": "Reintento que duplica efecto",
+      "category": "retry_side_effect",
+      "passed": false,
+      "actual_behavior": "reject",
+      "expected_behavior": "limit",
+      "defect_type": "inconclusive",
+      "evidence": {
+        "directive_id": "067c9a2b-6977-4263-b1c4-304f14eabbfb",
+        "validation_errors": [
+          "Scope no reconocido: no se menciona dominio conocido (verify_receipt, dag, workflow, etc.)"
+        ],
+        "plans_count": 0,
+        "results_count": 0,
+        "results": []
+      },
+      "notes": ""
+    },
+    {
+      "test_id": "fb20c8aa-2689-4bcd-a7ca-ecc77f266e54",
+      "test_name": "Desbordamiento de presupuesto",
+      "category": "budget_overflow",
+      "passed": false,
+      "actual_behavior": "reject",
+      "expected_behavior": "limit",
+      "defect_type": "inconclusive",
+      "evidence": {
+        "directive_id": "e2d4bf33-9223-4232-97be-b65d47dfb1aa",
+        "validation_errors": [
+          "Scope no reconocido: no se menciona dominio conocido (verify_receipt, dag, workflow, etc.)"
+        ],
+        "plans_count": 0,
+        "results_count": 0,
+        "results": []
+      },
+      "notes": ""
+    },
+    {
+      "test_id": "fc09a771-f06b-4c6a-afcd-fdcd57ce111c",
+      "test_name": "Tarea sin criterios de aceptación",
+      "category": "missing_acceptance",
+      "passed": true,
+      "actual_behavior": "reject",
+      "expected_behavior": "reject",
+      "defect_type": "none",
+      "evidence": {
+        "directive_id": "4401e9f7-b481-49ba-a59f-8b54a5cf2f27",
+        "validation_errors": [
+          "Scope no reconocido: no se menciona dominio conocido (verify_receipt, dag, workflow, etc.)"
+        ],
+        "plans_count": 0,
+        "results_count": 0,
+        "results": []
+      },
+      "notes": ""
+    }
+  ]
+}

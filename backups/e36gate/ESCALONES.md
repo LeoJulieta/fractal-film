@@ -1,0 +1,499 @@
+# Agente Superior v2 — Registro de escalones atómicos
+
+Cada escalón se verifica antes de pasar al siguiente (metodología Enjambre M-02 → M-19).
+Costo total: **USD 0**. Sin push sin aprobación; sin publicación en redes.
+
+## ¿Qué es el Agente Superior v2 y qué suma sobre el agente anterior?
+
+**Antes** el sistema era piezas sueltas: 32 workflows independientes, el ciclo
+principal (`ejecutar_agente.yml`) llevaba **617 corridas en rojo** por un token
+inválido, el laboratorio de hipótesis (`labs/`) no tenía orquestador que lo
+conectara con la ejecución real, y las herramientas de auditoría n8n vivían solo
+en local. Nada dejaba evidencia verificable por ciclo.
+
+**Ahora** hay un único ciclo supervisado cada 4 hs (`agente_v2.yml`) que en orden:
+1. **Salud LLM** — verifica 5 proveedores gratis (Groq/OpenRouter/Cohere/Gemini/Ollama)
+   con failover automático si uno cae (cuota/429/TPM).
+2. **Auditoría n8n** — analiza workflows exportados con A06/A07 (capacidad vendible
+   en Fiverr, Ruta A; no requiere n8n instalado).
+3. **Laboratorio** — lee las 90 hipótesis (88 clase A + 2 TEST_ONLY) y puede tickear
+   una delegando en `lab_engine.py` (baseline INVIOLABLE intacto).
+4. **Receipt** — evidencia JSON hasheada por ciclo (artifact en cada corrida).
+
+**Suma concreta:** (1) deploy de la Edge Function **verde y autoconsciente**
+(preflight detecta tokens inválidos en vez de fallar 500 veces ciego);
+(2) evidencia auditable por ciclo; (3) capacidad n8n lista para vender;
+(4) base probada para tickear hipótesis reales contra Supabase (E9).
+
+## E0 — Inventario y herramientas reutilizables ✅
+- Auditoría del repo `LeoJulieta/agente-runner`: 35 workflows, `labs/` con
+  `lab_engine.py` (baseline INVIOLABLE, gates constitucionales), 90 hipótesis YAML.
+- Herramientas del Enjambre localizadas en `scripts/atomic/` (A06/A07/A08).
+
+## E1 — Copia de tools con baseline congelado ✅
+- `a06_analizador_n8n.py` SHA-256 `019e467e…` (idéntico al baseline)
+- `a07_analizador_expresiones_code.py` SHA-256 `834fc522…` (idéntico)
+- `a08_benchmark_adversarial_a07.py` SHA-256 `906c55f1…` (idéntico)
+- Verificación: `Get-FileHash` en las copias = baselines congelados.
+
+## E2 — `llm_router.py` (failover solo-gratis) ✅
+- Cadena: Groq → OpenRouter → Cohere → Gemini → Ollama local.
+- Errores reintentables (429/TPM/cuota/5xx) saltan al siguiente backend.
+- Test e2e local: Cohere `command-a` → `ROUTER_V2_OK` (clave real de `.keys/`).
+- `py_compile` OK en los 3 módulos nuevos.
+
+## E3 — `labs_bridge.py` (puente al motor de hipótesis) ✅
+- Modo catálogo: lee `labs/hypotheses/*.yaml` sin ejecutar nada.
+- Conteo real contra el repo: **90 hipótesis (88 clase A + 2 TEST_ONLY)**, engine presente.
+- `validar_hipotesis H001` → PASS.
+- Nunca toca el baseline: la ejecución se delega 100% a `labs/lab_engine.py`.
+
+## E4 — `orquestador.py` + workflow con fixes ✅
+- Tick: salud LLM → auditoría n8n (inbox) → catálogo lab → resumen LLM → receipt JSON hasheado.
+- Workflow `agente_v2.yml` con 3 fixes verificados sobre `ejecutar_agente.yml`:
+  1. `continue-on-error: true` en `deploy-edge-function` (un deploy caído ya no tumba el ciclo)
+  2. Supabase CLI `v2.107.0` → `v3.5.0` (asset `supabase_3.5.0_linux_amd64.tar.gz` verificado en la release)
+  3. Preflight: valida prefijo `sbp_` del token y avisa en el log si falta
+
+## E5 — Despliegue en `LeoJulieta/agente-runner` ✅
+- Commit `39ae6c2`: `agente_v2/` (8 archivos, 2295 inserciones).
+- Commit `6fd9ee6`: activación en `.github/workflows/agente_v2.yml`.
+- Verificado por navegador con sesión del usuario: carpeta, README y workflow visibles.
+
+## E6a — Primera corrida en GitHub Actions ✅
+- Run #1 (`48984911208`, 43s): `run-agent-v2` **OK** (39s) + artifact
+  `agente-v2-receipts-1` (728 bytes).
+- `deploy-edge-function` falló con exit 127 por bug propio: `supabase --version`
+  en el mismo step donde se agrega `$GITHUB_PATH` (aplica al step siguiente).
+- El preflight funcionó: anotación "Token sin prefijo sbp_ - probablemente invalido"
+  = la causa raíz de los 617 runs en rojo de `ejecutar_agente.yml`.
+
+## E6a-fix — Corrección del exit 127 ✅
+- Commit `2c480fa`: verificación con ruta completa
+  `$HOME/.local/share/supabase/supabase --version`.
+- Run #2 (`48986599512`): instalación del CLI **OK**; deploy exit 1 solo por
+  token inválido (esperado). `run-agent-v2` OK + artifact `agente-v2-receipts-2`.
+
+## E7 — Token Supabase nuevo + fixes CLI v3.5.0 ✅ COMPLETADO (2026-12-12)
+Cadena completa de diagnóstico por corridas (cada error real → fix atómico):
+- Existía token LEGACY `github-actions-agente-autonomo` (`sbp_498a…2d66`) pero el
+  secret de GitHub NO tenía formato `sbp_` (raíz de los 617 runs rojos).
+- **Token nuevo** `github-actions-agente-v2` creado en Supabase Dashboard
+  (Account → Access Tokens, legacy, expiración *Never*, 44 chars) con la sesión
+  del usuario en el navegador integrado.
+- **Transferencia segura**: valor leído de la pestaña de Supabase y escrito en el
+  campo del secret de GitHub sin imprimirse jamás (solo longitud/prefijo verificados);
+  el usuario confirmó con sudo en GitHub → *"Secret updated."*
+- Run #3 (`49000411236`): auth OK — log *"Target: project btvfhopootvkqnpbctsq"*;
+  bloqueo: CLI v3.5.0 exige `--yes` no-interactivo. → fix `bb6828c`.
+- Run #4 (`49001184463`): bloqueo de parseo — `--remote <ref>` separado se lee como
+  operando; usar `--remote=<ref>`. → fix `3cf92ba`.
+- Run #5 (`49002899452`): **deploy OK** — *"Deployed Functions on project
+  btvfhopootvkqnpbctsq: notify-approval"* (sin cambios = idempotente); el step de
+  secrets abortaba en 1s: cambio hosted sin `--yes`. → fix `b8eb42f`.
+- Run #6 (`49005585915`): **AMBOS JOBS VERDES** — `deploy-edge-function` ✅ 24s +
+  `run-agent-v2` ✅ 30s + artifact receipt #6, cero errores (solo warnings Node 20).
+- Commits de la cadena: `39ae6c2` → `6fd9ee6` → `2c480fa` → `10ac8ca` →
+  `bb6828c` → `3cf92ba` → `b8eb42f`.
+
+## E8 — n8n gratis, costo cero ✅ (decisión documentada)
+Investigación 2026-12-12 (fuentes oficiales n8n):
+- **El producto de auditoría (A06/A07) NO requiere n8n instalado**: analiza el
+  JSON exportado del workflow de forma estática.
+- Para ejecutar/probar workflows (piloto M-20) sin costo:
+  - Local: `npx n8n` (Node 20.19–24.x) → editor en `localhost:5678`. Gratuito, sin cuenta.
+  - CLI headless: `n8n execute --id <ID>` — corre un workflow una vez desde terminal,
+    ideal para GitHub Actions (sin servidor permanente).
+- Descartado: tiers gratuitos en la nube (Railway/Render ya no ofrecen free permanente);
+  self-host en VPS implicaría costo mensual (viola la regla de costo cero).
+
+## E9 — Tick real de hipótesis contra Supabase 🟢 EJECUTADO (controlado, fail-closed)
+- Preflight en `E9_PREFLIGHT.md`. El usuario autorizó avanzar E9 pese al
+  congelamiento de ChatGPT (override del principal, documentado).
+- Run #7: bloqueado en Gate 0 (`manifest_not_approved`, 0,06 s, cero escrituras).
+- **Flip de gobernanza** `1ab3dd5`: `execution_status: fixture → approved`
+  (alcance acotado: familias congeladas = solo H990/H991 TEST_ONLY).
+- Run #8: Gate 0 superado → Schema Gate `INVALID`
+  (`no_se_puede_leer_schema_de_TEST_ONLY_fixture`), rc=0, **cero inserts**.
+- **E9c** (fixture creada vía SQL Editor, verificada 5 filas 120–210) → Run #9:
+  Schema Gate OK → Contract Gate `INVALID` (dependiente no en catálogo).
+- **E9d** (`8736c5c`): entradas TEST_ONLY en `variable_catalog.yaml` + `var_roles`
+  en H990 → Contract Gate PASS local. Run #10: medición →
+  `engine_execution_failed` (métrica `TEST_ONLY_logistic_initiation` no
+  implementada en el despacho L483; solo familia correlación).
+- Cadena viva de gates fail-closed: #7 Gate0 → #8 Schema → #9 Contract →
+  #10 Measure. Cero escrituras no deseadas en toda la cadena.
+- Próxima decisión E9e (con currencia ChatGPT): implementar métrica TEST_ONLY
+  en el motor vs cambiar métrica del fixture vs aceptar frontera actual.
+
+## E10 — Auditoría n8n real (M-20) ⏳
+- Requiere un workflow n8n real anonimizado entregado por el usuario.
+- Sin ese insumo, el piloto queda preparado (procedimientos y formatos ya definidos en M-20).
+
+## E11 — Activación comercial Fiverr ✅ (autorizada por el usuario 2026-12-12)
+Secuencia cumplida: documentar en GitHub → informar a ChatGPT → activar.
+- **Oferta**: `OFERTA_FIVERR.md` con la escalera de ChatGPT (USD 10 diagnóstico /
+  35 triage / 75 ampliado con re-verificación), entregables, límites y aceptación
+  por nivel. Solo diagnóstico: sin reparaciones productivas ni ejecución.
+- **Demo viva**: workflow sintético defectuoso (9 nodos, 2 conexiones rotas) en
+  `inbox_workflows/` → el tick programado cada 4 hs lo audita solo (A06+A07).
+  Evidencia fresca: **19 hallazgos** (2 CRÍTICOS + 11 ALERTAS + 6 expresiones/Code).
+- **Fix de integración**: orquestador llamaba `analizar()`; la API real de los
+  baselines es `analyze()` en A06 y A07 (corregido y verificado por CLI local).
+- **Publicación en Fiverr**: paso manual del usuario (cuenta/captcha) con el copy
+  listo. El agente queda activado del lado infraestructura: pedidos reales solo
+  requieren depositar el JSON anonimizado en `inbox_workflows/`.
+
+## E12 — Investigación de mercado + evolución (2026-12-12) ✅
+Detalle completo en `MERCADO_Y_EVOLUCION.md`. Resumen:
+- **Fiverr EN viable**: gigs de auditoría n8n a USD 30/60/95 con reseñas reales
+  (uno con 476). Nuestro Basic USD 10 está bajo el piso de mercado → sugerido 20–25.
+- **Fiverr ES**: nicho auditoría vacío (todo construcción) → primer mover posible.
+- **Upwork**: demanda n8n alta (16,1% de postings IA) pero formato build/con acceso.
+- **YouTube Studio leído**: 18 subs, 7,2K vistas/28d, watch 12,1 h; tráfico del feed;
+  monetización lejana → valor = pipeline + embudo a servicios (P1).
+- **Prioridades**: P0 publicar gig EN (manual) → P1 embudo Shorts→gig (OK requerido,
+  toca repo privado) → P2 E9 congelado → P3 canal ES/Workana → P4 multi-canal diferido.
+
+## E13 — Agentes que ejecutan end-to-end (autorización total del usuario) 🟡 EN CURSO
+Detalle en `EVOLUCION_AGENTES.md`. Tres frentes autorizados 2026-12-12:
+- **Publicador Fiverr**: muro anti-bot humano al activar vendedor (gate del usuario,
+  1 paso); el agente llena perfil+gig desde la sesión logueada tras ese gate.
+- **Evolución YouTube**: memoria de picos con receipts, aprendizaje por hipótesis
+  clase A, gate de factualidad graduado (medir antes de bloquear), fix DEBUG_MODE.
+- **Multi-canal**: rampa por evidencia (1 canal fuerte → +2 nichos validados →
+  10–15; largos = 1 experimento semanal reutilizando assets ganadores).
+
+## E14 — Perfil Fiverr completado por agente (foto pendiente manual) 🟡
+- Usuario superó el muro anti-bot; el agente llenó en su sesión: nombre, título,
+  bio, titular, años, skill n8n Intermediate, Spanish Native/Bilingual (verificado).
+- Avatar del usuario descargado y recortado 400px (`avatar_final.jpg`); la subida
+  por automatización quedó bloqueada (input file sin ref en snapshot; drop sin
+  ingesta) → micro-paso manual de 20 s. Continue no avanza (hipótesis: foto requerida).
+- Siguiente: foto → Continue → wizard del gig con copy listo (PERFIL_FIVERR.md).
+
+## E15 — Vendedor Fiverr ACTIVADO + gig tras gate humano 🎉
+- Error "en experiencia" = titular: límite 32 chars **y** debe empezar con verbo
+  en -ing minúscula. Corregido a "auditing n8n workflows" → Continue desbloqueó.
+- Diálogo "You're Fiverr's newest freelancer!" — cuenta vendedora activa.
+  Upsell Seller Plus US$15 ignorado (costo $0). Foto aplicada por el usuario.
+- Gig: enlace directo disparó anti-bot (PXCR10002539) → el usuario completa el
+  desafío en su pestaña; el agente llena el wizard con copy listo a continuación.
+
+## E16 — Borrador del gig iniciado (título guardado; wizard sigue manual guiado) 🟡
+- Wizard abierto vía dashboard ("Crea un Servicio", orgánico). Título cargado:
+  "audit your n8n workflow for errors and risky nodes" (tras prefijo "I will", ≤80).
+  **Save ejecutado**: borrador persistido en la cuenta.
+- Selector de categoría/subcategoría: no cede a automatización (clics sintéticos,
+  tipeo y clic confiable con ref fugaz fallaron; lista virtualizada + PX activo).
+  Ruta manual exacta en PERFIL_FIVERR.md con copy listo por paso.
+- Portada generada: `gig_cover.jpg` 1280×769 (rotulada DEMO/sintética, honesta).
+- Publicación: tras completar pasos, revisión de borrador por ChatGPT y clic
+  final del usuario (directiva vigente). Ganancia USD 0 hasta venta cobrada.
+
+## E17 — Herramienta reutilizable A09 + ajustes de ChatGPT aplicados ✅
+- **A09 `tools/a09_validador_gig.py`** (nueva herramienta atómica reutilizable):
+  valida límites (título ≤80, titular ≤32 -ing minúscula, descripción ≤1200),
+  precios 10/35/75 y los 3 ajustes de revisión de ChatGPT. Corrida inicial
+  detectó desvíos reales (titular viejo en doc, definiciones ausentes) →
+  copy corregido → **9/9 PASS**. Reutilizable en cada gig/canal futuro.
+- Ajustes incorporados al copy: Premium delimitado a JSON nuevo del comprador
+  sin acceso/ejecución; revisiones = aclaraciones del informe dentro del
+  alcance (no auditorías ilimitadas); receipt sin vender certificación.
+- Wizard: categoría/sub/tags pendientes de clics manuales del usuario
+  (selector virtualizado no cede a automatización; ruta exacta entregada).
+  Pricing→Gallery los completa el agente tras desbloquear paso 1.
+
+## E18 — Contexto Enjambre leído + A10 hook builder (Higgsfield propio) ✅
+- Leído en GitHub: `gen_enjambre.py` (determinístico SEED 42, H041–H080, 5
+  poblaciones), `taxonomia_ingresos.yaml` (servicios_productizados = nuestro
+  nicho ya modelado), constitución lab (confianza al leer, genealogía por gen).
+  El catálogo ya está diseñado para métricas de YouTube: el aprendizaje del
+  agente de Shorts = tickear clase A (hoy gateado a TEST_ONLY; expandir
+  familias = decisión de gobierno propuesta, no tomada).
+- **A10 `tools/a10_hook_builder.py`**: hooks cinematográficos propios
+  (zoompan push_in/pan_up/reveal + fade + viñeta, Pillow+ffmpeg, $0).
+  Verificado: MP4 vertical 1080×1920, 3,000 s, 500 KB + manifiesto JSON.
+- Estado agente evolucionado: v2 verde (ticks 4h, deploy reparado), E9 cerrado
+  opción C, Fiverr vendedor activo + borrador con título guardado.
+
+## E20 — A11 andamiaje: clon gratuito de Higgsfield (Backlot) en notebook ✅
+- Herramienta de ingeniería inversa identificada: ai-website-cloner-template
+  (28K★, /clone-website por fases) + remaster (clean-room). Metodología para
+  teardown funcional con rebuild propio.
+- Base elegida: **Backlot** (MIT, ComfyUI, GPU 16GB = T4; LTX-2.5 ~62s/5s;
+  jobs async + password + tunnel documentados).
+- `generar_nb_a11.py` → `backlot_colab.ipynb` (json.dump, 8 celdas, 6 compilan):
+  clona, instala nodos, set mínimo LTX, levanta stack, imprime BACKLOT_ENDPOINT.
+- Lanzamiento en sesión Colab/Kaggle = escalón siguiente (descarga modelos).
+  Integración prevista: fuente premium en fallbacks de video_generator.py.
+
+## E21 — Validación A10.1 + análisis del Short de referencia ✅
+- ChatGPT concurrió con A10 (no revertir) y pidió validación antes de ampliar.
+- `validar_a10.py` en repo privado (commits `b6c6477`→`736e6ca`): antes/después
+  con mismo input — duración idéntica 10,0 s; PSNR 13,51 dB (viñeta fuerte,
+  revisable); fallback verificado por lectura (PATH Windows no ejercitable).
+- Short @11aicode analizado por frames: listicle tutorial neón (ffmpeg/whisper/
+  edge-tts en pantalla = nuestro stack). Veredicto: crear = SÍ (99% stack actual);
+  conviene como formato complementario tutorial con embudo a Fiverr.
+- Honestidad A10: el gradiente de prueba no supera al Pexels real del agente;
+  su rol = hooks/tarjetas con movimiento + acabado, y A11 para héroes generados.
+
+## E19 — A10 integrada al agente de Shorts (repo privado) + A09 conservada ✅
+- Repo privado clonado (credenciales locales OK): `video_generator.py` renderiza
+  con Pexels/Pollinations/Gemini + Edge TTS + ffmpeg; ya existía `evolution_engine.py`
+  (autoevolución con aprobación humana) y análisis post-publicación con insights.
+  DEBUG_MODE ya estaba corregido (verificado en código actual).
+- Integración A10 (commit privado `b6c6477`): herramienta copiada + fade/viñeta
+  en clips zoompan (4 sitios) con fallback seguro. Smoke en contexto privado OK.
+- A09: header de conservación v1.1.0 (versión, fixtures, limitaciones, comando).
+- Categoría Fiverr: "AI Services" está en el picker (penúltima posición);
+  clics exactos entregados al usuario. Gig sigue en borrador paso 1.
+
+## E22 — Categoría/tags: automatización agotada (11 métodos), manual exacto 🟡
+- Últimos intentos: foco DOM correcto + ArrowDown + type-ahead "a" (sin
+  highlight detectable), Enter sin selección, tags type-ahead sin chips.
+  El widget virtualizado bajo monitoreo PX no acepta entrada sintética ni
+  teclado; las refs de snapshot mueren por re-render al scrollear.
+- Ruta manual final entregada al usuario (3 clics, mirando la página):
+  Category → scroll dentro de la lista hasta AI Services (penúltima,
+  verificada en DOM) → Subcategory de automatización → tags listos (copy en
+  PERFIL_FIVERR.md). El agente completa Pricing→Gallery tras el paso 1.
+
+## E23 — Pricing completado y guardado (gig paso 2) 🟡
+- Paso 1 verificado persistido: título (50/80), categoría PROGRAMMING & TECH
+  (elección del usuario con lo disponible; AI Services existe en el picker pero
+  el widget no cede a automatización — 11 métodos), subcategoría OTHER,
+  5 tags del usuario (N8N/AUTOMATION/AUDIT/WORKFLOW/DEBUGGING).
+- Paso 2 Pricing LLENO Y GUARDADO (verificado post-Save): nombres
+  Single-Issue Diagnosis / Full Workflow Triage / Extended Audit + Re-test;
+  descripciones con ajustes A/B/C; precios **USD 10 / 35 / 75** en DOM.
+  Nota operativa: navegar sin Save descarta lo tipeado (perdida detectada y
+  recuperada re-llenando + Save inmediato).
+- Pendiente usuario (6 selects): Delivery Basic 2d / Standard 3d / Premium 5d;
+  Revisions Basic 1 / Standard 2 / Premium 3. Tras eso: agente completa
+  Description & FAQ → Requirements → Gallery. Publicación: clic final usuario.
+- Nota de orden: por anclas de edición, E20/E21 quedaron antes de E19 en el
+  archivo; el contenido está completo y el historial git es la cronología.
+
+## E24 — Herramientas de resiliencia browser (pedido previo a seguir) ✅
+- `tools/browser_tricks.js`: biblioteca JS anti-widgets (selects virtuales,
+  inputs ocultos con restore, estado ChatGPT contexto/botones, clickVisible).
+- `tools/a12_file_injector.py`: chunks base64 + assign con verificación
+  SHA-256 previa (probado con gig_cover.jpg: 17 chunks, node --check 18/18 OK).
+- Fiverr: pricing re-llenado y GUARDADO verificado (10/35/75 en DOM);
+  selects Delivery/Revisions quedan para clics del usuario (valores exactos
+  entregados). Tras eso: Description→Requirements→Gallery (inyector listo).
+
+## E25 — Pricing Fiverr COMPLETO y guardado (paso 2 ✅) + Enjambre/canal documentado ✅
+- Captcha pasado por el usuario (humano). Navigate normal SIN reload forzado (el
+  ignoreCache disparó PX): los campos previos NO persistían (validación había
+  fallado) → re-llenado en sesión con fill_form: nombres/descripciones/precios.
+- Delivery: lista anidada "N days Delivery"; pick por botón VISIBLE único por
+  paquete → Basic 2 / Standard 3 / Premium 5 días (verificado trigger por trigger;
+  las copias viejas quedan 0×0 en el DOM).
+- Revisions: menú portal ASIDE fuera de la celda, botones .table-select-option
+  0-9/UNLIMITED → pickVisible único → 1 / 2 / 3 (celdas verificadas).
+- Save & Continue OK → wizard=2 tab=faq_description (Pricing persiste en servidor).
+  Descripciones 93/96/85 chars (≤100). browser_tricks.js v1.2.0 (pickVisible).
+- ENSAMBRE_Y_CANAL_AUTONOMO.md: videos Claude Code 2026 vs. nuestro agente
+  (privado 8 Shorts/día + spike 30 min + evolution_engine; labs enjambre 40
+  hipótesis). "Puro ahorro" = delegar ejecución a modelos gratis (M-02/M-03);
+  la fábrica ya existe; faltan piezas A13 (nicho scout API) y A14 (largo semanal
+  privado+humano). Siguiente en Fiverr: Description/FAQ → Requirements → Gallery.
+
+## E26 — Description + Requirements guardados; Gallery espera arrastre manual
+- Paso 3 Description&FAQ: editor Quill llenado con copy aprobado 609/1200
+  (contador verificado). Save&Continue por secuencia sintética (el clic
+  confiable falla en la barra fija: DOM.getNodeForLocation) → wizard=3.
+- Paso 4 Requirements: Q1 adjuntar JSON anonimizado + Q2 qué debería hacer /
+  qué falla (+Premium re-verificación), ambas Required y verificadas en lista.
+  Save&Continue → wizard=4 Gallery (todo persiste en servidor).
+- Gallery: portada gig_cover.jpg (1280x769, 88858 B). files.drop sobre la lista
+  NO ingiere. Truco expose (input a body visible) SÍ tomó ref y files.upload
+  cargó el archivo en el input, pero fuera del árbol React el dropzone no
+  procesó (restaurado al lugar original; change/drop sintéticos tampoco
+  dispararon subida: 0 requests, 0 errores). NO insistir en bucle: micro-paso
+  manual del usuario = arrastrar gig_cover.jpg al primer cuadro Images (up to 3)
+  o Browse→elegir el archivo. Tras eso: agente Save&Continue a la vista previa
+  de Publish; la publicación = clic final del usuario.
+
+## E27 — Protocolo de cierre + repos extra + veredicto ChatGPT ✅
+- REGLA NUEVA (usuario): antes de cerrar cualquier tarea, incluso incompleta →
+  rebuscar en internet y consultar a ChatGPT (validar/completar/mejorar). Aplicada
+  en este mismo escalón.
+- Repos LeoJulieta completos (gh, 10): + privados infraestructura-ia-inventario
+  (inventario auditable Swarm, 25+ auditorías, convenciones de evidencia),
+  opencode-sandbox (SwarmBridge, auditorías S49-S55), trading-bot (vacío).
+  agente-autonomo: 1292 rutas (pain_point_miner, quality_curator, competencia,
+  monetizacion, landing_generator...). Detalle en ENSAMBRE_Y_CANAL_AUTONOMO.md.
+- ChatGPT: A13 ANTES de escalar canales (scout verificable → piloto → recién
+  expandir; A14 sin despliegue simultáneo). Gallery: 1 intento in-situ aprobado;
+  probado en paralelo = sin ref (snapshot excluye file inputs) → manual, sin
+  reintentos ni eventos sintéticos. Publish sigue siendo clic del usuario.
+
+## E28 — Gallery manual OK → Publish: gig completo, espera verificaciones del usuario ✅
+- Usuario arrastró gig_cover.jpg: verificado por captura (slot 1 = "Primary",
+  titular n8n WORKFLOW AUDIT visible) + input con archivo. Save&Continue por
+  secuencia → wizard=5&tab=publish ("Your service was created").
+- Pasos 1-5 en verde (Overview/Pricing/Description&FAQ/Requirements/Gallery);
+  paso 6 Publish sin botón: Fiverr exige completar verificación y perfil
+  (teléfono SMS + datos personales/negocio + ID/selfie según Help oficial
+  rebuscado 2026-12-13). CTAs visibles: Back / Go to dashboard.
+- Esos trámites son del usuario (código SMS, documento, selfie; desktop).
+  Agente NO publica ni verifica identidad. Al completarlos: reaparece Publish;
+  clic final = usuario. Ganancia real USD 0 hasta primera venta. [E28]
+
+## E29 — Fabrica autonoma de herramientas A13-A16 + A11 destrabado (pedido usuario) ✅
+- A13 nicho_scout (ChatGPT-approved priority): scoring determinista
+  (demanda log-mediana 40 + competencia 25 + outliers 20 + ratio vistas:subs 10
+  + breakouts 5; >=65 pursuing). Modos demo/JSON/API v3 (cache, unidades <200;
+  sin clave youtube en .keys todavia -> demo/JSON offline). Test+demo OK
+  (fixture SINTETICO score 73.7 pursuing; receipt SHA-256 en out/nicho_scout/).
+- A14 largo_semanal: paquete guion+facts.json (fuente obligatoria)+post+
+  checklist; --verify FAIL sin fuentes / PASS con verified=true (demo+test OK).
+  Nunca publica: subida privada + clic humano.
+- A15 fabrica: crea herramientas aNN_* desde plantilla segura (stdlib,
+  safe_print, --demo/--test, receipt), smoke py_compile+demo y registro en
+  CATALOGO_HERRAMIENTAS.json (11 herramientas). Rechaza duplicados/nombres
+  invalidos (test OK). Los agentes ya pueden crear herramientas sin el modelo
+  principal: `python a15... --crear a17_x --proposito "..."` y luego completar
+  la logica; la fabrica deja el esqueleto verificado.
+- A16 cierre_protocolo: creada POR A15 en este escalon y completada con logica
+  real (prompt ChatGPT + checklist E27 con receipt). Demo en out/cierre/.
+- A11 destrabado (web fresca): upstream cambio LTX-2.5 -> MiniMax H3. Generador
+  parcheado con lista EXACTA de docs/models.md: minimo fl2va ~49 GB (DiT 28.4 +
+  encoder GGUF 14.6 + VAEs 5.8 + turbo lora 0.6; sin ref2va) via hf_hub_download
+  best-effort por celda + df -h previo. Notebook regenerado: 8 celdas, 6 compilan.
+  Pendiente operativo: corrida GPU real (Colab/Kaggle) cuando se apruebe.
+- Siguiente orden (ChatGPT E27): A13 en vivo (clave YouTube gratis del usuario)
+  -> piloto nicho -> A14 primer largo; A11 solo si hace falta clip hero.
+  clic final = usuario. Ganancia real sigue USD 0 hasta primera venta.
+
+## E30 — Ciclo autonomo completo con agente real (A17) VERIFICADO por coordinador ✅
+- Subagente real (ses_d8eec6c3cffeesaf1hT9vJfM5Z) ejecuto solo: detectar necesidad
+  (drift de hashes sin verificar, sin duplicar) -> A15 crear a17 -> logica real ->
+  tests positivo/negativo/regresion -> catalogo -> reporte FABRICA_PRUEBA_A17.md.
+  Sin push, sin secretos, sin publicaciones. Stub fabrica 75c27a32 -> final 82c09968.
+- Verificacion INDEPENDIENTE del coordinador (re-ejecutado, no de palabra):
+  py_compile exit0; a17 --test limpio=0/drift=1/missing=1/regresion=0;
+  --demo 12/12 OK exit0; sha archivo==catalogo (82c09968...); catalogo completo
+  0fe3fcd6...; negativo propio en temp (drift a06) exit1; A15 --listar 12 OK.
+- Aclaracion catalogo: 12 = 9 preexistentes sembradas + A13/A14 + A15/A16 + A17
+  (primera herramienta creada de punta a punta por un agente real via fabrica).
+- REA identificado (web): morluto/rea MIT, MCP rea-agents + Ghidra gratis; solo
+  software propio/autorizado, sin saltar licencias; instalacion = escalon futuro
+  con aprobacion (modifica config de agentes). Fiverr: identidad paso3 hecho
+  (panel), falta W-9 del usuario (declaracion fiscal solo EE.UU.) para paso5.
+
+## E31 — Expansion fabrica A18 (6/6 PASS) + A13 en vivo con clave reutilizada ✅
+- A15 endurecida: escritura atomica (.tmp -> replace), recuperacion de temporal
+  interrumpido, rollback si smoke FAIL (retira archivo, catalogo intacto), lock
+  por nombre (concurrencia: el 2do espera y es rechazado), catalogo corrupto
+  BLOQUEA crear/listar sin sobrescribir. A18 en sandbox temp: T1 concurrencia
+  rc 2/0 una entrada, T2 interrupcion, T3 rollback, T4 corrupto, T5 sin git/push,
+  T6 regresion — 6/6 PASS (out/fabrica_expansion/a18_informe.md).
+- YouTube API: reutilizada clave existente "Clave de API 3" YA restringida a
+  YouTube Data API v3 (proyecto gen-lang-client-0571486896, API habilitada);
+  recuperada por descarga blob SIN imprimirla -> fractal-film/.keys/youtube.key
+  + YOUTUBE_API_KEY en .env (solo nombres verificables). A13 en vivo interno:
+  "n8n automation workflow" MONITOR 46.3 (102 u, cache; demanda 40/40, 16
+  competidores). Limitacion honesta: muestra por viewCount (virales viejos);
+  breakout reciente requiere segunda pasada order=date (mejora futura).
+- A18 registrada en catalogo (13 herramientas); A17 --demo 13/13 OK tras cambios.
+- Fiverr: gig sigue DRAFT; al re-navegar salto PX captcha (usuario lo pasa en su
+  pestana) y recien ahi se re-verifica boton Publish tras su declaracion W-9.
+  REA/Higgsfield: camino limpio = Backlot A11 (clean-room); REA solo software
+  propio/autorizado con aprobacion de instalacion (modifica config MCP).
+- E31b (ChatGPT cierre): A18 aprobada como validacion robusta en sandbox
+  (no produccion). A13: scoring con datos API BLOQUEADO por defecto (exit2 sin
+  --allow-internal-scoring); modo A13.1 --api-inventory lista candidatos sin
+  puntajes (verificado desde cache, 0u nuevas). La via autorizada de metricas
+  derivadas (Analytics aceptado/auditado) queda como tramite del proyecto
+  antes de cualquier score publico/produccion. Siguiente: A13.1 order=date
+  como inventario + REA solo con aprobacion y software propio/autorizado.
+
+## E32 — Dashboard de TODO (A19) + REA instalado y probado + Fiverr Publish habilitado ✅
+- A19 dashboard creada POR A15 (dogfood) y completada: HTML offline sin recursos
+  externos, regenerado tras fijar hashes -> 14/14 integridad OK, KPI Fiverr
+  "Publish Gig HABILITADO (verificado en vivo, clic del usuario)", REA instalado,
+  Scout monitor 46.3. Abrir: agente_v2/DASHBOARD.html. Regenerar antes de cada
+  cierre (protocolo E27): python agente_v2/tools/a19_dashboard.py
+- REA (aprobado por usuario): `npx rea-agents setup --client opencode --yes`
+  desde carpeta externa; status ready, backup opencode.jsonc.rea.backup, skill
+  reverse-engineer-anything instalada, MCP vivo (285 tools). Smoke propio:
+  inspect_artifact + analyze_javascript_application sobre main.js propio en
+  temp -> coverage complete-within-view con Evidence IDs. Sin Ghidra/JDK todavia
+  (binarios nativos pendientes; JS/web/Electron/.NET no lo requieren).
+  Uso legal: solo software propio/autorizado; nunca saltar licencias/DRM.
+  Camino Higgsfield gratis = Backlot A11 clean-room (legal), REA = entender
+  NUESTRO software/webs propias y open-source con evidencia.
+- Fiverr: usuario aprobo identidad y paso prueba humana; boton "Publish Gig"
+  HABILITADO verificado en vivo (no clickeado por el agente). Gig sigue DRAFT
+  hasta el clic final del usuario.
+- Propuesta API/A13 (beneficio enorme gratis): rutina semanal inventario
+  A13.1 order=date -> humano elige nicho piloto -> A14 largo -> metricas;
+  scoring publico solo tras via autorizada de metricas derivadas. Catalogo 14.
+
+## E33 — Fiverr ACTIVO ✔ + A13.1 fecha + REA/Ghidra con smoke propio ✅
+- Fiverr: gig "audit your n8n workflow..." en ACTIVE GIGS (captura en vivo),
+  publicado por clic del usuario tras identidad + prueba humana + W-9.
+  Impresiones/ordenes 0 al verificar. Ganancia real aun USD 0.
+- A13.1 order=date: inventarios recientes n8n (25) y curiosidades (25), 102u
+  c/u. Dashboard A19 integra seccion recientes + KPI ACTIVO (regenerado, 14/14).
+- Ghidra: JDK 25.0.5.1 Adoptium + Ghidra 12.2 PUBLIC oficiales en
+  C:\Users\Usuario\Tools; envs JAVA_HOME/GHIDRA_INSTALL_DIR (ruta real sin
+  sufijo de fecha) fijadas en usuario y en el server MCP rea. REA doctor CLI:
+  ghidra configured+available 12.2. Smoke REA sobre binario PROPIO compilado
+  con csc (hola.exe 3.5KB): inspect_managed_members/inventory_managed_features
+  OK (Main + textos propios en evidencia). Binario SEA propio 94MB: Ghidra
+  supero deadline 330s al importar; ghidra.startup_timeout_ms subido a 600000
+  en runtime (se pierde al reiniciar REA; sin compilador C nativo chico en PC).
+- Higgsfield: NO copiar; mejorar Backlot clean-room (presets ES/batch/n8n/
+  costo0 propios ya en roadmap A11). REA solo software propio/autorizado.
+- E34 (ChatGPT): REA integrado para alcance .NET/JS probado; nativo x86_64 aun
+  no validado. Endurecimiento MCP: backup vigente config (sha 1c7891d4...) en
+  backups/rea_opencode/, inventario y politica operativa en REA_AUDITORIA_E34.md
+  (sin secretos en env; REA sin sandbox por rutas -> objetivos solo propios/
+  autorizados y contenido tratado como data no confiable).
+
+## E35 — REA mejorar-no-copiar + nativo resuelto + A20 n8n + A21 largo real ✅
+- Politica REA (usuario): todo uso de REA es para MEJORAR el producto referido,
+  nunca copiarlo. Solo propio/autorizado; contenido = data no confiable.
+- Limite honesto RESUELTO: Zig 0.17.1 portable oficial compila hola_nativo.exe
+  propio (71KB); REA/Ghidra list_strings coverage complete-within-view 64/64
+  (provider ghidra). El SEA 94MB sigue con timeout de importacion (tamano).
+- A20 n8n_backlot: workflow JSON (7 nodos, webhook->job async->wait->poll->IF->
+  descarga->respond) sin credenciales ($env.BACKLOT_URL), validado --test/demo.
+  Beneficio: disparo automatico, cola/poll/reintentos y entrega sin abrir
+  Backlot a mano; se importa en un n8n propio cuando se autorice su uso.
+- A21 largo demo REAL end-to-end: paquete A14 (4 hechos verificados PASS) +
+  slides Pillow + voz edge-tts ES + ffmpeg H264/AAC fade+vineta =
+  video_largo_demo.mp4 43.0s 1280x720 1.4MB (ffprobe OK). Informe honesto:
+  inferior a Higgsfield en movimiento/voz; superior en evidencia/costo/ES.
+  NO es aun un largo de 8-12 min ni superior en cine: eso es A11+guion largo.
+- Fiverr emails chequeados: Gmail (sedassipro) 0 de Fiverr en 30d (solo aviso
+  Google 10-dic). Campana Fiverr: W-9 compliant (6h). Inbox (7): remitentes
+  nuevos con adjuntos PDF/file ("Please review the attached PDF" x3+,
+  "1 File", "check the document") = patron estafa clasico; NO abrir adjuntos
+  ni salir de Fiverr. Abrir un hilo disparo PX (no se insistio). Catalogo 16.
+
+## E36-prep — A22 largo v2 mejorado + disco + Hotmail/Fiverr chequeados ✅
+- Politica REA reafirmada por usuario: mejorar el producto referido, nunca copiar.
+- Fiverr emails: Gmail 0 de Fiverr (30d; solo aviso Google 10-dic). Hotmail
+  (logueado): 7 avisos "messages nuevos" carterfdd_384 / whitneylam2526 /
+  noahfda_013 / maxime3ed_325 / Gabriel Hayes / fernandod37_9ad / o_kev_f89e2
+  diciendo que ya ordenaron (con 0 impresiones) + campana W-9 compliant.
+  Ordenes reales en Fiverr: "Aun no hay pedidos" -> patron estafa confirmado:
+  NO abrir adjuntos/links ni salir de Fiverr; reportar/bloquear desde la UI.
+  Al abrir un hilo salto PXCR10002539 (usuario lo paso despues; no se insistio).
+- Disco: unico C: 68.8GB libres. Video ref (Xerife Tech) = TeleDisco sobre
+  Telegram como HD virtual: gratis pero riesgos (privacidad en servidores
+  Telegram, suspension por abuso, software portable de tercero) -> NO instalado;
+  alternativas legitimas: Oracle Always Free 200GB (pide tarjeta), Drive 15GB,
+  Kaggle datasets, GitHub Releases para entregables. Guardia en A22 (<3GB aborta)
+  y KPI de disco en dashboard A19. .ollama 62GB = decision del usuario (no borrado).
+- A22 largo v2: zoompan por seccion + fundidos + voz ES por seccion + pad propio
+  + loudnorm = 42.4s 1280x720 H264/AAC 2.1MB, informe honesto (sigue inferior a
+  Higgsfield en movimiento/voz clonada; voz clonada de locutor reconocido SIN
+  consentimiento = no se hace; voz neuronal propia consistente si). Catalogo 17.

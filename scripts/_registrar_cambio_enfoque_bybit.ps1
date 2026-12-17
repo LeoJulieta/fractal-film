@@ -1,0 +1,3 @@
+$m = 'CAMBIO DE ENFOQUE: Detenidos chequeos ChatGPT cada 20 min. Enfoque ahora en Bybit demo: automatización creada (ID aut_2371e91fd0010n6DirAevo7oSx) ejecuta scripts\bybit_estrategias_ciclo.py cada 20 minutos (America/Argentina/Buenos_Aires), expira 2026-12-31. Script genera 500 variantes, registra SOLO estrategias viables (ganancia neta > 0), evita duplicados via hash SHA-256 en out\bybit_demo\hashes_registrados.txt. Resultados en out\bybit_demo\estrategias_viables.jsonl. Costo $0, modo demo/testnet, cero riesgo financiero.'
+Add-Content -Path BITACORA_VIVA.md -Value ('- [2026-12-02 16:20] [decision] CAMBIO DE ENFOQUE - ' + $m) -Encoding UTF8
+Write-Output 'REGISTRADO en BITACORA_VIVA.md'

@@ -1,0 +1,280 @@
+{
+  "9f85e2c7-1bc6-479c-8678-49a5d3426ca6": {
+    "run_id": "9f85e2c7-1bc6-479c-8678-49a5d3426ca6",
+    "name": "demo-rescate-workflow-001",
+    "steps": [
+      {
+        "step_id": "s1",
+        "name": "validar_entrada",
+        "status": "completed",
+        "expected_output": "a94ec4f10ef2f82f35d60cb71c7c042a57f62a9540aa6fea1be383361cc66741",
+        "actual_output": "c2318a21ec3fc051cfd82cdb85f6fee546f9e83c2da711042f96d244dd7ba37c",
+        "error_message": null,
+        "started_at": "2026-11-30T20:00:48.526727+00:00",
+        "finished_at": "2026-11-30T20:00:48.526727+00:00",
+        "attempts": 1,
+        "max_attempts": 3
+      },
+      {
+        "step_id": "s2",
+        "name": "procesar_datos",
+        "status": "completed",
+        "expected_output": "hash-declarado-pero-incorrecto",
+        "actual_output": "36294543fa55cb740aaf8660a708be4795976586b746c7990ec8f1965bfb75ab",
+        "error_message": null,
+        "started_at": "2026-11-30T20:00:48.526727+00:00",
+        "finished_at": "2026-11-30T20:00:48.526727+00:00",
+        "attempts": 2,
+        "max_attempts": 3
+      },
+      {
+        "step_id": "s3",
+        "name": "calcular_resumen",
+        "status": "completed",
+        "expected_output": "hash-resumen-esperado",
+        "actual_output": "08d908300d770063aad08dbe49d5da4ee507f0fd064071b989b44cbfed66c591",
+        "error_message": null,
+        "started_at": "2026-11-30T20:00:48.526727+00:00",
+        "finished_at": "2026-11-30T20:00:48.526727+00:00",
+        "attempts": 1,
+        "max_attempts": 3
+      },
+      {
+        "step_id": "s4",
+        "name": "generar_reporte",
+        "status": "completed",
+        "expected_output": "hash-reporte-esperado",
+        "actual_output": "ad32314da29cf8e3c861f3cb1919e8085256f38072f5849bb22f594a73ad7a9e",
+        "error_message": null,
+        "started_at": "2026-11-30T20:00:48.526727+00:00",
+        "finished_at": "2026-11-30T20:00:48.526727+00:00",
+        "attempts": 1,
+        "max_attempts": 3
+      },
+      {
+        "step_id": "s5",
+        "name": "publicar_resultado",
+        "status": "completed",
+        "expected_output": "hash-publicacion-esperada",
+        "actual_output": "2200ab8c4f9cca3255cc5f52de3476dd573a2b7a69db477237c038b90b3f8d33",
+        "error_message": null,
+        "started_at": "2026-11-30T20:00:48.526727+00:00",
+        "finished_at": "2026-11-30T20:00:48.526727+00:00",
+        "attempts": 2,
+        "max_attempts": 3
+      }
+    ],
+    "overall_status": "pending",
+    "created_at": "2026-11-30T20:00:48.526727+00:00",
+    "finished_at": null,
+    "diagnosis": [
+      "PASO FALLIDO [s2] procesar_datos: Hash mismatch: expected hash-declarado-pero-incorrecto, got 70179458c58581c3d92be5021b8159ae270d8678a680129488b1eced56a3779f (intento 1/3)",
+      "PASO FALLIDO [s5] publicar_resultado: Timeout excedido para publicar_resultado (intento 1/3)"
+    ],
+    "hypothesis": [
+      "Hipótesis [s2]: El hash declarado no coincide con el hash real del archivo. Posible causa: archivo modificado tras cálculo del hash esperado, o error en cálculo del hash.",
+      "Hipótesis [s5]: El paso excedió el tiempo límite permitido. Posible causa: procesamiento pesado o recurso insuficiente."
+    ],
+    "remediation_applied": true,
+    "remediation_notes": "Estrategia 'retry_failed': 2 pasos reintentados. Generado en 2026-11-30T20:00:48.526727+00:00",
+    "verification": {
+      "run_id": "9f85e2c7-1bc6-479c-8678-49a5d3426ca6",
+      "name": "demo-rescate-workflow-001",
+      "overall_status": "pending",
+      "total_steps": 5,
+      "completed": 5,
+      "failed": 0,
+      "error": 0,
+      "pending": 0,
+      "all_hashes_valid": false,
+      "hash_details": [
+        {
+          "step": "s1",
+          "name": "validar_entrada",
+          "expected": "a94ec4f10ef2f82f35d60cb71c7c042a57f62a9540aa6fea1be383361cc66741",
+          "actual": "c2318a21ec3fc051cfd82cdb85f6fee546f9e83c2da711042f96d244dd7ba37c",
+          "match": false
+        },
+        {
+          "step": "s2",
+          "name": "procesar_datos",
+          "expected": "hash-declarado-pero-incorrecto",
+          "actual": "36294543fa55cb740aaf8660a708be4795976586b746c7990ec8f1965bfb75ab",
+          "match": false
+        },
+        {
+          "step": "s3",
+          "name": "calcular_resumen",
+          "expected": "hash-resumen-esperado",
+          "actual": "08d908300d770063aad08dbe49d5da4ee507f0fd064071b989b44cbfed66c591",
+          "match": false
+        },
+        {
+          "step": "s4",
+          "name": "generar_reporte",
+          "expected": "hash-reporte-esperado",
+          "actual": "ad32314da29cf8e3c861f3cb1919e8085256f38072f5849bb22f594a73ad7a9e",
+          "match": false
+        },
+        {
+          "step": "s5",
+          "name": "publicar_resultado",
+          "expected": "hash-publicacion-esperada",
+          "actual": "2200ab8c4f9cca3255cc5f52de3476dd573a2b7a69db477237c038b90b3f8d33",
+          "match": false
+        }
+      ],
+      "diagnosis": [
+        "PASO FALLIDO [s2] procesar_datos: Hash mismatch: expected hash-declarado-pero-incorrecto, got 70179458c58581c3d92be5021b8159ae270d8678a680129488b1eced56a3779f (intento 1/3)",
+        "PASO FALLIDO [s5] publicar_resultado: Timeout excedido para publicar_resultado (intento 1/3)"
+      ],
+      "hypothesis": [
+        "Hipótesis [s2]: El hash declarado no coincide con el hash real del archivo. Posible causa: archivo modificado tras cálculo del hash esperado, o error en cálculo del hash.",
+        "Hipótesis [s5]: El paso excedió el tiempo límite permitido. Posible causa: procesamiento pesado o recurso insuficiente."
+      ],
+      "remediation_applied": true,
+      "remediation_notes": "Estrategia 'retry_failed': 2 pasos reintentados. Generado en 2026-11-30T20:00:48.526727+00:00",
+      "verifiable_offline": true,
+      "checked_at": "2026-11-30T20:00:48.526727+00:00"
+    }
+  },
+  "3a4844e9-2054-45a8-ba49-550a220e1c9d": {
+    "run_id": "3a4844e9-2054-45a8-ba49-550a220e1c9d",
+    "name": "demo-rescate-workflow-001",
+    "steps": [
+      {
+        "step_id": "s1",
+        "name": "validar_entrada",
+        "status": "completed",
+        "expected_output": "a94ec4f10ef2f82f35d60cb71c7c042a57f62a9540aa6fea1be383361cc66741",
+        "actual_output": "624cae6da9890894be2afb22c9859aae8da21ea6506bd114f49da7827c4eae70",
+        "error_message": null,
+        "started_at": "2026-11-30T20:01:03.505691+00:00",
+        "finished_at": "2026-11-30T20:01:03.505691+00:00",
+        "attempts": 1,
+        "max_attempts": 3
+      },
+      {
+        "step_id": "s2",
+        "name": "procesar_datos",
+        "status": "completed",
+        "expected_output": "hash-declarado-pero-incorrecto",
+        "actual_output": "d20bc41da67ab640e756532651bcf3fa6a52f59fca6d6952f299266a3a8b98e5",
+        "error_message": null,
+        "started_at": "2026-11-30T20:01:03.505691+00:00",
+        "finished_at": "2026-11-30T20:01:03.505691+00:00",
+        "attempts": 2,
+        "max_attempts": 3
+      },
+      {
+        "step_id": "s3",
+        "name": "calcular_resumen",
+        "status": "completed",
+        "expected_output": "hash-resumen-esperado",
+        "actual_output": "9de1c8c2df623fe0e9722d77363a968dc01c59f83f8192aae07fd7eb5f175d3a",
+        "error_message": null,
+        "started_at": "2026-11-30T20:01:03.505691+00:00",
+        "finished_at": "2026-11-30T20:01:03.505691+00:00",
+        "attempts": 1,
+        "max_attempts": 3
+      },
+      {
+        "step_id": "s4",
+        "name": "generar_reporte",
+        "status": "completed",
+        "expected_output": "hash-reporte-esperado",
+        "actual_output": "7abfb6296e16670e9a37b9de61bf3c1e1b7b59511322c1478ed211fdab1faa52",
+        "error_message": null,
+        "started_at": "2026-11-30T20:01:03.505691+00:00",
+        "finished_at": "2026-11-30T20:01:03.505691+00:00",
+        "attempts": 1,
+        "max_attempts": 3
+      },
+      {
+        "step_id": "s5",
+        "name": "publicar_resultado",
+        "status": "completed",
+        "expected_output": "hash-publicacion-esperada",
+        "actual_output": "f884f7742a2123d9552b12e9e463e74da63642544c20ba0f20efb3921f895406",
+        "error_message": null,
+        "started_at": "2026-11-30T20:01:03.505691+00:00",
+        "finished_at": "2026-11-30T20:01:03.505691+00:00",
+        "attempts": 2,
+        "max_attempts": 3
+      }
+    ],
+    "overall_status": "pending",
+    "created_at": "2026-11-30T20:01:03.505691+00:00",
+    "finished_at": null,
+    "diagnosis": [
+      "PASO FALLIDO [s2] procesar_datos: Hash mismatch: expected hash-declarado-pero-incorrecto, got 70179458c58581c3d92be5021b8159ae270d8678a680129488b1eced56a3779f (intento 1/3)",
+      "PASO FALLIDO [s5] publicar_resultado: Timeout excedido para publicar_resultado (intento 1/3)"
+    ],
+    "hypothesis": [
+      "Hipótesis [s2]: El hash declarado no coincide con el hash real del archivo. Posible causa: archivo modificado tras cálculo del hash esperado, o error en cálculo del hash.",
+      "Hipótesis [s5]: El paso excedió el tiempo límite permitido. Posible causa: procesamiento pesado o recurso insuficiente."
+    ],
+    "remediation_applied": true,
+    "remediation_notes": "Estrategia 'retry_failed': 2 pasos reintentados. Generado en 2026-11-30T20:01:03.505691+00:00",
+    "verification": {
+      "run_id": "3a4844e9-2054-45a8-ba49-550a220e1c9d",
+      "name": "demo-rescate-workflow-001",
+      "overall_status": "pending",
+      "total_steps": 5,
+      "completed": 5,
+      "failed": 0,
+      "error": 0,
+      "pending": 0,
+      "all_hashes_valid": false,
+      "hash_details": [
+        {
+          "step": "s1",
+          "name": "validar_entrada",
+          "expected": "a94ec4f10ef2f82f35d60cb71c7c042a57f62a9540aa6fea1be383361cc66741",
+          "actual": "624cae6da9890894be2afb22c9859aae8da21ea6506bd114f49da7827c4eae70",
+          "match": false
+        },
+        {
+          "step": "s2",
+          "name": "procesar_datos",
+          "expected": "hash-declarado-pero-incorrecto",
+          "actual": "d20bc41da67ab640e756532651bcf3fa6a52f59fca6d6952f299266a3a8b98e5",
+          "match": false
+        },
+        {
+          "step": "s3",
+          "name": "calcular_resumen",
+          "expected": "hash-resumen-esperado",
+          "actual": "9de1c8c2df623fe0e9722d77363a968dc01c59f83f8192aae07fd7eb5f175d3a",
+          "match": false
+        },
+        {
+          "step": "s4",
+          "name": "generar_reporte",
+          "expected": "hash-reporte-esperado",
+          "actual": "7abfb6296e16670e9a37b9de61bf3c1e1b7b59511322c1478ed211fdab1faa52",
+          "match": false
+        },
+        {
+          "step": "s5",
+          "name": "publicar_resultado",
+          "expected": "hash-publicacion-esperada",
+          "actual": "f884f7742a2123d9552b12e9e463e74da63642544c20ba0f20efb3921f895406",
+          "match": false
+        }
+      ],
+      "diagnosis": [
+        "PASO FALLIDO [s2] procesar_datos: Hash mismatch: expected hash-declarado-pero-incorrecto, got 70179458c58581c3d92be5021b8159ae270d8678a680129488b1eced56a3779f (intento 1/3)",
+        "PASO FALLIDO [s5] publicar_resultado: Timeout excedido para publicar_resultado (intento 1/3)"
+      ],
+      "hypothesis": [
+        "Hipótesis [s2]: El hash declarado no coincide con el hash real del archivo. Posible causa: archivo modificado tras cálculo del hash esperado, o error en cálculo del hash.",
+        "Hipótesis [s5]: El paso excedió el tiempo límite permitido. Posible causa: procesamiento pesado o recurso insuficiente."
+      ],
+      "remediation_applied": true,
+      "remediation_notes": "Estrategia 'retry_failed': 2 pasos reintentados. Generado en 2026-11-30T20:01:03.505691+00:00",
+      "verifiable_offline": true,
+      "checked_at": "2026-11-30T20:01:03.505691+00:00"
+    }
+  }
+}

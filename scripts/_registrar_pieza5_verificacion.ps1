@@ -1,0 +1,3 @@
+$m = 'PIEZA 5 COMPLETADA: Verificación independiente de punta a punta del paquete comercial. 17/17 pruebas PASS (existencia archivos 5/5, HTML válido 6/6, contenido documentación 4/4, precio 50 USD, SHA-256 integridad, tel: botón llamada, @media responsive). Paquete copiado y verificado desde carpeta temporal (%TEMP%/verificacion_paquete_independiente) — funciona de forma independiente del proyecto original.'
+Add-Content -Path BITACORA_VIVA.md -Value ('- [2026-12-02 15:20] [verificacion] PIEZA 5 COMPLETADA - ' + $m) -Encoding UTF8
+Write-Output 'REGISTRADO en BITACORA_VIVA.md'

@@ -1,0 +1,3 @@
+$m = "PRODUCTO DIGITAL CREADO: out/producto_final_venta/ con 7 archivos (guia_captacion_clientes.md, portada.png via Pillow 43KB, whatsapp_guion.md, checklist_captacion.md, calculadora_rentabilidad.md, pasos_publicacion_gumroad.md, README.md). Precio sugerido $10 USD. Proyeccion: 1 venta = ya supera $0.01. Tiempo estimado publicacion: 50 min. Modo demo, sin cuenta creada, sin publicacion. Escaner comercios Buenos Aires/cafeteria ejecutado en background - pendiente resultados."
+Add-Content -Path BITACORA_VIVA.md -Value ("- [2026-12-02 04:00] [avance] " + $m) -Encoding UTF8
+Write-Output "REGISTRADO en BITACORA_VIVA.md"

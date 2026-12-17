@@ -1,0 +1,3 @@
+$m = 'CHEQUEO CHATGPT (aut_234abd227001VpoCMi7SbQ023D, cada 20min): sesion Auditoria del preflight (15) revisada - MISMA DIRECTIVA H1. PERO se encontro chat NUEVO "Analisis arbitraje P2P RD" con directiva nueva: usuario solicita desarrollar sistema arbitraje triangular con Bybit testnet. Preferencia: estrategias multiples (prioridad triangular), exchanges Binance+OKX+Bybit+Bitget, alcance scanner+paper trading (sin dinero real). Requiere decision de ejecucion.'
+Add-Content -Path BITACORA_VIVA.md -Value ('- [2026-12-02 21:55] [verificacion] CHATGPT CHECK: DIRECTIVA NUEVA - ' + $m) -Encoding UTF8
+Write-Output 'REGISTRADO en BITACORA_VIVA.md'

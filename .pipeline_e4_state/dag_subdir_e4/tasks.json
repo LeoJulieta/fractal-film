@@ -1,0 +1,89 @@
+{
+  "tasks": {
+    "a6e24a26-ed13-4c6e-af11-73d8d9fd3a24": {
+      "task_id": "a6e24a26-ed13-4c6e-af11-73d8d9fd3a24",
+      "title": "Ejecutar oportunidad: verify_receipt.py como verificación independiente de artef",
+      "description": "Ejecutar oportunidad: verify_receipt.py como verificación independiente de artefactos",
+      "parent_id": null,
+      "depth": 0,
+      "status": "enqueued",
+      "attempts": 0,
+      "max_attempts": 3,
+      "depends_on": [],
+      "children_ids": [],
+      "idempotency_key": "e627a73d-8c81-4cbf-9b50-feaee36230cd",
+      "fingerprint": "ab5b97553ea15adecf2c058232c9eada480e43243db32361a46cacc50e7e5c10",
+      "created_at": "2026-11-30T20:02:11.035523+00:00",
+      "updated_at": "2026-11-30T20:02:11.035523+00:00",
+      "result_sha256": null,
+      "error": null,
+      "acceptance_criteria": [
+        "Tarea generada a partir de oportunidad válida",
+        "Criterios de aceptación definidos",
+        "Evidencia esperada identificada"
+      ],
+      "verification_notes": [],
+      "metadata": {
+        "source": "pipeline_e4",
+        "opportunity_id": "OPP-003"
+      }
+    },
+    "d818fea0-3cde-4d5a-98d7-b10c8407f9f1": {
+      "task_id": "d818fea0-3cde-4d5a-98d7-b10c8407f9f1",
+      "title": "Ejecutar oportunidad: verify_receipt.py como verificación independiente de artef",
+      "description": "Ejecutar oportunidad: verify_receipt.py como verificación independiente de artefactos",
+      "parent_id": null,
+      "depth": 0,
+      "status": "enqueued",
+      "attempts": 0,
+      "max_attempts": 3,
+      "depends_on": [],
+      "children_ids": [],
+      "idempotency_key": "6c636f3b-bd97-4e4d-928b-4b12fd152df3",
+      "fingerprint": "7df697490057ce6b2c2a6b2f0559fdb1bdc56e1fbd9c675ce40b9bb26d9ae745",
+      "created_at": "2026-11-30T20:02:24.535369+00:00",
+      "updated_at": "2026-11-30T20:02:24.535369+00:00",
+      "result_sha256": null,
+      "error": null,
+      "acceptance_criteria": [
+        "Tarea generada a partir de oportunidad válida",
+        "Criterios de aceptación definidos",
+        "Evidencia esperada identificada"
+      ],
+      "verification_notes": [],
+      "metadata": {
+        "source": "pipeline_e4",
+        "opportunity_id": "OPP-003"
+      }
+    },
+    "59258a9b-8d04-4d6e-9774-84dd3c34e6b1": {
+      "task_id": "59258a9b-8d04-4d6e-9774-84dd3c34e6b1",
+      "title": "Ejecutar oportunidad: verify_receipt.py como verificación independiente de artef",
+      "description": "Ejecutar oportunidad: verify_receipt.py como verificación independiente de artefactos",
+      "parent_id": null,
+      "depth": 0,
+      "status": "enqueued",
+      "attempts": 0,
+      "max_attempts": 3,
+      "depends_on": [],
+      "children_ids": [],
+      "idempotency_key": "05747487-8296-4539-a2bf-382d3558a90d",
+      "fingerprint": "662f5eb077baef49376a3f66c862d36422b5443ba523339fb675bf1e0844affc",
+      "created_at": "2026-11-30T20:02:38.923579+00:00",
+      "updated_at": "2026-11-30T20:02:38.923579+00:00",
+      "result_sha256": null,
+      "error": null,
+      "acceptance_criteria": [
+        "Tarea generada a partir de oportunidad válida",
+        "Criterios de aceptación definidos",
+        "Evidencia esperada identificada"
+      ],
+      "verification_notes": [],
+      "metadata": {
+        "source": "pipeline_e4",
+        "opportunity_id": "OPP-003"
+      }
+    }
+  },
+  "sequence": 3
+}

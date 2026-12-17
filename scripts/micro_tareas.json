@@ -1,0 +1,154 @@
+{
+  "version": 2,
+  "sistema": "chatgpt-check-evolutivo",
+  "descripcion": "Micro-tareas rotativas ejecutadas cuando NO hay directiva nueva en ChatGPT. Costo $0, sin push, sin YouTube, sin crear cuentas. Maximo 1 por chequeo. cwd = raiz del proyecto (fractal-film). v2: agrega tareas 'browse' (Gemini/Claude/TradingView con sesiones logueadas del usuario), mineria YouTube y delegacion al OpenCodeInterpreter de Kaggle para NO consumir tokens del modelo actual.",
+  "reglas": [
+    "No duplicar trabajos de subagentes activos.",
+    "Si un comando falla, registrarlo como error en BITACORA_VIVA.md y seguir con la siguiente micro-tarea del ciclo.",
+    "Rotar parametros (ciudad, categoria, dolor, consulta) para no repetir salidas identicas.",
+    "tipo=shell: ejecutar con workdir fractal-film. tipo=browse: usar la extension browse (las sesiones ya estan logueadas en el navegador del usuario).",
+    "Las respuestas de Gemini/Claude/TradingView se guardan como markdown en out/mejoras/ con fecha."
+  ],
+  "tareas": [
+    {
+      "id": "paquete_comercial",
+      "tipo": "shell",
+      "comando": "python scripts\\verificar_paquete_independiente.py",
+      "que_hace": "Re-verifica las 17 pruebas del paquete comercial out/paquete_comercial_louan (integridad, precio 50 USD, HTML, tel:, responsive).",
+      "salida_esperada": "17/17 PASS"
+    },
+    {
+      "id": "prompt_promptbase",
+      "tipo": "shell",
+      "comando": "python scripts\\prompts_generator_promptbase.py --generar --categoria marketing",
+      "que_hace": "Genera 2 prompts listos para vender en PromptBase.",
+      "rotar": "categorias: marketing, design, business, development, education",
+      "salida_esperada": "JSON en out/prompts_promptbase_generados.json"
+    },
+    {
+      "id": "gig_fiverr",
+      "tipo": "shell",
+      "comando": "python scripts\\gig_generator_fiverr.py --servicio agente_ia",
+      "que_hace": "Regenera el gig de Fiverr (Custom GPT / automatizacion n8n) con paquetes $10/$35/$75.",
+      "salida_esperada": "JSON en out/gigs_fiverr_generados.json"
+    },
+    {
+      "id": "escaner_ciudad",
+      "tipo": "shell",
+      "comando": "python scripts\\escaner_comercios.py --ciudad \"Valencia\" --tipo \"hairdresser\" --limite 5 --con-contacto",
+      "que_hace": "Escanea OSM una ciudad nueva de comercios sin web y con telefono (pipeline demo-first).",
+      "rotar": "ciudades: Valencia, Sevilla, Zaragoza, Bilbao, Malaga (evitar Madrid y Buenos Aires ya escaneadas)",
+      "salida_esperada": "Comercios listos para mockup + contacto"
+    },
+    {
+      "id": "router_salud",
+      "tipo": "shell",
+      "comando": "python -c \"import urllib.request;print(urllib.request.urlopen('http://localhost:1100/health',timeout=5).read().decode())\"",
+      "que_hace": "Comprueba que el router LLM :1100 responde. Si falla, relanzarlo en background: python scripts\\llm-router.py",
+      "salida_esperada": "JSON de salud con backends (kaggle/gemini/ollama/opencodeinterpreter...)"
+    },
+    {
+      "id": "producto_nuevo",
+      "tipo": "shell",
+      "comando": "python scripts\\pipeline_productos.py --dolor \"no se que titulo poner a mis videos\"",
+      "que_hace": "Genera un producto digital nuevo a partir de un dolor de out/dolores_verificados.json.",
+      "rotar": "dolores: los 26 verificados (freelancer/creador/dev)",
+      "salida_esperada": "Producto en out/productos/"
+    },
+    {
+      "id": "oferta_nueva",
+      "tipo": "shell",
+      "comando": "python scripts\\generador_ofertas.py --dolor \"editar video rapido sin experiencia\"",
+      "que_hace": "Genera copy + landing HTML de una oferta nueva con 3 tiers de precio.",
+      "rotar": "dolores distintos al de producto_nuevo",
+      "salida_esperada": "Oferta en out/ofertas/"
+    },
+    {
+      "id": "clickworker_tareas",
+      "tipo": "shell",
+      "comando": "python scripts\\clickworker_task_generator.py",
+      "que_hace": "Genera/actualiza el listado de tareas Clickworker hacia el objetivo de 5 EUR de retiro.",
+      "salida_esperada": "8 tareas con rangos de precio"
+    },
+    {
+      "id": "scheduler_tarea",
+      "tipo": "shell",
+      "comando": "python scripts\\task_scheduler.py --siguiente",
+      "que_hace": "Consulta la siguiente tarea disponible respetando el limite de 20 minutos entre tareas (anti-deteccion).",
+      "salida_esperada": "Tarea disponible o tiempo de espera"
+    },
+    {
+      "id": "mejorador_producto",
+      "tipo": "shell",
+      "comando": "python scripts\\ecosistema_mejora.py --ejecutar mejorador_productos --objeto \"guia captacion de clientes\"",
+      "que_hace": "Mejora copy/precio/CTA/garantia de un producto existente del catalogo.",
+      "rotar": "objetos: guia captacion clientes, pack audio videos, ebook arreglar codigo IA",
+      "salida_esperada": "Mejora registrada en out/mejoras/ + logs/mejoras.jsonl"
+    },
+    {
+      "id": "gemini_consulta",
+      "tipo": "browse",
+      "accion": "Abrir gemini.google.com (sesion logueada), enviar UNA consulta corta y rotativa sobre el proyecto (ej: '¿Que titulos convierten mas en Fiverr para gigs de automatizacion IA?', '¿Como mejorar el copy de una landing de 50 USD?', '¿3 ideas de producto digital rapido para freelancers?'). Guardar la respuesta en out/mejoras/gemini_consulta_<fecha>.md con la pregunta y la respuesta.",
+      "que_hace": "Consulta a Gemini (logueado) para obtener ideas/consultas sin consumir tokens del modelo actual.",
+      "rotar": "temas: titulos Fiverr, copy landing, ideas producto, estrategia shorts, precios"
+    },
+    {
+      "id": "claude_coordinador",
+      "tipo": "browse",
+      "accion": "Abrir claude.ai (sesion logueada), pedir UNA revision de coordinacion (ej: 'Revisa este estado: paquete 17/17 PASS $50, 30 contactos demo-first, kernel Kaggle activo, chequeo evolutivo cada 20 min. ¿Que 2 acciones priorizarias esta semana para llegar al primer centavo y que estoy ignorando?'). Guardar la respuesta en out/mejoras/claude_coordinacion_<fecha>.md.",
+      "que_hace": "Usa a Claude como COORDINADOR (logueado) para priorizar y detectar huecos.",
+      "rotar": "pedidos: priorizacion semanal, revision de oferta, plan de ventas, analisis de riesgos"
+    },
+    {
+      "id": "tradingview_scan",
+      "tipo": "browse",
+      "accion": "Abrir es.tradingview.com/symbols/BTCUSD/ (sesion logueada sedassipro), leer precio actual, cambio 24h y las 2-3 primeras 'Ideas' de la comunidad. Guardar resumen de 5 lineas en out/mejoras/tradingview_scan_<fecha>.md. SOLO LECTURA (sin ordenes).",
+      "que_hace": "Lectura de mercado en TradingView (logueado) para alimentar analisis y contenido.",
+      "nota": "El panel Pine Editor no abre via browse (limitacion conocida) - solo lectura de pagina."
+    },
+    {
+      "id": "youtube_mineria",
+      "tipo": "shell",
+      "comando": "yt-dlp --flat-playlist --playlist-end 8 --print \"%(title)s | %(id)s | %(view_count)s\" \"ytsearch8:AI agents side hustle income 2026\"",
+      "que_hace": "Mineria de ideas en YouTube: busca videos tendencia en el nicho del proyecto y extrae titulos/vistas como material para shorts y productos.",
+      "rotar": "queries: AI agents side hustle, make money online automation, freelancer tips, shorts viral hooks",
+      "salida_esperada": "Lista de 8 videos con titulo/id/vistas - guardar en out/youtube_kit/mineria_<fecha>.txt"
+    },
+    {
+      "id": "oci_delegacion",
+      "tipo": "shell",
+      "comando": "python scripts\\delegar_oci.py --tarea \"Escribe 3 titulos CTR para un short de YouTube sobre 'paginas web gratis para negocios' y 2 ideas de copy para una landing de 50 USD\" --out out\\oci_respuesta.json",
+      "que_hace": "Delega UNA tarea al OpenCodeInterpreter de Kaggle (tokens GRATIS del usuario) para no consumir tokens del modelo actual. Requiere out/oci_endpoint.json (lo escribe la integracion del kernel).",
+      "nota": "Bloqueado al 2026-12-03: kernel T4x2 en QUEUED (5/5 reintentos sin endpoint, cupo Kaggle 3/3 usado hoy). Ejecutar SOLO si existe out/oci_endpoint.json; si devuelve exit 2 (SIN_ENDPOINT), omitir.",
+      "salida_esperada": "Respuesta del modelo DS-6.7B en out/oci_respuesta.json"
+    },
+    {
+      "id": "arbitraje_p2p_rd",
+      "tipo": "shell",
+      "comando": "python scripts\\arbitraje_p2p_rd.py",
+      "que_hace": "Escanea arbitraje triangular y cross-exchange (Binance/OKX/Bybit/Bitget) en modo paper/demo con APIs publicas ($0, sin claves, sin ordenes).",
+      "salida_esperada": "Informe en out/P2P_RD_INFORME.md (y out/bybit_demo/p2p_rd_paper.jsonl solo si neto > 0)"
+    },
+    {
+      "id": "youtube_monitor_dryrun",
+      "tipo": "shell",
+      "comando": "python scripts\\youtube_monitor_ciclo.py --dry-run",
+      "que_hace": "Verifica dependencias locales (yt-dlp, whisper, ffmpeg), out/youtube_monitor/canales.txt y videos ya procesados sin descargar ni tocar canales reales.",
+      "salida_esperada": "Resumen [DRY-RUN] con exit 0"
+    },
+    {
+      "id": "gemini_delegacion_entregable",
+      "tipo": "browse",
+      "accion": "Abrir gemini.google.com (sesion logueada, sin crear cuentas), pegar el texto de out/youtube_kit/PLAN_30_DIAS_RESUMEN.md (Dia 2) o out/OC08_PORTFOLIO/portfolio.html y pedir una variante mejorada en Markdown descargable/copiable. Guardar resultado en out/mejoras/gemini_entregable_<fecha>.md anotando si permitio exportar archivo.",
+      "que_hace": "Prueba capacidad de edicion/exportacion de entregables en Gemini web ($0, sesion existente) sin gastar tokens del coordinador.",
+      "rotar": "objetos: Short Dia 2, copy portfolio OC-08, descripcion Fiverr, guion Short Dia 5"
+    },
+    {
+      "id": "claude_artefacto_entregable",
+      "tipo": "browse",
+      "accion": "Abrir claude.ai (sesion logueada, sin crear cuentas), pedir que genere como Artifact un checklist o mejora de guion para Short Dia 2/3 del plan de 30 dias y verificar si permite descarga directa a PC; guardar copia en out/mejoras/claude_artefacto_<fecha>.md.",
+      "que_hace": "Prueba generacion y descarga local de artefactos en Claude web ($0, sesion existente) para delegar entregables.",
+      "rotar": "artefactos: guion Short Dia 2, mejora CTA portfolio OC-08, comparativa precios Gumroad"
+    }
+  ]
+}

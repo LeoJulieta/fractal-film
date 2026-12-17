@@ -238,10 +238,13 @@ def _tiene_audio(path):
 
 
 def mux_voz(video_in, voz_mp3, out_mp4, musica_baja=True, loop_video=True,
-            musica_tipo="original"):
+            musica_tipo="original", ducking=True):
     """Voz sobre el video. musica_baja=True mezcla la musica del video bajo
     la voz; False deja solo la voz. musica_tipo ajusta el volumen de fondo:
     original=0.22, suave=0.15, energetica=0.30, corporativa=0.18.
+    ducking=True (E52, nivel lujo): la musica baja AUTOMATICAMENTE cuando
+    habla la voz (sidechaincompress, como en publicidad real). Si la voz se
+    corta, la musica vuelve sola.
     Si la voz dura mas que el video, el video se repite en loop."""
     dv = duracion(video_in)
     da = duracion(voz_mp3)
@@ -255,7 +258,17 @@ def mux_voz(video_in, voz_mp3, out_mp4, musica_baja=True, loop_video=True,
         cmd += ["-stream_loop", "-1"]
     cmd += ["-i", video_in, "-i", voz_mp3,
             "-map", "0:v:0", "-c:v", "copy"]
-    if musica_baja:
+    if musica_baja and ducking:
+        # Ducking pro: la voz comprime la musica (threshold 0.05 ~ -26dB,
+        # ratio 6, ataque 20ms, release 250ms). amix al final re-une.
+        cmd += ["-filter_complex",
+                "[0:a]volume=%.2f[bg];[1:a]volume=1.0,asplit=2[vo][sc];"
+                "[bg][sc]sidechaincompress=threshold=0.05:ratio=6:"
+                "attack=20:release=250[duck];"
+                "[duck][vo]amix=inputs=2:duration=first:normalize=0[a]"
+                % bg_vol,
+                "-map", "[a]", "-c:a", "aac", "-b:a", "128k", "-shortest"]
+    elif musica_baja:
         cmd += ["-filter_complex",
                 "[0:a]volume=%.2f[bg];[1:a]volume=1.0[vo];"
                 "[bg][vo]amix=inputs=2:duration=first:normalize=0[a]" % bg_vol,
@@ -318,11 +331,45 @@ GRADOS = {
     "vibrante": "eq=saturation=1.45:contrast=1.12",
     "vintage": "curves=master='0/0.06 0.5/0.48 1/0.9',"
                "colorbalance=rs=0.06:bs=-0.08,eq=saturation=0.85",
+    # --- NIVEL LUJO (E52: estetica publicidad Ferrari/Lamborghini/Rolex) ---
+    # oro: hora dorada premium - altas luces calidas, sombras suaves
+    "oro": "colorbalance=rs=0.09:rm=0.05:bs=-0.07:bm=-0.03,"
+           "curves=master='0/0.02 0.5/0.50 1/0.97',"
+           "eq=contrast=1.10:saturation=1.12",
+    # platino: frio desaturado con negros profundos (relojes/joyas)
+    "platino": "curves=master='0/0 0.5/0.44 1/0.90',"
+               "colorbalance=rs=-0.06:bs=0.09,"
+               "eq=contrast=1.16:saturation=0.72",
+    # teal_orange: blockbuster (sombras teal, piel naranja)
+    "teal_orange": "colorbalance=bs=0.14:bm=0.05:rs=0.08:rm=0.04,"
+                   "eq=contrast=1.15:saturation=1.18",
+    # lujo: negros aplastados + altas luces doradas + medios desaturados
+    # (el look Rolex/Lamborghini de catalogo)
+    "lujo": "curves=r='0/0 0.4/0.36 0.75/0.78 1/1.0':b='0/0 0.4/0.40 1/0.96',"
+            "eq=contrast=1.18:saturation=0.95,"
+            "colorbalance=rs=0.05:bs=-0.05:bm=-0.04",
 }
 CAMARAS = ("nada", "push", "pull", "pan_der", "pan_izq", "subir", "bajar",
            "zoom_punch")
 RAMPAS = ("nada", "suave", "fuerte", "inversa")
 TEXTURAS = ("nada", "suave", "fuerte", "halacion")
+# E52: marcos cinematicos (no tocan duracion ni audio)
+MARCOS = ("nada", "letterbox", "bars_suaves")
+
+
+def _marco_filtros(marco, w, h):
+    """Barras de cine: letterbox = ventana 16:9 centrada; bars_suaves =
+    barras finas (8% de la altura) estilo reel de lujo."""
+    if marco == "letterbox":
+        contenido = int(round(w * 9.0 / 16.0))
+        barra = max(2, (h - contenido) // 2)
+    elif marco == "bars_suaves":
+        barra = max(2, int(h * 0.08))
+    else:
+        return []
+    return ["drawbox=x=0:y=0:w=%d:h=%d:color=black:t=fill" % (w, barra),
+            "drawbox=x=0:y=%d:w=%d:h=%d:color=black:t=fill"
+            % (h - barra, w, barra)]
 
 
 def _res(path):
@@ -390,16 +437,19 @@ def _rampa_filtros(rampa, dur):
 
 
 def aplicar_facultades(video_in, out_mp4, camara="nada", rampa="nada",
-                       grado="natural", textura="nada", con_voz=False):
+                       grado="natural", textura="nada", con_voz=False,
+                       marco="nada"):
     """Aplica las facultades estilo Higgsfield sobre un video ya renderizado.
 
-    Orden: camara -> rampa -> grado de color -> textura (grano/viñeta/halacion).
+    Orden: camara -> rampa -> grado de color -> textura (grano/viñeta/halacion)
+    -> marco (barras de cine).
     Si hay VOZ y se pide rampa, la rampa se IGNORA (cambia la duracion y
     desfasaria la voz). Las demas facultades no tocan la duracion.
     Devuelve out_mp4. Si todo esta en 'nada' copia el archivo tal cual.
     """
+    marco = marco if marco in MARCOS else "nada"
     activo = (camara != "nada" or (rampa != "nada" and not con_voz)
-              or grado != "natural" or textura != "nada")
+              or grado != "natural" or textura != "nada" or marco != "nada")
     if not activo:
         if os.path.abspath(video_in) != os.path.abspath(out_mp4):
             shutil.copy(video_in, out_mp4)
@@ -413,6 +463,7 @@ def aplicar_facultades(video_in, out_mp4, camara="nada", rampa="nada",
     vf += _rampa_filtros(rampa, dur)
     if grado in GRADOS and GRADOS[grado]:
         vf.append(GRADOS[grado])
+    vf += _marco_filtros(marco, w, h)
     tex = textura if textura in TEXTURAS else "nada"
     if tex == "suave":
         vf += ["noise=alls=6:allf=t", "vignette=PI/5.5"]

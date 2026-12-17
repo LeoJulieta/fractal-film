@@ -169,14 +169,16 @@ def run_job(job):
         if (job.get("camara", "nada") != "nada"
                 or job.get("rampa", "nada") != "nada"
                 or job.get("grado", "natural") != "natural"
-                or job.get("textura", "nada") != "nada"):
+                or job.get("textura", "nada") != "nada"
+                or job.get("marco", "nada") != "nada"):
             con_fac = os.path.join(d, "facultades.mp4")
             MOTOR.aplicar_facultades(base, con_fac,
                                     camara=job.get("camara", "nada"),
                                     rampa=job.get("rampa", "nada"),
                                     grado=job.get("grado", "natural"),
                                     textura=job.get("textura", "nada"),
-                                    con_voz=bool(voz_mp3))
+                                    con_voz=bool(voz_mp3),
+                                    marco=job.get("marco", "nada"))
             cur = con_fac
         # 3) Voz sobre video (musica baja) o sin musica
         # Musica de fondo
@@ -223,7 +225,7 @@ def new_job(name, preset, texto, brief="", guion="", voz="ninguna",
             musica="original", subs="ninguno", archivo="", hook_seg=4,
             hook_preset="sports", subs_tipo="quemados",
             mundo="apertura", camara="nada", rampa="nada",
-            grado="natural", textura="nada"):
+            grado="natural", textura="nada", marco="nada"):
     jid = time.strftime("%Y%m%d_%H%M%S") + "_" + uuid.uuid4().hex[:6]
     job = {"id": jid, "name": san_name(name), "preset": preset,
            "texto": str(texto or "")[:120], "status": "queued",
@@ -231,7 +233,7 @@ def new_job(name, preset, texto, brief="", guion="", voz="ninguna",
            "voz": voz, "musica": musica, "subs": subs, "archivo": archivo,
            "subs_tipo": subs_tipo, "hook_seg": hook_seg, "hook_preset": hook_preset, "srt": "",
            "mundo": mundo, "camara": camara, "rampa": rampa,
-           "grado": grado, "textura": textura,
+           "grado": grado, "textura": textura, "marco": marco,
            "aviso": "",
            "created": time.strftime("%Y-%m-%d %H:%M:%S"), "started": "", "ended": "",
            "error": "", "video": "video.mp4"}
@@ -321,12 +323,20 @@ Al terminar, el video aparece abajo para ver/descargar.</p>
 <option value='frio'>Frio</option>
 <option value='noir'>Noir (blanco y negro)</option>
 <option value='vibrante'>Vibrante</option>
-<option value='vintage'>Vintage</option></select></label>
+<option value='vintage'>Vintage</option>
+<option value='oro'>Oro (hora dorada)</option>
+<option value='platino'>Platino (frio, negros profundos)</option>
+<option value='teal_orange'>Teal &amp; Orange (blockbuster)</option>
+<option value='lujo'>LUJO (Rolex/Lamborghini)</option></select></label>
 <label>Textura <select id='textura'>
 <option value='nada'>Sin textura</option>
 <option value='suave'>Grano + vineta suave</option>
 <option value='fuerte'>Grano + vineta fuerte</option>
 <option value='halacion'>Halacion cinematografica</option></select></label>
+<label>Marco <select id='marco'>
+<option value='nada'>Sin marco</option>
+<option value='letterbox'>Letterbox (ventana 16:9)</option>
+<option value='bars_suaves'>Barras finas (reel de lujo)</option></select></label>
 <br><span class='sub'>La speed ramp se ignora si hay voz (cambiaria la duracion y desfasaria el audio).</span>
 </div>
 <button id='go'>Renderizar</button> <span id='msg' class='sub'></span></div>
@@ -360,7 +370,8 @@ document.getElementById('go').onclick = async () => {
                 camara: document.getElementById('camara').value,
                 rampa: document.getElementById('rampa').value,
                 grado: document.getElementById('grado').value,
-                textura: document.getElementById('textura').value};
+                textura: document.getElementById('textura').value,
+                marco: document.getElementById('marco').value};
   const r = await fetch('/api/jobs', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)});
   document.getElementById('msg').textContent = r.ok ? 'en cola...' : 'error al crear';
   refresh();
@@ -464,13 +475,16 @@ class H(BaseHTTPRequestHandler):
         textura = body.get("textura", "nada")
         if textura not in MOTOR.TEXTURAS:
             return self._json({"error": "textura invalida"}, 400)
+        marco = body.get("marco", "nada")
+        if marco not in MOTOR.MARCOS:
+            return self._json({"error": "marco invalido"}, 400)
         job = new_job(body.get("name", "trabajo"), preset, body.get("texto", ""),
                       brief=body.get("brief", ""), guion=body.get("guion", ""),
                       voz=voz, musica=musica, subs=subs, archivo=archivo,
                       subs_tipo=subs_tipo,
                       hook_seg=hook_seg, hook_preset=hook_preset,
                       mundo=mundo, camara=camara, rampa=rampa,
-                      grado=grado, textura=textura)
+                      grado=grado, textura=textura, marco=marco)
         self._json(job, 201)
 
     def _serve_file(self, p):

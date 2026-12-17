@@ -1,0 +1,3 @@
+$m = 'CHEQUEO CHATGPT (aut_234abd227001VpoCMi7SbQ023D, cada 20min): sesion Auditoria del preflight (15) revisada - misma DIRECTIVA H1 ya ejecutada (piezas 1-5 completadas). No hay directiva nueva. 39 chequeos consecutivos sin novedad nueva.'
+Add-Content -Path BITACORA_VIVA.md -Value ('- [2026-12-02 16:00] [verificacion] CHATGPT CHECK: sin novedad - ' + $m) -Encoding UTF8
+Write-Output 'REGISTRADO en BITACORA_VIVA.md'

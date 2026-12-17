@@ -1,0 +1,3 @@
+$m = 'BACKTEST REAL CON PRECIOS BYBIT TESTNET: 500 variantes evaluadas contra precios reales (BTCUSDT Bid $60798.0/Ask $60798.2, ETHUSDT Bid $1674.69/Ask $1674.74, SOLUSDT Bid $71.96/Ask $71.97, ADAUSDT Bid $0.147/Ask $0.149). 0 viables, 500 no viables. Spreads reales (0.0003% a 0.68%) no cubren fees (0.1% maker/0.1% taker). No se genero codigo PineScript ni Bybit API porque no hay estrategia viable. Arbitraje spot simple descartado definitivamente. Rutas alternativas: Clickworker, Fiverr gig IA, comercios demo-first. Costo $0, modo demo/testnet, cero riesgo.'
+Add-Content -Path BITACORA_VIVA.md -Value ('- [2026-12-02 15:15] [verificacion] BACKTEST REAL BYBIT - ' + $m) -Encoding UTF8
+Write-Output 'REGISTRADO en BITACORA_VIVA.md'

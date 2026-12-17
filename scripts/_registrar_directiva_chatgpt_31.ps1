@@ -1,0 +1,3 @@
+$m = 'DIRECTIVA CHATGPT RECIBIDA (sesion Auditoria del preflight 15): No mas resumenes de todo listo. Requiere producto comercial abierto y mostrable, evidencia visual, pruebas que funcionen, paquete entregable y oferta concreta con precio de prueba. Meta: primer entregable comercial para comercios aprovechando mockups existentes. No crear mas archivos sin entregable real.'
+Add-Content -Path BITACORA_VIVA.md -Value ('- [2026-12-02 14:15] [verificacion] CHATGPT CHECK: DIRECTIVA NUEVA RECIBIDA - ' + $m) -Encoding UTF8
+Write-Output 'REGISTRADO en BITACORA_VIVA.md'

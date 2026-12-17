@@ -1,0 +1,3 @@
+$m = 'USUARIO INTENTO INSTALAR OMNIROUTE: Error PowerShell ExecutionPolicy bloquea npm.ps1. Solucion: Set-ExecutionPolicy RemoteSigned -Scope CurrentUser (como admin) o usar CMD. OmniRoute es auto-hospedado (requiere instalacion local del usuario, no servicio remoto). Proveedores funcionales actuales sin instalacion: ollama (local), kaggle (tunel Cloudflare), gemini (API key en .env). Costo $0, modo demo.'
+Add-Content -Path BITACORA_VIVA.md -Value ('- [2026-12-02 15:40] [error] OMNIROUTE INSTALL - ' + $m) -Encoding UTF8
+Write-Output 'REGISTRADO en BITACORA_VIVA.md'

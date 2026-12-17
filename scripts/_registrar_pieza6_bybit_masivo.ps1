@@ -1,0 +1,3 @@
+$m = 'PIEZA 6 COMPLETADA: Bybit demo estrategias masivas -- 500 variantes generadas (6 pares x 6 timeframes x 2 tipos orden x 4 fee_maker x 4 fee_taker x 6 montos x 4 slippages x 6 spreads). 0 viables, 500 no viables. Resultado honesto: arbitraje spot simple con fees y slippage realistas NO es rentable. Archivos: out/bybit_demo/estrategias_masivas.jsonl + resumen_estrategias_masivas.md. Modo demo/testnet, costo $0, cero riesgo.'
+Add-Content -Path BITACORA_VIVA.md -Value ('- [2026-12-02 15:40] [verificacion] PIEZA 6 COMPLETADA - ' + $m) -Encoding UTF8
+Write-Output 'REGISTRADO en BITACORA_VIVA.md'

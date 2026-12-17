@@ -80,3 +80,16 @@ Bloque verde en el mismo formulario. Se combinan entre si:
 - **Grado de color:** natural, cine (teal-orange), calido, frio, noir, vibrante, vintage.
 - **Textura:** grano+vineta suave/fuerte, halacion cinematografica (brillo que se derrama).
 USD 0. No tocan el motor WebGL: son filtros FFmpeg sobre nuestro render original.
+
+## Novedades de calidad E52 (nivel Ferrari/Lamborghini/Rolex)
+- **Grado de color**: nuevos looks de lujo - Oro (hora dorada), Platino
+  (frio, negros profundos), Teal & Orange (blockbuster) y LUJO
+  (negros aplastados + altas luces doradas, el look Rolex).
+- **Marco** (nuevo selector): Letterbox (ventana de cine 16:9) y
+  Barras finas (estilo reel de lujo).
+- **Ducking automatico**: cuando hay musica + voz, la musica BAJA SOLA
+  mientras habla la voz y vuelve cuando calla (mezcla de publicidad real).
+  Se activa solo; no hay que configurar nada.
+- Receta de anuncio de lujo (probada): camara push + grado LUJO +
+  textura Halacion + marco Letterbox + voz + subs destacados.
+- Demo generada: out/editor_test/look_lujo_e52.mp4

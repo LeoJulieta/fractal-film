@@ -1,0 +1,3 @@
+$m = 'CHEQUEO PERIODICO CHATGPT DETENIDO POR DECISION DEL USUARIO: Se dejan de ejecutar los chequeos cada 20 minutos a chatgpt.com. Total de chequeos realizados: 39, todos sin directiva nueva (misma DIRECTIVA H1 ya ejecutada en piezas 1-5). Enfoque ahora en rutas de ejecucion manual: Clickworker (sesion activa), Comercios demo-first (paquete listo en out/paquete_comercial_louan/), y OmniRoute local (instalado, requiere npx omniroute start). Costo $0, modo demo.'
+Add-Content -Path BITACORA_VIVA.md -Value ('- [2026-12-02 16:05] [decision] CHEQUEO CHATGPT DETENIDO - ' + $m) -Encoding UTF8
+Write-Output 'REGISTRADO en BITACORA_VIVA.md'

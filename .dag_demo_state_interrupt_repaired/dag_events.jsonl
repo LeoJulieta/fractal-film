@@ -1,0 +1,5 @@
+{"sequence": 1, "task_id": "36ebadbc-bad1-42c3-9449-77600220607d", "event": "task.enqueued", "occurred_at": "2026-12-02T03:34:54.076446+00:00", "details": {"depth": 0, "attempts": 3}}
+{"sequence": 2, "task_id": "36ebadbc-bad1-42c3-9449-77600220607d", "event": "task.claimed", "occurred_at": "2026-12-02T03:34:54.078933+00:00", "details": {"worker": "w1", "attempt": 1}}
+{"sequence": 3, "task_id": "36ebadbc-bad1-42c3-9449-77600220607d", "event": "task.started", "occurred_at": "2026-12-02T03:34:54.079386+00:00", "details": {"worker": "w1"}}
+{"sequence": 4, "task_id": "36ebadbc-bad1-42c3-9449-77600220607d", "event": "task.interrupted", "occurred_at": "2026-12-02T03:34:54.080984+00:00", "details": {"reason": "Usuario solicitó parada"}}
+{"sequence": 5, "task_id": "36ebadbc-bad1-42c3-9449-77600220607d", "event": "task.recovered", "occurred_at": "2026-12-02T03:34:54.080984+00:00", "details": {"reason": "Usuario solicitó parada", "recovery_count": 1}}

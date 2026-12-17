@@ -1,0 +1,3 @@
+$m = 'TRADINGVIEW LOGUEADO CONFIRMADO (usuario sedassipro, is_authenticated=true). Pantalla BTCUSD cargada completa. PERO: panel Editor de Pine no se abre via browse tool (limitacion tecnica con paneles dinamicos). BACKTEST REAL ya ejecutado con precios Bybit testnet: 500 variantes, 0 viables. Arbitraje spot DESCARTADO definitivamente. No hay estrategia viable para aplicar en Bybit API. Rutas restantes: Clickworker (sesion activa) y comercios demo-first (30 contactos + 48 mockups). Costo $0, modo demo/sin credenciales de usuario.'
+Add-Content -Path BITACORA_VIVA.md -Value ('- [2026-12-02 15:20] [verificacion] TRADINGVIEW LOGUEADO - ' + $m) -Encoding UTF8
+Write-Output 'REGISTRADO en BITACORA_VIVA.md'

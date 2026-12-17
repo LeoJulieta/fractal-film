@@ -1,0 +1,31 @@
+{
+  "tasks": {
+    "36ebadbc-bad1-42c3-9449-77600220607d": {
+      "task_id": "36ebadbc-bad1-42c3-9449-77600220607d",
+      "title": "Tarea para interrumpir",
+      "description": "Tarea para interrumpir",
+      "parent_id": null,
+      "depth": 0,
+      "status": "enqueued",
+      "attempts": 0,
+      "max_attempts": 3,
+      "depends_on": [],
+      "children_ids": [],
+      "idempotency_key": "interrupt-1",
+      "fingerprint": "61b9360cde42db1315e4ccd060f9d0773c04b28a7af234fe33f1080f2cd2a90b",
+      "created_at": "2026-12-02T03:34:54.076446+00:00",
+      "updated_at": "2026-12-02T03:34:54.080984+00:00",
+      "result_sha256": null,
+      "error": null,
+      "acceptance_criteria": [],
+      "verification_notes": [],
+      "metadata": {},
+      "recovery_count": 1,
+      "max_recoveries": 3,
+      "last_interrupt_reason": "Usuario solicitó parada",
+      "last_interrupt_at": "2026-12-02T03:34:54.080984+00:00",
+      "last_recover_at": "2026-12-02T03:34:54.080984+00:00"
+    }
+  },
+  "sequence": 5
+}

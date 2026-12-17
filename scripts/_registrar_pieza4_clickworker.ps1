@@ -1,0 +1,3 @@
+$m = 'PIEZA 4 COMPLETADA: Estrategia Clickworker demo ejecutada --variantes 5 --ciclos 3 = 15 tareas simuladas (transcripcion_audio $0.02-0.06, etiquetado_imagen $0.03-0.05). Total 89 intentos registrados en logs\estrategias.jsonl. Modo demo, costo $0.'
+Add-Content -Path BITACORA_VIVA.md -Value ('- [2026-12-02 15:05] [avance] PIEZA 4 COMPLETADA - ' + $m) -Encoding UTF8
+Write-Output 'REGISTRADO en BITACORA_VIVA.md'

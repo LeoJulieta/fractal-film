@@ -1,0 +1,31 @@
+{
+  "tasks": {
+    "6cfc97b1-ecd1-48f9-a688-7c22646c2b75": {
+      "task_id": "6cfc97b1-ecd1-48f9-a688-7c22646c2b75",
+      "title": "Tarea para verificar sin duplicados",
+      "description": "Tarea para verificar sin duplicados",
+      "parent_id": null,
+      "depth": 0,
+      "status": "completed",
+      "attempts": 1,
+      "max_attempts": 3,
+      "depends_on": [],
+      "children_ids": [],
+      "idempotency_key": "no-dup-1",
+      "fingerprint": "0c39342712d6d417fcd232b56b7a02ef19b0a9eba3471f46e19bf475c60348ad",
+      "created_at": "2026-12-02T03:34:54.112124+00:00",
+      "updated_at": "2026-12-02T03:34:54.128955+00:00",
+      "result_sha256": "hash-nuevo",
+      "error": null,
+      "acceptance_criteria": [],
+      "verification_notes": [],
+      "metadata": {},
+      "recovery_count": 1,
+      "max_recoveries": 3,
+      "last_interrupt_reason": "Interrupción para probar duplicados",
+      "last_interrupt_at": "2026-12-02T03:34:54.112124+00:00",
+      "last_recover_at": "2026-12-02T03:34:54.112124+00:00"
+    }
+  },
+  "sequence": 10
+}

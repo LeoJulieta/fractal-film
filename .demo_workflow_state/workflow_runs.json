@@ -1,0 +1,77 @@
+{
+  "90f93a58-4ab1-459c-bcec-fc3d8c9fb849": {
+    "run_id": "90f93a58-4ab1-459c-bcec-fc3d8c9fb849",
+    "name": "demo-rescate-workflow-001",
+    "steps": [
+      {
+        "step_id": "s1",
+        "name": "validar_entrada",
+        "status": "completed",
+        "expected_output": "hash-valid-entrada",
+        "actual_output": "c62b64c4b8f261ba1791978519afde655cb8e2fd883376e32ecf09ff697c0f0f",
+        "error_message": null,
+        "started_at": "2026-11-30T19:30:29.185047+00:00",
+        "finished_at": "2026-11-30T19:30:29.185047+00:00",
+        "attempts": 1,
+        "max_attempts": 3
+      },
+      {
+        "step_id": "s2",
+        "name": "procesar_datos",
+        "status": "completed",
+        "expected_output": "hash-datos-procesados",
+        "actual_output": "83ec5951c14dfb9243c60591e0f91d4dad4c9b08259a7b82430caa8b208d0b06",
+        "error_message": null,
+        "started_at": "2026-11-30T19:30:29.185047+00:00",
+        "finished_at": "2026-11-30T19:30:29.185047+00:00",
+        "attempts": 2,
+        "max_attempts": 3
+      },
+      {
+        "step_id": "s3",
+        "name": "calcular_resumen",
+        "status": "completed",
+        "expected_output": "hash-resumen-correcto",
+        "actual_output": "c9ac93dd8174af3c0ccc648d20c5e865463a5c0e7cfd92c7561716174c7fd769",
+        "error_message": null,
+        "started_at": "2026-11-30T19:30:29.185047+00:00",
+        "finished_at": "2026-11-30T19:30:29.185047+00:00",
+        "attempts": 1,
+        "max_attempts": 3
+      },
+      {
+        "step_id": "s4",
+        "name": "generar_reporte",
+        "status": "completed",
+        "expected_output": "hash-reporte-final",
+        "actual_output": "3183a7ceda8026b0a95c1bb5b17d77c1b0e8ab66e67173dc68933f2c4a092d7c",
+        "error_message": null,
+        "started_at": "2026-11-30T19:30:29.185047+00:00",
+        "finished_at": "2026-11-30T19:30:29.185047+00:00",
+        "attempts": 1,
+        "max_attempts": 3
+      },
+      {
+        "step_id": "s5",
+        "name": "publicar_resultado",
+        "status": "completed",
+        "expected_output": "hash-publicacion-ok",
+        "actual_output": "6b9da0b8ac7f12abca3fea9203605c29fbcd1c4fd8289d1bf9602b85856510a7",
+        "error_message": null,
+        "started_at": "2026-11-30T19:30:29.185047+00:00",
+        "finished_at": "2026-11-30T19:30:29.185047+00:00",
+        "attempts": 2,
+        "max_attempts": 3
+      }
+    ],
+    "overall_status": "pending",
+    "created_at": "2026-11-30T19:30:29.185047+00:00",
+    "finished_at": null,
+    "diagnosis": [
+      "PASO FALLIDO [s2] procesar_datos: Hash mismatch: expected hash-datos-procesados, got 2be4e14a6587ab9b637afb553f0654c70e80fa14bd0b8fbf9fa09079f55a2ace (intento 1/3)",
+      "PASO FALLIDO [s5] publicar_resultado: Timeout excedido para publicar_resultado (intento 1/3)"
+    ],
+    "remediation_applied": true,
+    "remediation_notes": "Estrategia 'retry_failed': 2 pasos reintentados. Generado en 2026-11-30T19:30:29.185047+00:00"
+  }
+}

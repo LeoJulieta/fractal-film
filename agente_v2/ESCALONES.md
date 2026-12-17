@@ -866,3 +866,30 @@ usar el agente de Shorts y el de largos; al editor le faltan opciones
 - DOC: Open Higgsfield (solo local GPU fuerte, nube paga), FreeVideo FlashML
   (16GB RAM req., nuestra PC 8GB no alcanza), Astryx Meta (UI gratis).
 - Push GitHub primero. Costo USD 0.
+
+## E52 - NIVEL LUJO en el motor (estetica Ferrari/Lamborghini/Rolex)
+- Canon fijado por el usuario: TODO se genera desde Argentina (hosting US OK);
+  'Ferrari/Lamborghini/Rolex' = nivel de CALIDAD DE EDICION. Doc:
+  agente_v2/CANON_PROYECTO.md.
+- Codigo (a29 + a28, compilan OK):
+  * 4 grados nuevos: oro (hora dorada), platino (frio, negros profundos),
+    teal_orange (blockbuster), lujo (negros aplastados + altas luces doradas,
+    el look Rolex de catalogo) - via curves+colorbalance+eq.
+  * MARCOS nuevos: letterbox (ventana 16:9 centrada) y bars_suaves (barras
+    finas 8%) - barras negras reales verificadas por pixel (barra=656px,
+    px_top=(0,0,0)).
+  * DUCKING PRO en mux_voz (ducking=True default): sidechaincompress
+    (threshold 0.05, ratio 6, attack 20ms, release 250ms) - la musica baja
+    sola cuando habla la voz y vuelve cuando calla (mezcla publicitaria).
+    Ducking=False mantiene compat total con el comportamiento previo.
+- Investigacion fresca aplicada: Rolex = camaras lentas + macro + cortes al
+  beat + negros profundos; Lamborghini = color selectivo por hue; INSEAD
+  (12 experimentos): slow motion del producto AUMENTA percepcion de lujo ->
+  backlog E53 (color selectivo, slow-mo producto, cortes al beat, sound
+  design risers/hits sintetizados).
+- Verificacion: test_e52.py 11/11 PASS (4 grados, 2 marcos con pixel-check,
+  look lujo completo push+lujo+halacion+letterbox, ducking on/off) +
+  a28 --test OK (voz+subs done). Demo guardada: out/editor_test/
+  look_lujo_e52.mp4 (push+lujo+halacion+letterbox 3s 1080x1920).
+- PENDIENTES reconstruidos con los ultimos mensajes del usuario (U1-U6
+  esperando usuario; A1-A6 mias). Costo USD 0.

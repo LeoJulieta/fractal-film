@@ -1,0 +1,10 @@
+{"sequence": 1, "task_id": "6cfc97b1-ecd1-48f9-a688-7c22646c2b75", "event": "task.enqueued", "occurred_at": "2026-12-02T03:34:54.112124+00:00", "details": {"depth": 0, "attempts": 3}}
+{"sequence": 2, "task_id": "6cfc97b1-ecd1-48f9-a688-7c22646c2b75", "event": "task.claimed", "occurred_at": "2026-12-02T03:34:54.112124+00:00", "details": {"worker": "w1", "attempt": 1}}
+{"sequence": 3, "task_id": "6cfc97b1-ecd1-48f9-a688-7c22646c2b75", "event": "task.started", "occurred_at": "2026-12-02T03:34:54.112124+00:00", "details": {"worker": "w1"}}
+{"sequence": 4, "task_id": "6cfc97b1-ecd1-48f9-a688-7c22646c2b75", "event": "task.attempted", "occurred_at": "2026-12-02T03:34:54.112124+00:00", "details": {"worker": "w1"}}
+{"sequence": 5, "task_id": "6cfc97b1-ecd1-48f9-a688-7c22646c2b75", "event": "task.interrupted", "occurred_at": "2026-12-02T03:34:54.112124+00:00", "details": {"reason": "Interrupción para probar duplicados"}}
+{"sequence": 6, "task_id": "6cfc97b1-ecd1-48f9-a688-7c22646c2b75", "event": "task.recovered", "occurred_at": "2026-12-02T03:34:54.112124+00:00", "details": {"reason": "Interrupción para probar duplicados", "recovery_count": 1}}
+{"sequence": 7, "task_id": "6cfc97b1-ecd1-48f9-a688-7c22646c2b75", "event": "task.claimed", "occurred_at": "2026-12-02T03:34:54.127935+00:00", "details": {"worker": "w1", "attempt": 1}}
+{"sequence": 8, "task_id": "6cfc97b1-ecd1-48f9-a688-7c22646c2b75", "event": "task.started", "occurred_at": "2026-12-02T03:34:54.128626+00:00", "details": {"worker": "w1"}}
+{"sequence": 9, "task_id": "6cfc97b1-ecd1-48f9-a688-7c22646c2b75", "event": "task.attempted", "occurred_at": "2026-12-02T03:34:54.128955+00:00", "details": {"worker": "w1"}}
+{"sequence": 10, "task_id": "6cfc97b1-ecd1-48f9-a688-7c22646c2b75", "event": "task.completed", "occurred_at": "2026-12-02T03:34:54.128955+00:00", "details": {"worker": "w1", "result_sha256": "hash-nuevo"}}

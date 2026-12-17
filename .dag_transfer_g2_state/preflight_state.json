@@ -1,0 +1,14 @@
+{
+  "timestamp": "2026-12-01T01:46:50.494482+00:00",
+  "original_path": "C:\\Users\\Usuario\\Documents\\Proyecto predeterminado\\fractal-film\\scripts\\dag_prototype.py",
+  "repaired_path": "C:\\Users\\Usuario\\Documents\\Proyecto predeterminado\\fractal-film\\scripts\\dag_prototype_repaired.py",
+  "backup_path": "C:\\Users\\Usuario\\Documents\\Proyecto predeterminado\\fractal-film\\.dag_transfer_g2_state\\backups\\dag_prototype_backup_20261201_014650.py",
+  "original_sha256": "26934218ee411b9872abd363a4e918de68c99e06d191acdafee45c679870120e",
+  "repaired_sha256": "9198375ec4899420dfd85e436d983481eba2f58104fb5e18b833e0b23fa50079",
+  "backup_sha256": "26934218ee411b9872abd363a4e918de68c99e06d191acdafee45c679870120e",
+  "diff_summary": {
+    "original_lines": 596,
+    "repaired_lines": 670,
+    "diff_count": 661
+  }
+}

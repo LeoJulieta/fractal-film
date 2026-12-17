@@ -1,0 +1,3 @@
+$m = "LOTE BUENOS AIRES COMPLETADO: Escaneo OSM encontro 10 cafeterias SIN WEB (9 con telefono) en Buenos Aires. Generados 9 mockups HTML+PNG (out/mockups/) y 10 mensajes contacto frio Dia 0/3/8 (out/contacto_frio/lote_20261202_0019/). TOTAL ACUMULADO: 30 contactos listos (15 peluqueria + 5 dentista Madrid + 10 cafeteria Buenos Aires), 48 mockups HTML+PNG (39 + 9). Pipeline demo-first verificado: escaneo OSM -> mockup HTML/PNG -> mensaje demo-first. Modo demo, sin envio real, costo 0."
+Add-Content -Path BITACORA_VIVA.md -Value ("- [2026-12-02 04:15] [avance] " + $m) -Encoding UTF8
+Write-Output "REGISTRADO en BITACORA_VIVA.md"

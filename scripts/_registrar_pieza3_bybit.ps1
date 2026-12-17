@@ -1,0 +1,3 @@
+$m = 'PIEZA 3 COMPLETADA: Bybit demo trading ejecutado. Precios testnet: BTCUSDT Bid $60,818.80 / Ask $60,818.90, ETHUSDT Bid $1,680.14 / Ask $1,680.16. Pipeline Auto ejecutado: 4 pares escaneados (BTC, ETH, SOL, ADA), 0 viables (spreads 0.08-0.12% < fees 0.36-0.86%), ganancia real $0.00, modo demo/sin riesgo.'
+Add-Content -Path BITACORA_VIVA.md -Value ('- [2026-12-02 14:55] [avance] PIEZA 3 COMPLETADA - ' + $m) -Encoding UTF8
+Write-Output 'REGISTRADO en BITACORA_VIVA.md'

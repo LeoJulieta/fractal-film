@@ -1,0 +1,3 @@
+$m = 'AUDITORIA OMNIROUTE: Sitio web https://www.omniroute.online/es/ CARGA OK - Router de IA de codigo abierto con plugin OpenCode @omniroute/opencode-provider. PERO endpoint API publico NO funciona: api.omniroute.ai DNS error, api.omniroute.online/v1 deployment not found (Vercel). OmniRoute es auto-hospedado (npm, Docker, Desktop), no servicio remoto listo. No se puede integrar como proveedor funcional sin instalacion local del usuario. Proveedores verificados disponibles: ollama (local, OK), kaggle (tunel Cloudflare, OK), gemini (API key en .env). Costo $0, modo demo.'
+Add-Content -Path BITACORA_VIVA.md -Value ('- [2026-12-02 15:30] [verificacion] AUDITORIA OMNIROUTE - ' + $m) -Encoding UTF8
+Write-Output 'REGISTRADO en BITACORA_VIVA.md'

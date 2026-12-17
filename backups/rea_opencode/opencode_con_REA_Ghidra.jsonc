@@ -1,0 +1,20 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "rea": {
+        "type": "local",
+        "command": [
+          "C:\\Program Files\\nodejs\\node.exe",
+          "C:\\Users\\Usuario\\AppData\\Local\\npm-cache\\_npx\\af752b90495482d7\\node_modules\\rea-agents\\scripts\\rea.mjs",
+          "mcp"
+        ],
+        "environment": {
+          "GHIDRA_INSTALL_DIR": "C:\\Users\\Usuario\\Tools\\ghidra_12.2_PUBLIC",
+          "JAVA_HOME": "C:\\Users\\Usuario\\Tools\\jdk-25"
+        },
+        "disabled": false
+      }
+    }
+  }
+}
