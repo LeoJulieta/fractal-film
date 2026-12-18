@@ -1,8 +1,13 @@
 node_modules/
-out/
+out/*
+!/out/paquete_comercial_shorts/
 .venv-kokoro/
 *.zip
 *.log
 .env
+__pycache__/
+*.pyc
+*.bak_*
+agente_v2/out/
 
 .keys/

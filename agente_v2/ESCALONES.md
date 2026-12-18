@@ -893,3 +893,41 @@ usar el agente de Shorts y el de largos; al editor le faltan opciones
   look_lujo_e52.mp4 (push+lujo+halacion+letterbox 3s 1080x1920).
 - PENDIENTES reconstruidos con los ultimos mensajes del usuario (U1-U6
   esperando usuario; A1-A6 mias). Costo USD 0.
+
+## E53 - Extras de motor y producción (color selectivo, slow-mo, beat, sound design, b-roll)
+- a29_motor_render.py (compila OK): color_selectivo (rojo/azul/verde/amarillo/
+  naranja/morado via colorchannelmixer+blend B/N), slowmo (lento/muy_lento/
+  cinetico via setpts), beat_cut (rapido/dinamico), sound_design (riser/hit/
+  transicion sintetizados con aexpr) y mux_voz mezcla los sonidos al inicio del
+  audio. a28 UI con 4 selects nuevos + validacion POST.
+- B-roll real: descargar_broll() desde Pollinations (sin key) y Pexels/Unsplash
+  (clave opcional en .env), prepara base vertical 1080x1920, fail-soft a fondo
+  Remotion. Test: 'cafe barcelona' descargo 864KB OK. Push commit 71eeab7.
+- Tests E53 OK (rojo/slowmo/halacion+lujo, riser/hit). Regresion 40/40 PASS.
+- Arquitectura agente Shorts: a32 creativo (guion LLM Qwen 3.8 27B via Groq +
+  fallback plantilla), a33 fotografia, a34 montaje, a35 sonido, a36 colorista,
+  a37 control calidad (cobertura audio >=90%), a38 orquestador (7 pasos + PASO 6b
+  A13 con estados APPLIED/FAILED_FALLBACK/DISABLED), a31 evolucion shorts,
+  a39 autoevolucion sistema, a40 validar video, a41 score calidad.
+- E2E orquestador con A13: video 60.2s 1080x1920 h264+aac, audio mean -23.3 /
+  max -4.3 dB, QC 100/100, duracion = storyboard; runs 135630 (60s) y
+  161746 (20s) con audio 100% cobertura. Regresion 40/40.
+- Costo USD 0.
+
+## E54 - Cierre P0 aceptado por ChatGPT + transicion comercial (P1)
+- ChatGPT (17:31) ACEPTÓ P0 con limitaciones: gateway local E2E verificado;
+  Cloudflare Worker PREPARADO pero NO desplegado; agentes externos de GitHub
+  vía Worker PENDIENTE; E2E verificado para caso 20 s (QC 100/100 no es
+  garantía universal); Gemini degradado (>120 s, failover lo cubre).
+- Condiciones de cierre E2E 60 s: verificar con_cine/video_final con ffprobe
+  (1080x1920, ~60 s, streams), estado real A13 (APPLIED/FAILED_FALLBACK/
+  DISABLED), audio (audible, sin clipping, duración/sincronía), comparacion
+  con --no-cine, regresion 40/40 tras cambios, hashes SHA-256 y reporte QC.
+  Script: scripts/e2e_60s_evidencia.py (ejecuta los dos runs y escribe
+  out/e2e_60s/EVIDENCIA_60S.md + .json).
+- P1 paquete comercial: out/paquete_comercial_shorts/ (OFERTA, ESPECIFICACIONES,
+  FACULTADES_HONESTAS, GUIA_ENTREGA, MUESTRAS + manifiesto). 2-3 muestras reales
+  con hashes. Sin publicar ni contactar sin autorizacion.
+- P2 Cloudflare: solo si existe necesidad real de agentes externos (cuenta del
+  usuario). P3 Qwen 3.8: experimento aislado de guiones (ya integrado en a32).
+  P4 GPU Kaggle/Colab: esperar sesion; no bloquear. Costo USD 0.
