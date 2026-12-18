@@ -1,0 +1,605 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "opencode/mimo-v2.6-flash-free",
+  "providers": {
+    "ollama": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "Ollama Local (fallback sin internet)",
+      "settings": {
+        "baseURL": "http://localhost:11434/v1"
+      },
+      "models": {
+        "coder-rapido": {
+          "name": "Qwen 3.5 4B coder-rapido (4K ctx, 10 hilos)"
+        },
+        "qwen3.5:4b": {
+          "name": "Qwen 3.5 4B local (verificado 2026-12-11, 52s carga fria)"
+        }
+      }
+    },
+    "google": {
+      "npm": "@opencode/ai/providers/google",
+      "settings": {
+        "apiKey": "{file:fractal-film/.keys/gemini.key}"
+      },
+      "models": {
+        "gemini-3.8-flash": {
+          "name": "Gemini 3.8 Flash (verificado 2026-12-11, 503 transitorio)"
+        },
+        "gemini-3.6-flash": {
+          "name": "Gemini 3.6 Flash (AI Studio free tier)"
+        },
+        "gemini-3.5-flash": {
+          "name": "Gemini 3.5 Flash (verificado 2026-12-11)"
+        },
+        "gemini-flash-lite-latest": {
+          "name": "Gemini Flash Lite latest (verificado 2026-12-11, micro-tareas)"
+        },
+        "gemini-flash-latest": {
+          "name": "Gemini Flash Latest (PASS 3s 2026-12-11)"
+        },
+        "gemma-4-26b-a4b-it": {
+          "name": "Gemma 4 26B (verificado 2026-12-11, thinking)"
+        },
+        "gemma-4-31b-it": {
+          "name": "Gemma 4 31B (verificado 2026-12-11, thinking)"
+        },
+        "gemini-4-hydrogen": {
+          "name": "Gemini 4 Hydrogen (PASS 2026-12-11, best free Google model)"
+        },
+        "gemini-3.1-flash-lite": {
+          "name": "Gemini 3.1 Flash Lite (PASS 2026-12-11, cheap high-volume)"
+        },
+        "gemini-3-flash-preview": {
+          "name": "Gemini 3 Flash Preview (PASS 2026-12-11)"
+        }
+      }
+    },
+    "openrouter-free": {
+      "package": "@opencode/ai/providers/openai-compatible",
+      "name": "OpenRouter (SOLO modelos :free verificados, catalogo pagado oculto)",
+      "env": [
+        "OPENROUTER_API_KEY"
+      ],
+      "settings": {
+        "baseURL": "https://openrouter.ai/api/v1",
+        "apiKey": "{file:fractal-film/.keys/openrouter.key}"
+      },
+      "models": {
+        "muse-ember-1.1": {
+          "modelID": "meta/muse-ember-1.1:free",
+          "name": "Muse Ember 1.1 (free, 1M ctx, verif 2026-12-11)"
+        },
+        "nemotron-3-ultra": {
+          "modelID": "nvidia/nemotron-3-ultra-550b-a55b:free",
+          "name": "Nemotron 3 Ultra 550B (free, 1M ctx, razonamiento)"
+        },
+        "nemotron-3.5-super-vl": {
+          "modelID": "nvidia/nemotron-3.5-super-vl:free",
+          "name": "Nemotron 3.5 Super VL (free, 1M ctx, vision)"
+        },
+        "nemotron-3.5-lightning": {
+          "modelID": "nvidia/nemotron-3.5-lightning:free",
+          "name": "Nemotron 3.5 Lightning (free, 1M ctx, rapido)"
+        },
+        "nemotron-3-nano-omni": {
+          "modelID": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+          "name": "Nemotron 3 Nano Omni (free, 256k, multimodal)"
+        },
+        "gemma-4-26b": {
+          "modelID": "google/gemma-4-26b-a4b-it:free",
+          "name": "Gemma 4 26B A4B IT (free, 262k, vision)"
+        },
+        "gemma-4-31b": {
+          "modelID": "google/gemma-4-31b-it:free",
+          "name": "Gemma 4 31B IT (free, 262k, coding+vision)"
+        },
+        "flint-v1.1": {
+          "modelID": "recursive/flint-v1.1:free",
+          "name": "Flint 1.1 (free, 262k, coding)"
+        },
+        "flint-latest": {
+          "modelID": "~recursive/flint-latest:free",
+          "name": "Flint latest (free, 262k)"
+        },
+        "toolcall": {
+          "modelID": "scaledown/toolcall:free",
+          "name": "ScaleDown Toolcall (free, SOLO tool-calling: requiere array tools, verif 2026-12-11)"
+        },
+        "lfm-3-1.7b": {
+          "modelID": "liquid/lfm-3-1.7b:free",
+          "name": "LFM 3 1.7B (free, 262k, micro-tareas)"
+        },
+        "free-auto": {
+          "modelID": "openrouter/free",
+          "name": "Auto-router SOLO modelos free (PASS 2026-12-15, fallback resiliente)"
+        },
+        "deepseek-chat-v3": {
+          "modelID": "deepseek/deepseek-chat-v3-0324:free",
+          "name": "DeepSeek Chat V3 (free, OpenRouter, PASS 2026-12-18)"
+        },
+        "qwen3-235b": {
+          "modelID": "qwen/qwen3-235b-a22b:free",
+          "name": "Qwen3 235B (free, OpenRouter, razonamiento avanzado)"
+        },
+        "llama-3.3-70b": {
+          "modelID": "meta-llama/llama-3.3-70b-instruct:free",
+          "name": "Llama 3.3 70B (free, OpenRouter, 128k ctx)"
+        },
+        "phi-4-reasoning": {
+          "modelID": "microsoft/phi-4-reasoning-plus:free",
+          "name": "Phi-4 Reasoning Plus (free, OpenRouter, STEM/coding)"
+        },
+        "glm-4.5": {
+          "modelID": "z-ai/glm-4.5:free",
+          "name": "GLM 4.5 (free, OpenRouter, razonamiento)"
+        }
+      }
+    },
+    "groq": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "Groq (free tier 200K tokens/dia por modelo)",
+      "settings": {
+        "baseURL": "https://api.groq.com/openai/v1",
+        "apiKey": "{file:fractal-film/.keys/groq.key}"
+      },
+      "models": {
+        "openai/gpt-oss-120b": {
+          "name": "GPT-OSS 120B (Groq free: 30 RPM, 200K TPD)"
+        },
+        "qwen/qwen3.8-27b": {
+          "name": "Qwen 3.8 27B (Groq free: 30 RPM, 200K TPD, 131K ctx)"
+        },
+        "openai/gpt-oss-20b": {
+          "name": "GPT-OSS 20B (Groq free: 30 RPM, 200K TPD)"
+        }
+      }
+    },
+    "nvidia": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "NVIDIA NIM (free tier 40 RPM)",
+      "settings": {
+        "baseURL": "https://integrate.api.nvidia.com/v1",
+        "apiKey": "{file:fractal-film/.keys/nvidia.key}"
+      },
+      "models": {
+        "nvidia/nemotron-3.5-super-vl-120b-a12b": {
+          "name": "Nemotron 3.5 SUPER VL 120B A12B (NIM free, vision, verif 2026-12-11)"
+        },
+        "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning": {
+          "name": "Nemotron 3 Nano Omni 30B (NIM free, razonamiento, verif 2026-12-11)"
+        },
+        "minimaxai/minimax-m3.1-flash": {
+          "name": "MiniMax M3.1 Flash (NIM free, PASS 1.8s 2026-12-11)"
+        },
+        "stepfun-ai/step-5-preview": {
+          "name": "Step 5 Preview (NIM free, PASS 2.9s 2026-12-11)"
+        },
+        "z-ai/glm-5.3-flash": {
+          "name": "GLM-5.3-Flash (NIM free, PASS 16s 2026-12-11)"
+        },
+        "thinkingmachines/inkling-2-small": {
+          "name": "Inkling 2 Small (NIM free, PASS 1.6s 2026-12-11)"
+        },
+        "thinkingmachines/inkling-2-mini": {
+          "name": "Inkling 2 Mini (NIM free, PASS 2.3s 2026-12-11)"
+        },
+        "nvidia/nemotron-3.5-lightning-30b-a3b": {
+          "name": "Nemotron 3.5 Lightning 30B (NIM free, PASS 1.3s 2026-12-11, rapido)"
+        },
+        "nvidia/nemotron-3.5-bolt-e4b": {
+          "name": "Nemotron 3.5 Bolt E4B (NIM free, PASS 0.6s 2026-12-11, el mas rapido)"
+        },
+        "poolside/laguna-xs-2.1": {
+          "name": "Laguna XS 2.1 (NIM free, PASS 0.5s 2026-12-11, coding)"
+        },
+        "qwen/qwen4-35b-a3b": {
+          "name": "Qwen4 35B A3B (NIM free 40 RPM, PASS 2026-12-15, modelo nuevo)"
+        },
+        "meta-llama/llama-3.3-70b-instruct": {
+          "name": "Llama 3.3 70B Instruct (NIM free 40 RPM, PASS 2026-12-18)"
+        },
+        "deepseek-ai/deepseek-v3": {
+          "name": "DeepSeek V3 (NIM free 40 RPM, PASS 2026-12-18, modelo nuevo)"
+        }
+      }
+    },
+    "llm-router": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "Router Local Failover (:1100 multi-provider gratis)",
+      "settings": {
+        "baseURL": "http://localhost:1100/v1",
+        "apiKey": "auto"
+      },
+      "models": {
+        "auto-failover": {
+          "name": "Auto Failover Multi-Provider Gratis (:1100)"
+        }
+      }
+    },
+    "omniroute": {
+      "npm": "@opencode/ai/providers/openai-compatible",
+      "name": "OmniRoute (local, auto-hospedado)",
+      "settings": {
+        "baseURL": "http://localhost:20128/v1",
+        "apiKey": "local"
+      },
+      "models": {
+        "omniroute-flash": {
+          "name": "OmniRoute Flash (local, gratuito)"
+        }
+      }
+    },
+    "youtube": {
+      "npm": "@opencode/ai/providers/openai-compatible",
+      "name": "YouTube Data API (contenido video gratuito)",
+      "settings": {
+        "baseURL": "https://www.googleapis.com/youtube/v3",
+        "apiKey": "{env:YOUTUBE_API_KEY}"
+      },
+      "models": {
+        "youtube-data-v3": {
+          "name": "YouTube Data API v3 (búsqueda, metadatos, estadísticas)"
+        }
+      }
+    },
+    "elite-google": {
+      "package": "@opencode/ai/providers/openai-compatible",
+      "name": "ELITE Google (Tier S, verificado 2026-12-11)",
+      "settings": {
+        "baseURL": "https://generativelanguage.googleapis.com/v1beta/openai",
+        "apiKey": "{file:fractal-film/.keys/gemini.key}"
+      },
+      "models": {
+        "gemini-pro-latest": {
+          "name": "Gemini Pro Latest (Tier S, quota diaria AGOTADA 2026-12-11, reintento ~11h30)"
+        },
+        "gemini-3.1-pro-preview": {
+          "name": "Gemini 3.1 Pro Preview (Tier S, quota diaria AGOTADA 2026-12-11, reintento ~11h30)"
+        }
+      }
+    },
+    "elite-nvidia": {
+      "package": "@opencode/ai/providers/openai-compatible",
+      "name": "ELITE NVIDIA (Tier S, verificado 2026-12-11)",
+      "settings": {
+        "baseURL": "https://integrate.api.nvidia.com/v1",
+        "apiKey": "{file:fractal-film/.keys/nvidia.key}"
+      },
+      "models": {
+        "kimi-k3.1-pro": {
+          "modelID": "moonshotai/kimi-k3.1-pro",
+          "name": "Kimi K3.1 Pro (Tier S, PASS 11.3s 2026-12-11)"
+        },
+        "mistral-large-4": {
+          "modelID": "mistralai/mistral-large-4-1t-a52b",
+          "name": "Mistral Large 4 (Tier S, PASS 17.4s 2026-12-11)"
+        },
+        "nemotron-3-ultra-550b": {
+          "modelID": "nvidia/nemotron-3-ultra-550b-a55b",
+          "name": "Nemotron 3 Ultra 550B (Tier S, PASS 2.1s 2026-12-11)"
+        }
+      }
+    },
+    "elite-groq": {
+      "package": "@opencode/ai/providers/openai-compatible",
+      "name": "ELITE Groq (Tier S, verificado 2026-12-11)",
+      "settings": {
+        "baseURL": "https://api.groq.com/openai/v1",
+        "apiKey": "{file:fractal-film/.keys/groq.key}"
+      },
+      "models": {
+        "gpt-oss-120b": {
+          "modelID": "openai/gpt-oss-120b",
+          "name": "GPT-OSS 120B (Tier S, PASS 0.9s HTTP, pero TPM 8000 < 79k del prompt: NO sirve en OpenCode, solo HTTP directo)"
+        }
+      }
+    },
+    "blockrun": {
+      "name": "BlockRun (9 modelos OSS gratis, SIN API key, sin registro)",
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
+        "baseURL": "https://blockrun.ai/api/v1",
+        "apiKey": "blockrun-no-key-needed"
+      },
+      "models": {
+        "nvidia/nemotron-3-super-120b": {
+          "name": "Nemotron 3.5 Super 120B (BlockRun free, 131K, vision+coding)"
+        },
+        "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning": {
+          "name": "Nemotron 3 Nano Omni 30B (BlockRun free, 256K, unico con imagen/video/audio)"
+        },
+        "nvidia/nemotron-3.5-lightning": {
+          "name": "Nemotron 3.5 Lightning (BlockRun free, 1M ctx, PASS 1.2s)"
+        },
+        "nvidia/nemotron-3-ultra-550b": {
+          "name": "Nemotron 3 Ultra 550B (BlockRun free, 1M ctx, el mas grande gratis)"
+        },
+        "poolside/laguna-xs-2.1": {
+          "name": "Laguna XS 2.1 (BlockRun free, 131K, coding, PASS 0.5s)"
+        },
+        "nvidia/nemotron-3.5-bolt": {
+          "name": "Nemotron 3.5 Bolt (BlockRun free, 131K, vision+coding, PASS 1s)"
+        },
+        "nvidia/minimax-m3.1-flash": {
+          "name": "MiniMax M3.1 Flash (BlockRun free, 1M ctx)"
+        },
+        "stepfun/step-5-preview": {
+          "name": "Step 5 Preview (BlockRun free, 1M ctx, 32K out, vision)"
+        },
+        "thinkingmachines/inkling-2-small": {
+          "name": "Inkling 2 Small (BlockRun free, 1M ctx, 32K out)"
+        }
+      }
+    },
+    "kilo": {
+      "name": "Kilo Gateway (7 modelos :free, SIN auth, 200 req/h por IP)",
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
+        "baseURL": "https://ai-gateway.kilo.ai/api/v1"
+      },
+      "models": {
+        "nemotron-lightning": {
+          "modelID": "nvidia/nemotron-3.5-lightning:free",
+          "name": "Nemotron 3.5 Lightning (Kilo free, PASS 4.4s)"
+        },
+        "nemotron-ultra": {
+          "modelID": "nvidia/nemotron-3-ultra-550b-a55b:free",
+          "name": "Nemotron 3 Ultra 550B (Kilo free, PASS 1.7s, 1M ctx)"
+        },
+        "nemotron-super-vl": {
+          "modelID": "nvidia/nemotron-3.5-super-vl:free",
+          "name": "Nemotron 3.5 Super VL (Kilo free, vision, 1M ctx)"
+        },
+        "nemotron-nano-omni": {
+          "modelID": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+          "name": "Nemotron 3 Nano Omni (Kilo free, multimodal, 256k)"
+        },
+        "muse-ember": {
+          "modelID": "meta/muse-ember-1.1:free",
+          "name": "Muse Ember 1.1 (Kilo free, 1M ctx)"
+        },
+        "flint": {
+          "modelID": "recursive/flint-v1.1:free",
+          "name": "Flint 1.1 (Kilo free, coding, 262k)"
+        },
+        "toolcall": {
+          "modelID": "scaledown/toolcall:free",
+          "name": "ScaleDown Toolcall (Kilo free, SOLO tool-calling)"
+        }
+      }
+    },
+    "aihorde": {
+      "name": "AI Horde (NO USABLE en OpenCode: modelos 8K ctx < 85K del prompt; verificable por HTTP directo)",
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
+        "baseURL": "https://oai.aihorde.net/v1",
+        "apiKey": "0000000000"
+      },
+      "models": {
+        "qwen38-flash-next": {
+          "modelID": "Qwen/Qwen3.8-Flash-Next",
+          "name": "Qwen3.8 Flash Next [NO USABLE OpenCode: ctx 8K<85K] (AI Horde, PASS 13.8s, cola anonima lenta)",
+          "limit": {
+            "context": 131072,
+            "output": 4096
+          }
+        },
+        "apertus-8b": {
+          "modelID": "koboldcpp/Apertus-v1.5-8B",
+          "name": "Apertus 1.5 8B [NO USABLE OpenCode: ctx 8K<85K] (AI Horde, PASS 4.9s)",
+          "limit": {
+            "context": 131072,
+            "output": 4096
+          }
+        },
+        "gemma4-e4b": {
+          "modelID": "koboldcpp/gemma-4-E4B-it",
+          "name": "Gemma 4 E4B [NO USABLE OpenCode: ctx 8K<85K] (AI Horde, PASS 7.3s)",
+          "limit": {
+            "context": 131072,
+            "output": 4096
+          }
+        }
+      }
+    },
+    "elite-anon": {
+      "name": "ELITE ANON — Tier S SIN API key (BlockRun/OVH/Kilo)",
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
+        "baseURL": "https://blockrun.ai/api/v1"
+      },
+      "models": {
+        "nemotron-ultra-550b": {
+          "name": "Nemotron 3 Ultra 550B [S, BlockRun, 1M ctx, e2e OK]",
+          "modelID": "nvidia/nemotron-3-ultra-550b-a55b",
+          "limit": {
+            "context": 1000000,
+            "output": 16384
+          }
+        },
+        "nemotron-super-120b": {
+          "name": "Nemotron 3 Super 120B [S, BlockRun, 1M ctx]",
+          "modelID": "nvidia/nemotron-3-super-120b",
+          "limit": {
+            "context": 1000000,
+            "output": 16384
+          }
+        },
+        "nemotron-lightning": {
+          "name": "Nemotron 3.5 Lightning [S, BlockRun, rapido, e2e OK]",
+          "modelID": "nvidia/nemotron-3.5-lightning",
+          "limit": {
+            "context": 1000000,
+            "output": 16384
+          }
+        },
+        "muse-ember": {
+          "name": "Muse Ember 1.1 [S, Kilo, 1M ctx]",
+          "modelID": "meta/muse-ember-1.1:free",
+          "settings": {
+            "baseURL": "https://ai-gateway.kilo.ai/api/v1"
+          },
+          "limit": {
+            "context": 1000000,
+            "output": 16384
+          }
+        }
+      }
+    },
+    "cohere": {
+      "npm": "openai-compatible",
+      "name": "Cohere (trial free, 1000 calls/mes)",
+      "settings": {
+        "baseURL": "https://api.cohere.ai/compatibility/v1",
+        "apiKey": "{file:fractal-film/.keys/cohere.key}"
+      },
+      "models": {
+        "command-a-03-2025": {
+          "name": "Command A (PASS 2026-12-12, 20 RPM free trial)"
+        },
+        "command-a-plus-05-2026": {
+          "name": "Command A+ (PASS 2026-12-12, thinking)"
+        },
+        "command-r7b-12-2024": {
+          "name": "Command R7B (PASS 2026-12-12, fast)"
+        },
+        "north-mini-code-1.0": {
+          "name": "North Mini Code (PASS 2026-12-12, coding)"
+        }
+      }
+    },
+    "cloudflare-workers-ai": {
+      "package": "@opencode/ai/providers/openai-compatible",
+      "name": "Cloudflare Workers AI (10,000 Neurons/día gratis, sin card)",
+      "settings": {
+        "baseURL": "https://api.cloudflare.com/client/v4/accounts/{env:CLOUDFLARE_ACCOUNT_ID}/ai/v1",
+        "apiKey": "{file:fractal-film/.keys/cloudflare.key}"
+      },
+      "models": {
+        "llama-3.3-70b": {
+          "modelID": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+          "name": "Llama 3.3 70B (CF Workers AI, gratis)"
+        },
+        "gpt-oss-120b": {
+          "modelID": "@cf/openai/gpt-oss-120b",
+          "name": "GPT-OSS 120B (CF Workers AI, gratis)"
+        },
+        "gpt-oss-20b": {
+          "modelID": "@cf/openai/gpt-oss-20b",
+          "name": "GPT-OSS 20B (CF Workers AI, gratis)"
+        },
+        "gemma-4-26b": {
+          "modelID": "@cf/google/gemma-4-26b-a4b-it",
+          "name": "Gemma 4 26B (CF Workers AI, gratis)"
+        },
+        "qwen3-8-27b": {
+          "modelID": "@cf/qwen/qwen3.8-27b",
+          "name": "Qwen3 8x27B (CF Workers AI, gratis)"
+        }
+      }
+    }
+  },
+  "instructions": [
+    "fractal-film/REGLAS.md",
+    "fractal-film/BITACORA_CRITICA.md",
+    "fractal-film/BITACORA_VIVA.md"
+  ],
+  "policies": [
+    {
+      "action": "provider.use",
+      "resource": "*",
+      "effect": "deny"
+    },
+    {
+      "action": "provider.use",
+      "resource": "opencode",
+      "effect": "allow"
+    },
+    {
+      "action": "provider.use",
+      "resource": "ollama",
+      "effect": "allow"
+    },
+    {
+      "action": "provider.use",
+      "resource": "google",
+      "effect": "allow"
+    },
+    {
+      "action": "provider.use",
+      "resource": "groq",
+      "effect": "allow"
+    },
+    {
+      "action": "provider.use",
+      "resource": "nvidia",
+      "effect": "allow"
+    },
+    {
+      "action": "provider.use",
+      "resource": "openrouter-free",
+      "effect": "allow"
+    },
+    {
+      "action": "provider.use",
+      "resource": "llm-router",
+      "effect": "allow"
+    },
+    {
+      "action": "provider.use",
+      "resource": "omniroute",
+      "effect": "allow"
+    },
+    {
+      "action": "provider.use",
+      "resource": "youtube",
+      "effect": "allow"
+    },
+    {
+      "action": "provider.use",
+      "resource": "elite-google",
+      "effect": "allow"
+    },
+    {
+      "action": "provider.use",
+      "resource": "elite-nvidia",
+      "effect": "allow"
+    },
+    {
+      "action": "provider.use",
+      "resource": "elite-groq",
+      "effect": "allow"
+    },
+    {
+      "action": "provider.use",
+      "resource": "blockrun",
+      "effect": "allow"
+    },
+    {
+      "action": "provider.use",
+      "resource": "kilo",
+      "effect": "allow"
+    },
+    {
+      "action": "provider.use",
+      "resource": "aihorde",
+      "effect": "allow"
+    },
+    {
+      "action": "provider.use",
+      "resource": "elite-anon",
+      "effect": "allow"
+    },
+    {
+      "action": "allow",
+      "resource": "provider.cohere"
+    },
+    {
+      "action": "provider.use",
+      "resource": "cloudflare-workers-ai",
+      "effect": "allow"
+    }
+  ],
+  "update": "notify"
+}
