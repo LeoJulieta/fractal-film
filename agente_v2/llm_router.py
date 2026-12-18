@@ -42,7 +42,7 @@ BACKENDS = [
         "default_model": "nvidia/nemotron-3-ultra-550b-a55b",
         "needs_key": True,
         "campeon": True,  # Modelo Champion para tareas complejas (550B params)
-        "timeout": 300,  # Nemotron es más lento con prompts largos (medido: >184s)
+        "timeout": 90,  # Nemotron es más lento con prompts largos (medido: >184s)
     },
     {
         "name": "groq",
@@ -58,7 +58,7 @@ BACKENDS = [
         "env": "OPENROUTER_API_KEY",
         "url": "https://openrouter.ai/api/v1/chat/completions",
         "model_env": "OPENROUTER_MODEL",
-        "default_model": "openrouter/free",
+        "default_model": "openai/gpt-oss-120b",  # verificado por HTTP 2026-12-18
         "needs_key": True,
     },
     {
@@ -76,6 +76,7 @@ BACKENDS = [
         "model_env": "GEMINI_MODEL",
         "default_model": "gemini-3.5-flash",  # gemini-2.5-flash dado de baja (404 verificado 2026-12-18)
         "needs_key": True,
+        "timeout": 120,
     },
     {
         "name": "ollama",
@@ -149,7 +150,8 @@ def _try_backend(backend, messages, max_tokens):
         # Modelos de razonamiento devuelven content=None con el texto en
         # reasoning_content/thinking. Si no hay texto util, fallar al siguiente.
         if not content:
-            content = msg.get("reasoning_content") or msg.get("thinking") or ""
+            content = (msg.get("reasoning_content") or msg.get("thinking")
+                        or msg.get("reasoning") or "")
         if not content or not str(content).strip():
             return False, "respuesta vacia (content=None)", backend["name"]
         return True, content, backend["name"]

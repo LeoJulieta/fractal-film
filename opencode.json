@@ -136,6 +136,38 @@
         }
       }
     },
+    "llm-gateway": {
+      "package": "@opencode/ai/providers/openai-compatible",
+      "name": "Gateway LLM gratis (local 127.0.0.1:8787 o URL VPS/Cloudflare)",
+      "env": [],
+      "settings": {
+        "baseURL": "http://127.0.0.1:8787/v1",
+        "apiKey": "gateway"
+      },
+      "models": {
+        "nemotron-550b": {
+          "modelID": "nim/nvidia/nemotron-3-ultra-550b-a55b",
+          "name": "Nemotron 3 Ultra 550B via NIM (champion, gratis)"
+        },
+        "nemotron-3.5-super-vl": {
+          "modelID": "nim/nvidia/nemotron-3.5-super-vl-120b-a12b",
+          "name": "Nemotron 3.5 Super VL 120B via NIM (gratis)"
+        },
+        "qwen4-35b": {
+          "modelID": "nim/qwen/qwen4-35b-a3b",
+          "name": "Qwen4 35B A3B via NIM (challenger, gratis)"
+        },
+        "gpt-oss-120b": {
+          "modelID": "openrouter/openai/gpt-oss-120b",
+          "name": "GPT-OSS 120B via OpenRouter (gratis)"
+        },
+        "router": {
+          "modelID": "router",
+          "name": "Router local con failover (usa el mejor disponible)"
+        }
+      }
+    }
+,
     "groq": {
       "npm": "@ai-sdk/openai-compatible",
       "name": "Groq (free tier 200K tokens/dia por modelo)",

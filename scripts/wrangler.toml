@@ -1,0 +1,11 @@
+name = "llm-gateway"
+main = "worker-llm-gateway.js"
+compatibility_date = "2026-12-18"
+
+# Los secretos se ponen con:
+#   npx wrangler secret put CLOUDFLARE_ACCOUNT_ID
+#   npx wrangler secret put CLOUDFLARE_API_TOKEN
+# (CLOUDFLARE_API_TOKEN con scopes: Workers:Write, Workers AI:Read/Write)
+
+[vars]
+# nada: los secretos van por API, no en el repo
