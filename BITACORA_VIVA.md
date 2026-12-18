@@ -1254,4 +1254,27 @@
 - [2026-12-18 08:30] [verificacion] ORQUESTADOR SHORTS CON AUDIO SINTÉTICO: score 90/100 EXCELENTE (era 65/100 sin audio). Video 15s, 1080x1920 vertical, H264/AAC, audio sintetico 440Hz. Listo para publicar: True. Fallback de Edge TTS a ffmpeg funciona perfecto sin internet.
 - [2026-12-18 08:35] [avance] Push GitHub fractal-film OK (commit d9206cc): fix audio sintético fallback en a38_orquestador_shorts.py.
 - [2026-12-18 08:40] [siguiente_paso] (1) vids.google.com bloqueado - necesita re-login manual del usuario en Chrome (4 pestañas abiertas, todas en "No puedes acceder"), (2) Seguir evolucionando el sistema con autoevolución continua, (3) Mejorar el score de calidad a 100/100 (ajustar duración para que coincida con storyboard).
+- [2026-12-18 09:00] [avance] MODELOS GRATUITOS PROBADOS E2E (2da ronda):
+  * Qwen 3.8 27B (Groq): ✅ PASS - superior a MiMo (27B vs 2.6B)
+  * Cohere Command A+ (Cohere): ✅ PASS
+  * Nemotron 3 Ultra 550B (NVIDIA): ✅ PASS - funciona correctamente (550B params)
+  * DeepSeek V3, Qwen3 235B, Llama 3.3 70B (OpenRouter): ❌ 404
+  * GPT-OSS 120B (Groq): ❌ Sin respuesta
+  * Documentado en agente_v2/MODELOS_GRATUITOS_PROBADOS.md
+- [2026-12-18 09:05] [avance] SUBAGENTES LANZADOS CON MODELOS GRATUITOS (en paralelo, sin usar mis tokens):
+  * ses_d76af4e9effebljU8XW187ALMf: Nemotron 3 Ultra 550B probando capacidad vs MiMo
+  * ses_d76aecc84ffe8jVrkptoZc8Zq2: Qwen4 35B A3B probando capacidad vs MiMo
+- [2026-12-18 09:10] [avance] CHATGPT CONECTADO Y RESPONDIENDO: informe de continuidad completo recibido (historial desde 16-nov, decisiones consolidadas, ruta comercial Fiverr primero, 6 pendientes de ejecución, propuesta Sprint Primer Cliente).
+- [2026-12-18 09:15] [siguiente_paso] (1) Esperar resultados de subagentes, (2) Mejorar score a 100/100 (duración coincida con storyboard), (3) vids.google.com necesita re-login manual, (4) Implementar recomendaciones de ChatGPT (Sprint Primer Cliente).
 - [2026-12-18 04:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=OK, scheduler=OK, profit=OK, IA=no disponible.
+- [2026-12-18 05:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=FAIL, scheduler=OK, profit=OK, IA=no disponible.
+- [2026-12-18 06:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=FAIL, scheduler=OK, profit=OK, IA=no disponible.
+- [2026-12-18 07:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=OK, scheduler=OK, profit=OK, IA=no disponible.
+- [2026-12-18 08:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=FAIL, scheduler=OK, profit=OK, IA=no disponible.
+- [2026-12-18 06:00] [avance] watchdog LLM iniciado (kernel leosedassi/fractal-film-llm-server, modelo qwen3:32b, fallbacks qwen2.5-coder:32b, qwen3:14b)
+- [2026-12-18 06:01] [avance] watchdog: ETAPA 1 OK — notebook con proxy auth verificado; push autorizado.
+- [2026-12-18 06:01] [error] watchdog: push LLM bloqueado por límite global de publicaciones (ETAPA 3): máximo 3 intentos por ventana móvil de 24 h
+- [2026-12-18 09:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=OK, scheduler=OK, profit=OK, IA=no disponible.
+- [2026-12-18 10:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=OK, scheduler=OK, profit=OK, IA=no disponible.
+- [2026-12-18 11:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=OK, scheduler=OK, profit=OK, IA=no disponible.
+- [2026-12-18 12:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=OK, scheduler=OK, profit=OK, IA=no disponible.
