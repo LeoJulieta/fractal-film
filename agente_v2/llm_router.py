@@ -51,6 +51,7 @@ BACKENDS = [
         "model_env": "GROQ_MODEL",
         "default_model": "qwen/qwen3.8-27b",  # llama-3.3-70b dado de baja (404 verificado 2026-12-18)
         "needs_key": True,
+        "campeon_fallback": True,  # fallback del Champion cuando Nemotron expira en prompts largos
     },
     {
         "name": "openrouter",
@@ -186,19 +187,27 @@ def chat(messages, max_tokens=800, backends=None):
 
 
 def chat_campeon(messages, max_tokens=1000):
-    """Chat usando SOLO el modelo Champion (Nemotron 3 Ultra 550B).
+    """Chat usando el modelo Champion (Nemotron 3 Ultra 550B) con fallback.
 
     Para tareas complejas que requieren razonamiento profundo, arquitectura,
-    generación de código, o análisis de calidad. No hace failover: si NVIDIA
-    no responde, devuelve ok=False.
+    generación de código, o análisis de calidad. Si NVIDIA falla (timeout en
+    prompts largos: medido >300s incluso con timeout de 300), cae al backend
+    marcado "campeon_fallback" (Groq Qwen 3.8 27B) antes de rendirse.
     """
-    backend = [b for b in BACKENDS if b.get("campeon")]
-    if not backend:
+    orden = ([b for b in BACKENDS if b.get("campeon")]
+             + [b for b in BACKENDS if b.get("campeon_fallback")])
+    if not orden:
         return {"ok": False, "content": "", "backend": None,
                 "error": "no hay modelo campeon configurado"}
-    ok, result, used = _try_backend(backend[0], messages, max_tokens)
-    return {"ok": ok, "content": result, "backend": used,
-            "error": result if not ok else None}
+    errores = []
+    for backend in orden:
+        ok, result, used = _try_backend(backend, messages, max_tokens)
+        if ok:
+            return {"ok": True, "content": result, "backend": used,
+                    "model_errors": errores}
+        errores.append({"backend": used, "error": result})
+    return {"ok": False, "content": "", "backend": None,
+            "model_errors": errores}
 
 
 def salud():
