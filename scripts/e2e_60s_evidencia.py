@@ -8,7 +8,9 @@ Ejecuta el orquestador a38 dos veces con el MISMO tema/duracion:
 Luego valida con ffprobe/volumemdetect: streams, resolucion, duracion, niveles de audio,
 y calcula SHA-256. Escribe out/e2e_60s/EVIDENCIA_60S.md + .json y compara ambos runs.
 
-Uso: python scripts/e2e_60s_evidencia.py [--skip-run]
+Uso: python scripts/e2e_60s_evidencia.py [--skip-run] [--only cine|no_cine]
+  --only no_cine  re-renderiza solo no-cine y reutiliza el ultimo run de cine
+                 (con con_cine.mp4) ya validado, para no pagar 11 min de render.
 Costo USD 0. No modifica baselines A06-A08 ni opencode.json.
 """
 import hashlib
@@ -135,14 +137,40 @@ def summarize(run_dir, tag):
     return out
 
 
+def latest_run_dir():
+    runs_dir = os.path.join(ROOT, "out", "orquestador_shorts")
+    if not os.path.isdir(runs_dir):
+        return None
+    dirs = [os.path.join(runs_dir, d) for d in os.listdir(runs_dir)
+            if os.path.isdir(os.path.join(runs_dir, d))]
+    dirs = [d for d in dirs if os.path.exists(os.path.join(d, "con_cine.mp4"))]
+    if not dirs:
+        return None
+    return max(dirs, key=os.path.getmtime)
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     resultados = {}
     if "--skip-run" not in sys.argv:
-        run_dir_c, _ = run_a38([])
-        resultados["cine"] = summarize(run_dir_c, "cine")
-        run_dir_n, _ = run_a38(["--no-cine"])
-        resultados["no_cine"] = summarize(run_dir_n, "no_cine")
+        only = None
+        if "--only" in sys.argv:
+            i = sys.argv.index("--only")
+            if i + 1 < len(sys.argv):
+                only = sys.argv[i + 1]
+        if only == "no_cine":
+            rc = latest_run_dir()
+            if not rc:
+                raise RuntimeError("no hay run de cine para reutilizar")
+            safe_print("[reuso] cine run: %s" % os.path.relpath(rc, ROOT))
+            resultados["cine"] = summarize(rc, "cine")
+            run_dir_n, _ = run_a38(["--no-cine"])
+            resultados["no_cine"] = summarize(run_dir_n, "no_cine")
+        else:
+            run_dir_c, _ = run_a38([])
+            resultados["cine"] = summarize(run_dir_c, "cine")
+            run_dir_n, _ = run_a38(["--no-cine"])
+            resultados["no_cine"] = summarize(run_dir_n, "no_cine")
 
     # comparacion
     comp = {}
