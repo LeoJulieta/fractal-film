@@ -65,7 +65,8 @@ def safe(s):
 
 def crear_video_shorts(tema, senal_nicho=None, audiencia="emprendedor",
                        angulo="tutorial", duracion_seg=60,
-                       usar_broll=False, termino_broll=None):
+                       usar_broll=False, termino_broll=None,
+                       cine=True):
     """
     Orquesta la creacion completa de un Short de nivel produccion.
     
@@ -193,17 +194,41 @@ def crear_video_shorts(tema, senal_nicho=None, audiencia="emprendedor",
         sound_design="riser" if tiene_voz else "nada",
     )
 
+    # PASO 6b: A13 mejoras cinematograficas (iluminacion volumetrica,
+    # particulas de lujo, composicion, texturas) - perfil configurable
+    video_para_mux = con_fac
+    if cine:
+        print(safe("[6b] A13: aplicando mejoras cinematograficas..."))
+        try:
+            import a13_mejoras_cinematograficas as A13
+            grado_cine = params.get("grado", "lujo")
+            if grado_cine not in ("cinematico", "lujo", "oro", "platino"):
+                grado_cine = "lujo"
+            cine_mp4 = os.path.join(d, "con_cine.mp4")
+            ok_cine = A13.aplicar_mejoras_cinematograficas(
+                con_fac, cine_mp4, grados_config=grado_cine)
+            if ok_cine and os.path.exists(cine_mp4) and os.path.getsize(cine_mp4) > 1000:
+                video_para_mux = cine_mp4
+                resultados["pasos"]["mejoras_cinematograficas"] = "OK"
+                resultados["archivos"]["video_cine"] = cine_mp4
+            else:
+                resultados["pasos"]["mejoras_cinematograficas"] = "FALLA"
+                print(safe("  A13 fallo, usando video sin mejora cinematografica"))
+        except Exception as e:
+            resultados["pasos"]["mejoras_cinematograficas"] = "ERROR"
+            print(safe("  A13 no disponible (%s), continuando sin ella" % safe(str(e))[:80]))
+
     # Mux voz + sonido
     final_mp4 = os.path.join(d, "video_final.mp4")
     if tiene_voz:
         MOTOR.mux_voz(
-            con_fac, voz_mp3, final_mp4,
+            video_para_mux, voz_mp3, final_mp4,
             musica_baja=True, musica_tipo="original",
             sound_design="riser",
         )
     else:
         # Solo video sin voz
-        shutil.copy(con_fac, final_mp4)
+        shutil.copy(video_para_mux, final_mp4)
 
     resultados["pasos"]["motor_produccion"] = "OK"
     resultados["archivos"]["video_final"] = final_mp4
@@ -245,11 +270,14 @@ def main():
     ap.add_argument("--duracion", type=int, default=60, help="Duracion en segundos")
     ap.add_argument("--broll", action="store_true", help="Usar b-roll real gratis")
     ap.add_argument("--termino_broll", default=None, help="Termino de busqueda para b-roll")
+    ap.add_argument("--no-cine", action="store_true",
+                    help="Desactivar mejoras cinematicas A13 (por defecto activas)")
     a = ap.parse_args()
     crear_video_shorts(
         a.tema, senal_nicho=a.senal, audiencia=a.audiencia,
         angulo=a.angulo, duracion_seg=a.duracion,
-        usar_broll=a.broll, termino_broll=a.termino_broll)
+        usar_broll=a.broll, termino_broll=a.termino_broll,
+        cine=not a.no_cine)
     return 0
 
 

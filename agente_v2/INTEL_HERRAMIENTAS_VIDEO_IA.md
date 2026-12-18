@@ -154,4 +154,4 @@
 | Astryx | ✅ gratis | UI dashboard/editor | PENDIENTE |
 
 ---
-Actualizado: 2026-12-17 | Parte 1 de 2 (falta transcripción Parte 2/2 del usuario)
+Actualizado: 2026-12-18 | Parte 1 de 1 (el usuario confirmo que NO existe Parte 2/2; inventario completo)

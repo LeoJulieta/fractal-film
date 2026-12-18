@@ -42,7 +42,7 @@ BACKENDS = [
         "default_model": "nvidia/nemotron-3-ultra-550b-a55b",
         "needs_key": True,
         "campeon": True,  # Modelo Champion para tareas complejas (550B params)
-        "timeout": 120,  # Nemotron es más lento, necesita más tiempo
+        "timeout": 300,  # Nemotron es más lento con prompts largos (medido: >184s)
     },
     {
         "name": "groq",
@@ -138,7 +138,14 @@ def _try_backend(backend, messages, max_tokens):
     timeout = backend.get("timeout", TIMEOUT)
     try:
         resp = _post(backend["url"], payload, headers, timeout=timeout)
-        content = resp["choices"][0]["message"]["content"]
+        msg = resp["choices"][0]["message"]
+        content = msg.get("content")
+        # Modelos de razonamiento devuelven content=None con el texto en
+        # reasoning_content/thinking. Si no hay texto util, fallar al siguiente.
+        if not content:
+            content = msg.get("reasoning_content") or msg.get("thinking") or ""
+        if not content or not str(content).strip():
+            return False, "respuesta vacia (content=None)", backend["name"]
         return True, content, backend["name"]
     except urllib.error.HTTPError as e:
         try:

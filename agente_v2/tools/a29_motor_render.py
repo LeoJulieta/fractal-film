@@ -146,7 +146,7 @@ def generar_voz(texto, out_mp3, voz_key="es_f"):
     # Fallback: audio sintético con ffmpeg (siempre funciona, sin internet)
     try:
         dur = max(3.0, len(texto) * 0.08)  # ~0.08s por caracter
-        rc, log = MOTOR._run([
+        rc, log = _run([
             FFMPEG, "-y",
             "-f", "lavfi", "-i", "sine=frequency=440:duration=%.2f" % dur,
             "-ar", "44100", "-ac", "1", "-c:a", "pcm_s16le",
@@ -160,7 +160,7 @@ def generar_voz(texto, out_mp3, voz_key="es_f"):
     # Último recurso: audio de silencio
     try:
         dur = max(3.0, len(texto) * 0.08)
-        rc, log = MOTOR._run([
+        rc, log = _run([
             FFMPEG, "-y",
             "-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono",
             "-t", "%.2f" % dur, out_mp3
@@ -470,8 +470,11 @@ def mux_voz(video_in, voz_mp3, out_mp4, musica_baja=True, loop_video=True,
     if musica_baja and not _tiene_audio(video_in):
         musica_baja = False  # video sin musica (p.ej. hook A10): solo voz
     cmd = [FFMPEG, "-y"]
-    # Si el video es mas largo que el audio, repetir el audio en loop
-    if loop_video and dv > da > 0:
+    # Si el video es mas largo que el audio, repetir el audio en loop.
+    # IMPORTANTE: -stream_loop -1 es infinito -> SIEMPRE llevar -t con la
+    # duracion objetivo (video), si no ffmpeg no termina nunca (bug 900s timeout).
+    loop_activo = bool(loop_video and dv > da > 0)
+    if loop_activo:
         cmd += ["-stream_loop", "-1"]
     cmd += ["-i", video_in, "-i", voz_mp3,
             "-map", "0:v:0", "-c:v", "copy"]
@@ -497,9 +500,12 @@ def mux_voz(video_in, voz_mp3, out_mp4, musica_baja=True, loop_video=True,
                 "-map", "[a]", "-c:a", "aac", "-b:a", "128k"]
     else:
         cmd += ["-map", "1:a:0", "-c:a", "aac", "-b:a", "128k"]
-    # Si el audio es mas largo que el video, truncar al audio
+    # Duracion de salida: audio si es mas largo, si no el video (con loop
+    # -t limita el bucle infinito y el mux termina siempre)
     if da > dv > 0:
         cmd += ["-t", "%.2f" % da]
+    elif loop_activo:
+        cmd += ["-t", "%.2f" % dv]
     cmd += [out_mp4]
     rc, log = _run(cmd, timeout=900)
     # limpieza de wav temporal de sound design
