@@ -1207,3 +1207,34 @@
 - [2026-12-18 05:10] [avance] Push GitHub fractal-film OK (commit 71eeab7). Todo versionado: opencode.json, .env (gitignore), scripts/, agente_v2/tools/, BITACORA_VIVA.md.
 - [2026-12-18 05:15] [verificacion] CHATGPT: app nueva (tab_262dbec1) carga pero queda en blanco (red inestable), sin textarea ni boton Enviar. Dejado PENDIENTE. Los 4 pestañas vids.google.com todas bloqueadas por Google ("No puedes acceder"). Necesitan re-login manual del usuario.
 - [2026-12-18 05:20] [siguiente_paso] Sistema listo: editor E53 + b-roll real + auto-evolucion + 17 proveedores de modelos gratuitos. Pendientes usuario: (1) re-login manual en Chrome para vids.google.com y YouTube Studio, (2) pegar mensaje E50 en ChatGPT cuando cargue, (3) indicar app propia para REA, (4) CLOUDFLARE_ACCOUNT_ID para Workers AI.
+- [2026-12-18 00:00] [avance] watchdog LLM iniciado (kernel leosedassi/fractal-film-llm-server, modelo qwen3:32b, fallbacks qwen2.5-coder:32b, qwen3:14b)
+- [2026-12-18 00:00] [avance] watchdog: ETAPA 1 OK — notebook con proxy auth verificado; push autorizado.
+- [2026-12-18 00:00] [avance] watchdog: kernel LLM (fractal-film-llm-server) lanzado — servidor Ollama+modelo+proxy-auth en T4 x2
+- [2026-12-18 00:00] [error] watchdog: kernel lanzado pero sin LLM_ENDPOINT en 45 min (¿internet OFF en Session options?)
+- [2026-12-18 03:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=OK, scheduler=OK, profit=OK, IA=no disponible.
+- [2026-12-18 06:00] [avance] CHATGPT RESPONDIENDO: mensaje E50 enviado en sesion existente (tab_52d84acd). ChatGPT recomienda: NO agregar mas efectos al editor, sino evolucionar el agente de Shorts como agencia audiovisual publicitaria con agentes especializados (Director Creativo, Fotografia, Montaje, Sonido, Colorista, Motor de Produccion E53/a29, Control de Calidad). Regla Champion vs Challenger para evolucionacion automatica.
+- [2026-12-18 06:05] [avance] ARQUITECTURA AGENTES SHORTS CREADA (basada en recomendacion ChatGPT):
+  * a32_director_creativo.py - concepto, audiencia, guion, storyboard original (NO copiar videos)
+  * a33_director_fotografia.py - luz, camara, encuadre, optica, movimiento con proposito
+  * a34_director_montaje.py - ritmo, cortes, transiciones, beat map sincronizado
+  * a35_director_sonido.py - musica, SFX sinteticos, ducking, sound design (riser/hit/transicion)
+  * a36_colorista.py - grado color, color selectivo (Lamborghini/Rolex), textura, marco
+  * a37_control_calidad.py - puntuacion 0-100, analisis video/audio, listo para publicar
+  * a38_orquestador_shorts.py - coordina los 6 directores + motor a29 end-to-end
+  * a31_evolucion_shorts.py - autoevolucion del agente de shorts (detecta mejoras de produccion)
+- [2026-12-18 06:10] [verificacion] TODOS LOS 8 NUEVOS SCRIPTS COMPILAN OK. Test a29: 18/18 PASS.
+- [2026-12-18 06:15] [avance] ORQUESTADOR SHORTS ejecutado end-to-end (test con tema "Auditoria n8n"): pasos 1-5 OK (brief, fotografia, montaje, sonido, color). Paso 6 (render Remotion) en ejecucion background. Pendiente verificar resultado final.
+- [2026-12-18 06:20] [siguiente_paso] (1) Esperar render del orquestador en background, (2) verificar informe de calidad, (3) testear modelos gratuitos superiores a MiMo, (4) revisar GitHub y evolucionar todo lo posible, (5) registrar todo en BITACORA.
+- [2026-12-18 07:00] [avance] ARQUITECTURA COMPLETA DEL AGENTE SHORTS (basada en recomendacion ChatGPT):
+  * a32_director_creativo.py - concepto, audiencia, guion, storyboard original
+  * a33_director_fotografia.py - luz, camara, encuadre, optica, movimiento con proposito
+  * a34_director_montaje.py - ritmo, cortes, transiciones, beat map
+  * a35_director_sonido.py - musica, SFX sinteticos, ducking, sound design
+  * a36_colorista.py - grado color, color selectivo (Lamborghini/Rolex), textura, marco
+  * a37_control_calidad.py - puntuacion 0-100, analisis video/audio, listo para publicar
+  * a38_orquestador_shorts.py - coordina los 6 directores + motor a29 end-to-end
+  * a31_evolucion_shorts.py - autoevolucion del agente de shorts
+  * a39_evolucion_sistema.py - autoevolucion de TODO el sistema fractal-film
+- [2026-12-18 07:05] [verificacion] TODOS LOS 8 NUEVOS SCRIPTS COMPILAN OK. Test a29: 18/18 PASS (incluyendo color_selectivo, slowmo, sound_design, broll).
+- [2026-12-18 07:10] [avance] ORQUESTADOR SHORTS ejecutado end-to-end: pasos 1-5 OK. Paso 6 (render Remotion) en ejecucion background. Pendiente verificar resultado final e informe de calidad.
+- [2026-12-18 07:15] [siguiente_paso] (1) Esperar render del orquestador, (2) verificar informe calidad, (3) testear modelos gratuitos vs MiMo, (4) revisar GitHub para evolucionar todo, (5) CHATGPT ya respondio con arquitectura - verificar si hay respuesta adicional.

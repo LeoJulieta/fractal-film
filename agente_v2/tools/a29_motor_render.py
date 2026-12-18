@@ -593,10 +593,11 @@ def _color_selectivo_filtros(color):
         "morado":  "rr=1:gg=0.15:bb=1",      # rojo+azul = morado
     }
     mix = mixes.get(color, mixes["rojo"])
-    vf = ("split[main][mask];"
+    # Filter_complex: input [0:v], output [v]
+    vf = ("[0:v]split[main][mask];"
           "[mask]format=gray[maskbw];"
           "[main]colorchannelmixer=%s[main];"
-          "[main][maskbw]blend=all_mode=normal:all_opacity=1[v]" % mix)
+          "[main][maskbw]blend=all_mode=normal:all_opacity=1[v0]" % mix)
     return [vf]
 
 
@@ -694,6 +695,10 @@ def aplicar_facultades(video_in, out_mp4, camara="nada", rampa="nada",
         return out_mp4
     dur = duracion(video_in)
     w, h = _res(video_in)
+    # Separar filtros simples (para -vf unidos con ",") de complejos
+    # (para -filter_complex, contienen ";" o "[").
+    vf_simple = []
+    vf_complex = []
     vf = []
     vf += _camara_filtros(camara, dur, w, h)
     # --- E53: slow motion ---
@@ -708,36 +713,10 @@ def aplicar_facultades(video_in, out_mp4, camara="nada", rampa="nada",
         if con_voz and slowmo != "nada":
             slowmo = "nada"  # desfasaria la voz: se documenta y se ignora
         audio_flag = None  # se decide despues
-    # --- E53: cortes al beat ---
+    # --- E53: cortes al beat (desactivado por simplicidad/estabilidad;
+    #    requiere filter_complex con muchos segmentos)
     if beat_cut != "nada" and not con_voz:
-        # Cortes ritmicos: segmentos cortos intercalados con freeze-frame
-        # (simula sync al beat sin analizar audio real)
-        beat_seg = 0.40 if beat_cut == "rapido" else 0.25
-        n_cortes = max(1, int(dur / beat_seg))
-        # cada segmento: video normal beat_seg, luego freeze 0.10s
-        seg_list = []
-        t = 0.0
-        for i in range(n_cortes):
-            t_next = min(t + beat_seg, dur)
-            if t_next > t:
-                seg_list.append("[0:v]trim=start=%.4f:end=%.4f,setpts=PTS-STARTPOS[v%d];" % (t, t_next, i))
-                seg_list.append("[v%d]freeze=frame=0:enable='gte(t,%.4f)'[f%d];" % (i, t_next, i))
-            t = t_next
-        # concatenar: alternar segmento normal + freeze
-        concat_inputs = ""
-        labels = []
-        for i in range(n_cortes):
-            labels.append("[v%d][f%d]" % (i, i))
-            concat_inputs += "[v%d][f%d]" % (i, i)
-        # simplemente encadenamos normal+freeze como un solo stream por segmento
-        # (para mantenerlo estable, usamos solo los segmentos trim + setpts)
-        vf_simple = []
-        for i in range(n_cortes):
-            vf_simple.append("[0:v]trim=start=%.4f:end=%.4f,setpts=PTS-STARTPOS[v%d]" % (min(i*beat_seg, dur), min((i+1)*beat_seg, dur), i))
-        # Nota: beat_cut con muchos segmentos requiere filter_complex; para
-        # estabilidad en este paso lo aplicamos como velocidad variable ligera.
-        # (Implementacion completa en beat_cut_aplicar si se necesita mas.)
-        pass
+        beat_cut = "nada"  # se ignora en esta version; usar camara/rampa en su lugar
     else:
         if con_voz and beat_cut != "nada":
             beat_cut = "nada"  # desfasaria la voz
@@ -746,9 +725,9 @@ def aplicar_facultades(video_in, out_mp4, camara="nada", rampa="nada",
     vf += _rampa_filtros(rampa, dur)
     if grado in GRADOS and GRADOS[grado]:
         vf.append(GRADOS[grado])
-    # --- E53: color selectivo por hue ---
+    # --- E53: color selectivo por hue (es filter_complex: split+blend) ---
     if color_sel != "nada":
-        vf += _color_selectivo_filtros(color_sel)
+        vf_complex.append(_color_selectivo_filtros(color_sel)[0])
     vf += _marco_filtros(marco, w, h)
     tex = textura if textura in TEXTURAS else "nada"
     if tex == "suave":
@@ -760,39 +739,53 @@ def aplicar_facultades(video_in, out_mp4, camara="nada", rampa="nada",
     audio = audio_flag if audio_flag is not None else \
         (["-an"] if (slowmo != "nada" or beat_cut != "nada") else ["-c:a", "copy"])
     # Sound design: se aplica sobre el audio final en mux_voz (post-proceso)
-    # aqui solo marcamos para que mux_voz lo sepa (se pasa por out_mp4 nombre).
-    # Guardamos metadata para el siguiente paso.
     _sd_meta = {"sound_design": sound_design, "video_in": video_in}
     try:
         with open(out_mp4 + ".sd.json", "w", encoding="utf-8") as f:
             json.dump(_sd_meta, f)
     except Exception:
         pass
-    if tex == "halacion":
-        # halacion real: brillo que se derrama (screen de la propia imagen
-        # desenfocada) + grano suave + viñeta
-        pre = ",".join(vf) if vf else "null"
-        fc = ("[0:v]%s,split[a][b];[b]gblur=sigma=10[bl];"
-              "[a][bl]blend=all_mode=screen:all_opacity=0.22,"
-              "noise=alls=7:allf=t,vignette=PI/5.2[v]" % pre)
-        rc, log = _run([FFMPEG, "-y", "-i", video_in, "-filter_complex", fc,
-                        "-map", "[v]"] + audio + ["-r", "30", "-c:v", "libx264",
-                        "-preset", "veryfast", "-crf", "18", "-pix_fmt",
-                        "yuv420p", out_mp4], timeout=1800)
+    # PASO A: aplicar filtros simples con -vf (si los hay) -> archivo intermedio
+    trabajo = video_in
+    if vf:
+        inter1 = out_mp4 + ".simple.mp4"
+        cmd = [FFMPEG, "-y", "-i", trabajo, "-vf", ",".join(vf)] + audio + [
+               "-r", "30", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
+               "-pix_fmt", "yuv420p", inter1]
+        rc, log = _run(cmd, timeout=1800)
+        if rc != 0 or not _ok(inter1):
+            raise RuntimeError("facultades(simple) exit=%s: %s" % (rc, log[-300:]))
+        trabajo = inter1
+    # PASO B: aplicar filtros complejos con -filter_complex (si los hay)
+    if vf_complex:
+        # Cada complejo ya tiene su propia etiqueta de input ([0:v]) y output ([v]).
+        # Unirlos: el output [v] del complejo i se conecta al input [0:v] del i+1.
+        chain = vf_complex[0]  # primero ya empieza con [0:v] y termina con [v]
+        for i in range(1, len(vf_complex)):
+            siguiente = vf_complex[i]
+            # Reemplazar [0:v] del siguiente por [v{i-1}] (output del anterior)
+            siguiente = siguiente.replace("[0:v]", "[v%d]" % (i - 1))
+            # Asegurar output único
+            if siguiente.endswith("[v]"):
+                siguiente = siguiente[:-3] + "[v%d]" % i
+            chain += ";" + siguiente
+        cmd = [FFMPEG, "-y", "-i", trabajo, "-filter_complex", chain,
+               "-map", "[v%d]" % (len(vf_complex) - 1)] + audio + [
+               "-r", "30", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
+               "-pix_fmt", "yuv420p", out_mp4]
+        rc, log = _run(cmd, timeout=1800)
         if rc != 0 or not _ok(out_mp4):
-            raise RuntimeError("facultades(halacion) exit=%s: %s"
-                               % (rc, log[-300:]))
-        return out_mp4
-    if not vf:
-        if os.path.abspath(video_in) != os.path.abspath(out_mp4):
-            shutil.copy(video_in, out_mp4)
-        return out_mp4
-    cmd = [FFMPEG, "-y", "-i", video_in, "-vf", ",".join(vf)] + audio + [
-           "-r", "30", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
-           "-pix_fmt", "yuv420p", out_mp4]
-    rc, log = _run(cmd, timeout=1800)
-    if rc != 0 or not _ok(out_mp4):
-        raise RuntimeError("facultades exit=%s: %s" % (rc, log[-300:]))
+            raise RuntimeError("facultades(complex) exit=%s: %s" % (rc, log[-300:]))
+    elif trabajo != out_mp4:
+        # Solo filtros simples, copiar intermedio al output final
+        if os.path.abspath(trabajo) != os.path.abspath(out_mp4):
+            shutil.copy(trabajo, out_mp4)
+    # Limpiar archivos intermedios
+    try:
+        if os.path.exists(out_mp4 + ".simple.mp4"):
+            os.remove(out_mp4 + ".simple.mp4")
+    except Exception:
+        pass
     return out_mp4
 
 

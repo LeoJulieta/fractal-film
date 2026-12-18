@@ -1,0 +1,218 @@
+#!/usr/bin/env python3
+"""
+a38_orquestador_shorts.py - ORQUESTADOR PRINCIPAL del agente de YouTube Shorts.
+
+Coordina todos los directores especializados (Arquitectura recomendada por ChatGPT):
+  1. DIRECTOR CREATIVO (a32): concepto, audiencia, guion, storyboard
+  2. DIRECTOR DE FOTOGRAFIA (a33): luz, camara, encuadre, optica
+  3. DIRECTOR DE MONTAJE (a34): ritmo, cortes, transiciones, beat map
+  4. DIRECTOR DE SONIDO (a35): musica, SFX, mezcla, ducking
+  5. COLORISTA (a36): grado, color selectivo, textura, marco
+  6. MOTOR DE PRODUCCION (a29): render real con Remotion + facultades
+  7. CONTROL DE CALIDAD (a37): puntuacion y verificacion final
+
+Flujo:
+  tema -> brief -> fotografia -> montaje -> sonido -> color -> render -> calidad
+
+Entrada: tema del video
+Salida: video renderizado + informe de calidad + todos los JSONs intermedios
+
+Costo USD 0. Todo en local. No sube ni publica nada.
+"""
+import argparse
+import hashlib
+import json
+import os
+import shutil
+import sys
+import tempfile
+import uuid
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+AGENTE = os.path.dirname(HERE)
+ROOT = os.path.dirname(AGENTE)
+TOOLS = os.path.join(AGENTE, "tools")
+OUT = os.path.join(ROOT, "out", "orquestador_shorts")
+os.makedirs(OUT, exist_ok=True)
+
+sys.path.insert(0, TOOLS)
+
+import importlib.util as _ilu
+
+# Cargar modulos de los directores
+def _load(nombre, archivo):
+    sp = _ilu.spec_from_file_location(nombre, os.path.join(TOOLS, archivo))
+    mod = _ilu.module_from_spec(sp)
+    sp.loader.exec_module(mod)
+    return mod
+
+DIR_CREATIVO = _load("a32_director_creativo", "a32_director_creativo.py")
+DIR_FOTO = _load("a33_director_fotografia", "a33_director_fotografia.py")
+DIR_MONTAJE = _load("a34_director_montaje", "a34_director_montaje.py")
+DIR_SONIDO = _load("a35_director_sonido", "a35_director_sonido.py")
+COLORISTA = _load("a36_colorista", "a36_colorista.py")
+CALIDAD = _load("a37_control_calidad", "a37_control_calidad.py")
+
+# Cargar motor de render (a29)
+_sp29 = _ilu.spec_from_file_location("a29_motor_render", os.path.join(TOOLS, "a29_motor_render.py"))
+MOTOR = _ilu.module_from_spec(_sp29)
+_sp29.loader.exec_module(MOTOR)
+
+
+def safe(s):
+    return str(s).encode("cp1252", "replace").decode("cp1252")
+
+
+def crear_video_shorts(tema, senal_nicho=None, audiencia="emprendedor",
+                       angulo="tutorial", duracion_seg=60,
+                       usar_broll=False, termino_broll=None):
+    """
+    Orquesta la creacion completa de un Short de nivel produccion.
+    
+    Retorna dict con: video_path, informe_calidad, brief_path, todos_los_jsons
+    """
+    run_id = datetime_id = __import__("datetime").datetime.now().strftime("%Y%m%d_%H%M%S") + "_" + uuid.uuid4().hex[:6]
+    d = os.path.join(OUT, "run_%s" % run_id)
+    os.makedirs(d, exist_ok=True)
+
+    resultados = {"run_id": run_id, "tema": tema, "pasos": {}, "archivos": {}}
+
+    # PASO 1: Director Creativo -> brief
+    print(safe("[1/7] Director Creativo: generando brief para '%s'..." % tema))
+    brief, brief_path = DIR_CREATIVO.generar_brief(
+        tema, senal_nicho=senal_nicho, audiencia=audiencia,
+        angulo=angulo, duracion_seg=duracion_seg)
+    resultados["pasos"]["director_creativo"] = "OK"
+    resultados["archivos"]["brief"] = brief_path
+
+    # PASO 2: Director de Fotografia -> plan de fotografia
+    print(safe("[2/7] Director de Fotografia: planificando iluminacion y camara..."))
+    foto, foto_path = DIR_FOTO.planificar_fotografia(brief_path)
+    resultados["pasos"]["director_fotografia"] = "OK"
+    resultados["archivos"]["fotografia"] = foto_path
+
+    # PASO 3: Director de Montaje -> plan de montaje
+    print(safe("[3/7] Director de Montaje: planificando ritmo y cortes..."))
+    montaje, montaje_path = DIR_MONTAJE.planificar_montaje(foto_path, brief_path)
+    resultados["pasos"]["director_montaje"] = "OK"
+    resultados["archivos"]["montaje"] = montaje_path
+
+    # PASO 4: Director de Sonido -> plan de sonido
+    print(safe("[4/7] Director de Sonido: planificando musica y SFX..."))
+    sonido, sonido_path = DIR_SONIDO.planificar_sonido(montaje_path, brief_path)
+    resultados["pasos"]["director_sonido"] = "OK"
+    resultados["archivos"]["sonido"] = sonido_path
+
+    # PASO 5: Colorista -> plan de color
+    print(safe("[5/7] Colorista: planificando grado, color y textura..."))
+    color, color_path = COLORISTA.planificar_color(sonido_path, foto_path)
+    resultados["pasos"]["colorista"] = "OK"
+    resultados["archivos"]["color"] = color_path
+
+    # PASO 6: Motor de Produccion -> render real con a29
+    print(safe("[6/7] Motor de Produccion: renderizando video..."))
+    params = color["parametros_a29"]
+    voz_mp3 = os.path.join(d, "voz.mp3")
+    guion = brief.get("angulo_desc", tema) + ". " + brief.get("tema", "")
+
+    # Generar voz
+    try:
+        MOTOR.generar_voz(guion, voz_mp3, "es_f")
+        tiene_voz = True
+    except Exception as e:
+        print(safe("  Aviso: TTS no disponible (sin internet), continuando sin voz: %s" % safe(str(e))[:100]))
+        tiene_voz = False
+
+    # Render base (Remotion short o broll)
+    base_mp4 = os.path.join(d, "base.mp4")
+    desde = {"apertura": 0, "mundo1": 300, "mundo2": 630, "mundo3": 960}.get(
+        brief.get("mundo", "apertura") if "mundo" in brief else "apertura", 0)
+    seg_render = duracion_seg
+
+    if usar_broll and termino_broll:
+        print(safe("  Descargando b-roll real para: %s..." % termino_broll))
+        res = MOTOR.descargar_broll(termino_broll, base_mp4, seg_render)
+        if res is None:
+            print(safe("  B-roll no disponible, usando Remotion Short"))
+            MOTOR.render_short(ROOT, base_mp4, desde=desde, segundos=seg_render)
+    else:
+        MOTOR.render_short(ROOT, base_mp4, desde=desde, segundos=seg_render)
+
+    # Aplicar facultades (E53)
+    con_fac = os.path.join(d, "con_facultades.mp4")
+    MOTOR.aplicar_facultades(
+        base_mp4, con_fac,
+        camara="push",
+        rampa="nada",  # se ignora si hay voz
+        grado=params["grado"],
+        textura=params["textura"],
+        con_voz=tiene_voz,
+        marco=params["marco"],
+        color_sel=params["color_sel"],
+        slowmo="nada",
+        beat_cut="nada",
+        sound_design="riser" if tiene_voz else "nada",
+    )
+
+    # Mux voz + sonido
+    final_mp4 = os.path.join(d, "video_final.mp4")
+    if tiene_voz:
+        MOTOR.mux_voz(
+            con_fac, voz_mp3, final_mp4,
+            musica_baja=True, musica_tipo="original",
+            sound_design="riser",
+        )
+    else:
+        # Solo video sin voz
+        shutil.copy(con_fac, final_mp4)
+
+    resultados["pasos"]["motor_produccion"] = "OK"
+    resultados["archivos"]["video_final"] = final_mp4
+
+    # PASO 7: Control de Calidad
+    print(safe("[7/7] Control de Calidad: evaluando video..."))
+    informe, informe_path = CALIDAD.evaluar(
+        final_mp4, planos_path=montaje_path, breve_path=brief_path)
+    resultados["pasos"]["control_calidad"] = "OK"
+    resultados["archivos"]["informe_calidad"] = informe_path
+    resultados["informe_calidad"] = informe
+
+    # Guardar resumen del run
+    resumen_path = os.path.join(d, "resumen_run.json")
+    with open(resumen_path, "w", encoding="utf-8") as f:
+        json.dump(resultados, f, ensure_ascii=False, indent=2)
+    resultados["archivos"]["resumen"] = resumen_path
+
+    print(safe("\nVIDEO COMPLETO: %s" % final_mp4))
+    print(safe("Puntuacion: %d/100 - %s" % (informe["puntuacion"], informe["nivel"])))
+    print(safe("Listo para publicar: %s" % informe["listo_para_publicar"]))
+
+    return resultados
+
+
+def datetime_id():
+    from datetime import datetime
+    return datetime.now().strftime("%Y%m%d_%H%M%S")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--tema", required=True, help="Tema del video Short")
+    ap.add_argument("--senal", default=None, help="Senal de nicho (opcional)")
+    ap.add_argument("--audiencia", default="emprendedor",
+                    help="Tipo de audiencia")
+    ap.add_argument("--angulo", default="tutorial",
+                    help="Angulo original")
+    ap.add_argument("--duracion", type=int, default=60, help="Duracion en segundos")
+    ap.add_argument("--broll", action="store_true", help="Usar b-roll real gratis")
+    ap.add_argument("--termino_broll", default=None, help="Termino de busqueda para b-roll")
+    a = ap.parse_args()
+    crear_video_shorts(
+        a.tema, senal_nicho=a.senal, audiencia=a.audiencia,
+        angulo=a.angulo, duracion_seg=a.duracion,
+        usar_broll=a.broll, termino_broll=a.termino_broll)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
