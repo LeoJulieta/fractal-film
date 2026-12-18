@@ -16,6 +16,7 @@ Salida: brief creativo en JSON listo para los demas directores
 Costo USD 0. Todo en local.
 """
 import argparse
+import importlib.util
 import json
 import os
 import sys
@@ -51,6 +52,60 @@ TIPOS_AUDIENCIA = {
 
 def safe(s):
     return str(s).encode("cp1252", "replace").decode("cp1252")
+
+
+# --- P3: guion via LLM gratis (Qwen 3.8 27B / Groq) con fallback plantilla ---
+def _guion_plantilla(tema, angulo_desc, duracion_seg):
+    """Guion deterministico de respaldo (siempre disponible, costo 0)."""
+    return [
+        {"orden": 1, "t": "0-3s", "texto": "Gancho: el error que nadie te avisa sobre %s" % tema},
+        {"orden": 2, "t": "3-11s", "texto": "Planteo del problema: por que esto te esta frenando"},
+        {"orden": 3, "t": "11-41s", "texto": "Desarrollo: %s con ejemplo concreto paso a paso" % angulo_desc},
+        {"orden": 4, "t": "41-51s", "texto": "Revelacion: el resultado antes/despues con el cambio aplicado"},
+        {"orden": 5, "t": "51-%ds" % duracion_seg, "texto": "Cierre: llamado a la accion + recordatorio"},
+    ]
+
+
+def generar_guion_llm(tema, angulo_desc, duracion_seg, max_tokens=700):
+    """
+    P3: genera guion de voz con Qwen 3.8 27B (backend groq del router).
+    Fail-soft: cualquier fallo devuelve (guion_plantilla, "template_fallback").
+    Costo USD 0 (Groq free tier).
+    """
+    plantilla = _guion_plantilla(tema, angulo_desc, duracion_seg)
+    try:
+        _sp = importlib.util.spec_from_file_location(
+            "llm_router", os.path.join(AGENTE, "llm_router.py"))
+        router = importlib.util.module_from_spec(_sp)
+        _sp.loader.exec_module(router)
+        prompt = (
+            "Eres guionista de Shorts verticales. Tema: %s. Angulo: %s. "
+            "Duracion total: %ss. Devuelve SOLO JSON valido (sin markdown) con "
+            "5 lineas de voz: [{\"orden\":1,\"t\":\"0-3s\",\"texto\":\"...\"},...] "
+            "Gancho fuerte linea 1, cierre con llamado a la accion linea 5. "
+            "Max 20 palabras por linea. Idioma espanol neutro." % (
+                tema, angulo_desc, duracion_seg))
+        r = router.chat(
+            [{"role": "user", "content": prompt}],
+            max_tokens=max_tokens, backends=["groq"])
+        if r.get("ok") and r.get("content"):
+            txt = r["content"].strip()
+            if txt.startswith("```"):
+                txt = txt.split("\n", 1)[1].rsplit("```", 1)[0].strip()
+            # Qwen 3.8 antepone prosa antes del JSON: extraer el array [..]
+            if not txt.startswith("["):
+                i0, i1 = txt.find("["), txt.rfind("]")
+                if i0 >= 0 and i1 > i0:
+                    txt = txt[i0:i1 + 1]
+            guion = json.loads(txt)
+            if (isinstance(guion, list) and len(guion) >= 3
+                    and all(isinstance(x, dict) and x.get("texto") for x in guion)):
+                print(safe("GUION LLM OK: %d lineas via %s" % (
+                    len(guion), r.get("backend", "?"))))
+                return guion, "llm_qwen3.8_27b"
+    except Exception as e:
+        print(safe("GUION LLM fallback plantilla (%s)" % safe(str(e))[:80]))
+    return plantilla, "template_fallback"
 
 
 def generar_brief(tema, senal_nicho=None, audiencia="emprendedor",
@@ -99,6 +154,11 @@ def generar_brief(tema, senal_nicho=None, audiencia="emprendedor",
         ],
         "estado": "listo_para_fotografia",
     }
+
+    # P3: guion de voz via Qwen 3.8 27B (Groq) con fallback plantilla
+    guion, fuente_guion = generar_guion_llm(tema, angulo_desc, duracion_seg)
+    brief["guion"] = guion
+    brief["guion_fuente"] = fuente_guion
 
     # Guardar brief
     out_path = os.path.join(OUT, "brief_%s.json" % brief_id)

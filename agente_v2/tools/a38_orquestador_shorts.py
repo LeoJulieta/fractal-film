@@ -196,6 +196,8 @@ def crear_video_shorts(tema, senal_nicho=None, audiencia="emprendedor",
 
     # PASO 6b: A13 mejoras cinematograficas (iluminacion volumetrica,
     # particulas de lujo, composicion, texturas) - perfil configurable
+    # Estados inequívocos exigidos (ChatGPT P0-confirmacion): APPLIED /
+    # FAILED_FALLBACK / DISABLED. Nunca "OK" si A13 no se aplicó.
     video_para_mux = con_fac
     if cine:
         print(safe("[6b] A13: aplicando mejoras cinematograficas..."))
@@ -209,14 +211,16 @@ def crear_video_shorts(tema, senal_nicho=None, audiencia="emprendedor",
                 con_fac, cine_mp4, grados_config=grado_cine)
             if ok_cine and os.path.exists(cine_mp4) and os.path.getsize(cine_mp4) > 1000:
                 video_para_mux = cine_mp4
-                resultados["pasos"]["mejoras_cinematograficas"] = "OK"
+                resultados["pasos"]["mejoras_cinematograficas"] = "APPLIED"
                 resultados["archivos"]["video_cine"] = cine_mp4
             else:
-                resultados["pasos"]["mejoras_cinematograficas"] = "FALLA"
+                resultados["pasos"]["mejoras_cinematograficas"] = "FAILED_FALLBACK"
                 print(safe("  A13 fallo, usando video sin mejora cinematografica"))
         except Exception as e:
-            resultados["pasos"]["mejoras_cinematograficas"] = "ERROR"
+            resultados["pasos"]["mejoras_cinematograficas"] = "FAILED_FALLBACK"
             print(safe("  A13 no disponible (%s), continuando sin ella" % safe(str(e))[:80]))
+    else:
+        resultados["pasos"]["mejoras_cinematograficas"] = "DISABLED"
 
     # Mux voz + sonido
     final_mp4 = os.path.join(d, "video_final.mp4")
