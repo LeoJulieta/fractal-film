@@ -114,12 +114,26 @@ def crear_video_shorts(tema, senal_nicho=None, audiencia="emprendedor",
     print(safe("[6/7] Motor de Produccion: renderizando video..."))
     params = color["parametros_a29"]
     voz_mp3 = os.path.join(d, "voz.mp3")
-    guion = brief.get("angulo_desc", tema) + ". " + brief.get("tema", "")
+    # P3: usar el guion LLM (brief["guion"]) si existe; si no, fallback.
+    # BUG 2026-12-18: antes se usaba solo angulo_desc+tema (~7.6s) y el
+    # guion de 5 lineas del Qwen 3.8 27B se ignoraba (voz muy corta).
+    _guion_items = brief.get("guion") or []
+    guion = ". ".join(
+        str(x.get("texto", "")).strip()
+        for x in _guion_items
+        if isinstance(x, dict) and x.get("texto")
+    ).strip()
+    if not guion:
+        guion = brief.get("angulo_desc", tema) + ". " + brief.get("tema", "")
 
     # Generar voz
     try:
         MOTOR.generar_voz(guion, voz_mp3, "es_f")
         tiene_voz = True
+        resultados["guion_fuente"] = brief.get("guion_fuente", "plantilla")
+        resultados["voz_chars"] = len(guion)
+        print(safe("  Voz generada desde guion (%d chars, fuente=%s)" % (
+            len(guion), resultados["guion_fuente"])))
     except Exception as e:
         # Fallback: generar audio sintético con ffmpeg (no necesita internet)
         print(safe("  Aviso: Edge TTS no disponible (%s). Generando audio sintético con ffmpeg..." % safe(str(e))[:80]))

@@ -469,14 +469,17 @@ def mux_voz(video_in, voz_mp3, out_mp4, musica_baja=True, loop_video=True,
     bg_vol = vol_map.get(musica_tipo, 0.22)
     if musica_baja and not _tiene_audio(video_in):
         musica_baja = False  # video sin musica (p.ej. hook A10): solo voz
-    cmd = [FFMPEG, "-y"]
+    cmd = [FFMPEG, "-y", "-i", video_in]
     # Si el video es mas largo que el audio, repetir el audio en loop.
     # IMPORTANTE: -stream_loop -1 es infinito -> SIEMPRE llevar -t con la
     # duracion objetivo (video), si no ffmpeg no termina nunca (bug 900s timeout).
+    # BUG 2026-12-18: -stream_loop iba ANTES de -i video_in, es decir, se
+    # loop-eaba el VIDEO (inutil) y el AUDIO quedaba corto (7.6s en video de
+    # 60s). Ahora va justo antes de -i voz_mp3 para repetir la voz.
     loop_activo = bool(loop_video and dv > da > 0)
     if loop_activo:
         cmd += ["-stream_loop", "-1"]
-    cmd += ["-i", video_in, "-i", voz_mp3,
+    cmd += ["-i", voz_mp3,
             "-map", "0:v:0", "-c:v", "copy"]
     # Pre-mezclar sound design sobre la voz si se pide
     voz_final = voz_mp3
@@ -500,11 +503,11 @@ def mux_voz(video_in, voz_mp3, out_mp4, musica_baja=True, loop_video=True,
                 "-map", "[a]", "-c:a", "aac", "-b:a", "128k"]
     else:
         cmd += ["-map", "1:a:0", "-c:a", "aac", "-b:a", "128k"]
-    # Duracion de salida: audio si es mas largo, si no el video (con loop
-    # -t limita el bucle infinito y el mux termina siempre)
-    if da > dv > 0:
-        cmd += ["-t", "%.2f" % da]
-    elif loop_activo:
+    # Duracion de salida: siempre la del VIDEO (la base manda).
+    # Si la voz es mas larga, se corta al final del video; si es mas corta
+    # y loop_activo, se repite para cubrirla. NUNCA alargar el video con
+    # la voz (bug 2026-12-18: salida de 32s con base de 20s).
+    if dv > 0:
         cmd += ["-t", "%.2f" % dv]
     cmd += [out_mp4]
     rc, log = _run(cmd, timeout=900)

@@ -83,8 +83,12 @@ def generar_guion_llm(tema, angulo_desc, duracion_seg, max_tokens=700):
             "Duracion total: %ss. Devuelve SOLO JSON valido (sin markdown) con "
             "5 lineas de voz: [{\"orden\":1,\"t\":\"0-3s\",\"texto\":\"...\"},...] "
             "Gancho fuerte linea 1, cierre con llamado a la accion linea 5. "
-            "Max 20 palabras por linea. Idioma espanol neutro." % (
-                tema, angulo_desc, duracion_seg))
+            "Max 10 palabras por linea y maximo ~%d caracteres en TOTAL "
+            "(%d caracteres por segundo de habla en espanol). "
+            "No escribas mas: el texto debe caber en %ds de audio. "
+            "Idioma espanol neutro." % (
+                tema, angulo_desc, duracion_seg,
+                int(duracion_seg * 15), duracion_seg, duracion_seg))
         r = router.chat(
             [{"role": "user", "content": prompt}],
             max_tokens=max_tokens, backends=["groq"])
@@ -119,8 +123,11 @@ def generar_brief(tema, senal_nicho=None, audiencia="emprendedor",
     angulo_desc = ANGULOS_ORIGINALES.get(angulo, ANGULOS_ORIGINALES["tutorial"])
     audiencia_desc = TIPOS_AUDIENCIA.get(audiencia, TIPOS_AUDIENCIA["emprendedor"])
 
-    # Storyboard: secuencia de planos con intencion narrativa
-    storyboard = [
+    # Storyboard: secuencia de planos con intencion narrativa.
+    # BUG 2026-12-18: era fijo (3+8+30+10+9=60s) e ignoraba duracion_seg,
+    # entonces el guion se generaba para 20s y el video salia de 60s.
+    # Ahora se escala para que el storyboard sume exactamente duracion_seg.
+    _sb_base = [
         {"orden": 1, "tipo": "apertura", "descripcion": "Gancho visual: texto impactante + movimiento de camara push-in. 0-3s",
          "duracion": 3, "intencion": "Captar atencion inmediata"},
         {"orden": 2, "tipo": "presentacion", "descripcion": "Presentar el tema/problema con plano medio estable",
@@ -132,6 +139,20 @@ def generar_brief(tema, senal_nicho=None, audiencia="emprendedor",
         {"orden": 5, "tipo": "cierre", "descripcion": "Llamado a la accion + branding, fade out",
          "duracion": 9, "intencion": "Conversion y recordatorio de marca"},
     ]
+    _total_base = sum(p["duracion"] for p in _sb_base)
+    _dur = max(15, int(duracion_seg))  # minimo 15s para que el guion tenga sentido
+    _scale = _dur / float(_total_base)
+    storyboard = []
+    _acum = 0
+    for i, p in enumerate(_sb_base):
+        if i == len(_sb_base) - 1:
+            d_plano = max(2, _dur - _acum)  # el ultimo plano absorbe el redondeo
+        else:
+            d_plano = max(2, int(round(p["duracion"] * _scale)))
+        _acum += d_plano
+        q = dict(p)
+        q["duracion"] = d_plano
+        storyboard.append(q)
 
     brief = {
         "id": brief_id,

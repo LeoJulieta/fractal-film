@@ -43,12 +43,12 @@ def analizar_video(video_path):
     """Analisis tecnico del video con ffprobe."""
     info = {"existe": os.path.isfile(video_path), "tamano": 0, "duracion": 0,
             "codec_video": None, "codec_audio": None, "ancho": 0, "alto": 0,
-            "tiene_audio": False, "fps": 0}
+            "tiene_audio": False, "duracion_audio": 0, "fps": 0}
     if not info["existe"]:
         return info
     info["tamano"] = os.path.getsize(video_path)
     rc, out = run(["ffprobe", "-v", "error", "-show_entries",
-                   "format=duration,size:stream=codec_type,codec_name,width,height,r_frame_rate",
+                   "format=duration,size:stream=codec_type,codec_name,width,height,r_frame_rate,duration",
                    "-of", "json", video_path], timeout=60)
     if rc == 0 and out.strip().startswith("{"):
         try:
@@ -63,6 +63,19 @@ def analizar_video(video_path):
                 elif s.get("codec_type") == "audio":
                     info["codec_audio"] = s.get("codec_name")
                     info["tiene_audio"] = True
+                    try:
+                        info["duracion_audio"] = float(s.get("duration", 0) or 0)
+                    except Exception:
+                        info["duracion_audio"] = 0
+            # Fallback: si el stream de audio no trae duration, medir aparte
+            if info["tiene_audio"] and info["duracion_audio"] <= 0:
+                rc2, out2 = run(["ffprobe", "-v", "error", "-select_streams", "a",
+                                 "-show_entries", "stream=duration",
+                                 "-of", "csv=p=0", video_path], timeout=60)
+                try:
+                    info["duracion_audio"] = float((out2 or "").strip().splitlines()[0])
+                except Exception:
+                    info["duracion_audio"] = 0
         except Exception:
             pass
     return info
@@ -92,10 +105,27 @@ def puntuar_calidad(video_info, planos_json=None):
     else:
         detalles.append("FALLA: no se pudo medir resolucion")
 
-    # 3. Tiene audio (15 pts)
+    # 3. Tiene audio (5 pts) + la voz/audio CUBRE el video (10 pts)
+    #    BUG 2026-12-18: antes solo se comprobaba presencia y un video con
+    #    7.6s de voz en 60s sacaba 100/100. Ahora se mide la cobertura.
     if video_info["tiene_audio"]:
-        score += 15
+        score += 5
         detalles.append("Tiene pista de audio")
+        dv = video_info["duracion"] or 0
+        da = video_info.get("duracion_audio", 0) or 0
+        if dv > 0 and da > 0:
+            cob = da / dv
+            if cob >= 0.90:
+                score += 10
+                detalles.append("Audio cubre el video (%.1fs de %.1fs = %.0f%%)" % (da, dv, cob * 100))
+            elif cob >= 0.50:
+                score += 5
+                detalles.append("FALLA PARCIAL: audio cubre solo %.0f%% (%.1fs de %.1fs)" % (cob * 100, da, dv))
+            else:
+                detalles.append("FALLA: audio cubre solo %.0f%% (%.1fs de %.1fs) - voz truncada" % (cob * 100, da, dv))
+        else:
+            score += 5
+            detalles.append("No se pudo medir duracion del audio")
     else:
         detalles.append("FALLA: sin audio")
 
@@ -171,6 +201,10 @@ def evaluar(video_path, planos_path=None, breve_path=None):
             informe["recomendaciones"].append("Corregir resolucion a 1080x1920 vertical")
         if not video_info["tiene_audio"]:
             informe["recomendaciones"].append("Agregar pista de audio (voz + musica)")
+        elif (video_info.get("duracion_audio", 0) or 0) < 0.9 * (video_info["duracion"] or 1):
+            informe["recomendaciones"].append(
+                "Audio mas corto que el video (%.1fs vs %.1fs): revisar guion/loop de voz"
+                % (video_info.get("duracion_audio", 0) or 0, video_info["duracion"] or 0))
         if video_info["tamano"] < 50000:
             informe["recomendaciones"].append("Aumentar calidad de render (video muy pequeno)")
         if score < 75:
