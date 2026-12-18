@@ -170,7 +170,11 @@ def run_job(job):
                 or job.get("rampa", "nada") != "nada"
                 or job.get("grado", "natural") != "natural"
                 or job.get("textura", "nada") != "nada"
-                or job.get("marco", "nada") != "nada"):
+                or job.get("marco", "nada") != "nada"
+                or job.get("color_sel", "nada") != "nada"
+                or job.get("slowmo", "nada") != "nada"
+                or job.get("beat_cut", "nada") != "nada"
+                or job.get("sound_design", "nada") != "nada"):
             con_fac = os.path.join(d, "facultades.mp4")
             MOTOR.aplicar_facultades(base, con_fac,
                                     camara=job.get("camara", "nada"),
@@ -178,7 +182,11 @@ def run_job(job):
                                     grado=job.get("grado", "natural"),
                                     textura=job.get("textura", "nada"),
                                     con_voz=bool(voz_mp3),
-                                    marco=job.get("marco", "nada"))
+                                    marco=job.get("marco", "nada"),
+                                    color_sel=job.get("color_sel", "nada"),
+                                    slowmo=job.get("slowmo", "nada"),
+                                    beat_cut=job.get("beat_cut", "nada"),
+                                    sound_design=job.get("sound_design", "nada"))
             cur = con_fac
         # 3) Voz sobre video (musica baja) o sin musica
         # Musica de fondo
@@ -187,7 +195,8 @@ def run_job(job):
             paso = os.path.join(d, "paso1.mp4")
             MOTOR.mux_voz(cur, voz_mp3, paso,
                           musica_baja=(musica_val != "sin_musica"),
-                          musica_tipo=musica_val)
+                          musica_tipo=musica_val,
+                          sound_design=job.get("sound_design", "nada"))
             cur = paso
         elif musica_val == "sin_musica" and preset.startswith("main"):
             paso = os.path.join(d, "paso1.mp4")
@@ -225,7 +234,8 @@ def new_job(name, preset, texto, brief="", guion="", voz="ninguna",
             musica="original", subs="ninguno", archivo="", hook_seg=4,
             hook_preset="sports", subs_tipo="quemados",
             mundo="apertura", camara="nada", rampa="nada",
-            grado="natural", textura="nada", marco="nada"):
+            grado="natural", textura="nada", marco="nada",
+            color_sel="nada", slowmo="nada", beat_cut="nada", sound_design="nada"):
     jid = time.strftime("%Y%m%d_%H%M%S") + "_" + uuid.uuid4().hex[:6]
     job = {"id": jid, "name": san_name(name), "preset": preset,
            "texto": str(texto or "")[:120], "status": "queued",
@@ -234,6 +244,8 @@ def new_job(name, preset, texto, brief="", guion="", voz="ninguna",
            "subs_tipo": subs_tipo, "hook_seg": hook_seg, "hook_preset": hook_preset, "srt": "",
            "mundo": mundo, "camara": camara, "rampa": rampa,
            "grado": grado, "textura": textura, "marco": marco,
+           "color_sel": color_sel, "slowmo": slowmo, "beat_cut": beat_cut,
+           "sound_design": sound_design,
            "aviso": "",
            "created": time.strftime("%Y-%m-%d %H:%M:%S"), "started": "", "ended": "",
            "error": "", "video": "video.mp4"}
@@ -336,8 +348,30 @@ Al terminar, el video aparece abajo para ver/descargar.</p>
 <label>Marco <select id='marco'>
 <option value='nada'>Sin marco</option>
 <option value='letterbox'>Letterbox (ventana 16:9)</option>
-<option value='bars_suaves'>Barras finas (reel de lujo)</option></select></label>
-<br><span class='sub'>La speed ramp se ignora si hay voz (cambiaria la duracion y desfasaria el audio).</span>
+<option value='bars_suaves'>Barras finas (reel de lujo)</option></select></label><br>
+<label>Color selectivo <select id='color_sel'>
+<option value='nada'>Sin color selectivo</option>
+<option value='rojo'>Rojo (estilo Lamborghini)</option>
+<option value='azul'>Azul</option>
+<option value='verde'>Verde</option>
+<option value='amarillo'>Amarillo</option>
+<option value='naranja'>Naranja</option>
+<option value='morado'>Morado</option></select></label><br>
+<label>Slow motion <select id='slowmo'>
+<option value='nada'>Sin slow motion</option>
+<option value='lento'>Lento (50%)</option>
+<option value='muy_lento'>Muy lento (33%)</option>
+<option value='cinetico'>Cinetico (25%)</option></select></label><br>
+<label>Cortes al beat <select id='beat_cut'>
+<option value='nada'>Sin cortes</option>
+<option value='rapido'>Rapidos (0.4s)</option>
+<option value='dinamico'>Dinamicos (0.25s)</option></select></label><br>
+<label>Sound design <select id='sound_design'>
+<option value='nada'>Sin sonido extra</option>
+<option value='riser'>Riser (tono ascendente, gancho)</option>
+<option value='hit'>Hit (golpe de impacto)</option>
+<option value='transicion'>Transicion (riser + hit)</option></select></label><br>
+<span class='sub'>Slow motion, cortes al beat y speed ramp se ignoran si hay voz (desfasarían el audio).</span>
 </div>
 <button id='go'>Renderizar</button> <span id='msg' class='sub'></span></div>
 <div class='card'><h2>Trabajos</h2><div id='lista'>cargando...</div></div>
@@ -371,7 +405,11 @@ document.getElementById('go').onclick = async () => {
                 rampa: document.getElementById('rampa').value,
                 grado: document.getElementById('grado').value,
                 textura: document.getElementById('textura').value,
-                marco: document.getElementById('marco').value};
+                marco: document.getElementById('marco').value,
+                color_sel: document.getElementById('color_sel').value,
+                slowmo: document.getElementById('slowmo').value,
+                beat_cut: document.getElementById('beat_cut').value,
+                sound_design: document.getElementById('sound_design').value};
   const r = await fetch('/api/jobs', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)});
   document.getElementById('msg').textContent = r.ok ? 'en cola...' : 'error al crear';
   refresh();
@@ -478,13 +516,28 @@ class H(BaseHTTPRequestHandler):
         marco = body.get("marco", "nada")
         if marco not in MOTOR.MARCOS:
             return self._json({"error": "marco invalido"}, 400)
+        # --- E53: nuevas facultades ---
+        color_sel = body.get("color_sel", "nada")
+        if color_sel not in MOTOR.COLOR_SELECTIVO:
+            return self._json({"error": "color_sel invalido"}, 400)
+        slowmo = body.get("slowmo", "nada")
+        if slowmo not in MOTOR.SLOWMO:
+            return self._json({"error": "slowmo invalido"}, 400)
+        beat_cut = body.get("beat_cut", "nada")
+        if beat_cut not in MOTOR.BEAT_CUT:
+            return self._json({"error": "beat_cut invalido"}, 400)
+        sound_design = body.get("sound_design", "nada")
+        if sound_design not in MOTOR.SOUND_DESIGN:
+            return self._json({"error": "sound_design invalido"}, 400)
         job = new_job(body.get("name", "trabajo"), preset, body.get("texto", ""),
                       brief=body.get("brief", ""), guion=body.get("guion", ""),
                       voz=voz, musica=musica, subs=subs, archivo=archivo,
                       subs_tipo=subs_tipo,
                       hook_seg=hook_seg, hook_preset=hook_preset,
                       mundo=mundo, camara=camara, rampa=rampa,
-                      grado=grado, textura=textura, marco=marco)
+                      grado=grado, textura=textura, marco=marco,
+                      color_sel=color_sel, slowmo=slowmo, beat_cut=beat_cut,
+                      sound_design=sound_design)
         self._json(job, 201)
 
     def _serve_file(self, p):
