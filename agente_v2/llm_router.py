@@ -2,19 +2,24 @@
 """llm_router.py - Router multi-proveedor con failover para agente_v2.
 
 Cadena de failover (solo proveedores gratuitos verificados 2026-12):
-  1. Groq        (gsk_...)        - rapido, TPM 8000 free -> prompts cortos
-  2. OpenRouter  (sk-or-v1-...)   - modelos :free, tool-calling
-  3. Cohere      (cohere_...)     - command-a / command-a-plus, trial 1000/mes
-  4. Gemini      (AQ...)          - AI Studio free tier
-  5. Ollama local                 - fallback sin internet (localhost:11434)
+  1. NVIDIA Nemotron 3 Ultra 550B  (NIM free, 40 RPM) - CAMPEON para tareas complejas
+  2. Groq        (gsk_...)        - rapido, TPM 8000 free -> prompts cortos
+  3. OpenRouter  (sk-or-v1-...)   - modelos :free, tool-calling
+  4. Cohere      (cohere_...)     - command-a / command-a-plus, trial 1000/mes
+  5. Gemini      (AQ...)          - AI Studio free tier
+  6. Ollama local                 - fallback sin internet (localhost:11434)
 
 Uso como modulo:
   from llm_router import chat
   resp = chat([{"role":"user","content":"hola"}], max_tokens=500)
 
+  from llm_router import chat_campeon
+  resp = chat_campeon([{"role":"user","content":"tarea compleja"}], max_tokens=1000)
+
 Uso como CLI:
   python llm_router.py --salud          # verifica que backends responden
   python llm_router.py "texto"          # chat rapido con el primer backend vivo
+  python llm_router.py --campeon "texto" # usa Nemotron 3 Ultra para tarea compleja
 
 Costo USD 0. Sin claves -> backend se salta (no rompe).
 """
@@ -27,6 +32,15 @@ import urllib.error
 TIMEOUT = 60
 
 BACKENDS = [
+    {
+        "name": "nvidia-nemotron-ultra",
+        "env": "NVIDIA_API_KEY",
+        "url": "https://integrate.api.nvidia.com/v1/chat/completions",
+        "model_env": "NVIDIA_MODEL",
+        "default_model": "nvidia/nemotron-3-ultra-550b-a55b",
+        "needs_key": True,
+        "campeon": True,  # Modelo Champion para tareas complejas (550B params)
+    },
     {
         "name": "groq",
         "env": "GROQ_API_KEY",
@@ -137,6 +151,22 @@ def chat(messages, max_tokens=800, backends=None):
     return {"ok": False, "content": "", "backend": None, "model_errors": errores}
 
 
+def chat_campeon(messages, max_tokens=1000):
+    """Chat usando SOLO el modelo Champion (Nemotron 3 Ultra 550B).
+
+    Para tareas complejas que requieren razonamiento profundo, arquitectura,
+    generación de código, o análisis de calidad. No hace failover: si NVIDIA
+    no responde, devuelve ok=False.
+    """
+    backend = [b for b in BACKENDS if b.get("campeon")]
+    if not backend:
+        return {"ok": False, "content": "", "backend": None,
+                "error": "no hay modelo campeon configurado"}
+    ok, result, used = _try_backend(backend[0], messages, max_tokens)
+    return {"ok": ok, "content": result, "backend": used,
+            "error": result if not ok else None}
+
+
 def salud():
     """Ping liviano a cada backend. Devuelve lista de estados."""
     estados = []
@@ -153,6 +183,17 @@ def main():
         for e in salud():
             mark = "OK " if e["ok"] else "FAIL"
             print(f"[{mark}] {e['backend']}: {e['detalle']}")
+        return
+    if "--campeon" in sys.argv:
+        args = [a for a in sys.argv[1:] if a != "--campeon"]
+        texto = " ".join(args) or "Di HOLA"
+        r = chat_campeon([{"role": "user", "content": texto}])
+        if r["ok"]:
+            print(f"Backend (CAMPEON): {r['backend']}")
+            print(r["content"])
+        else:
+            print(f"Campeon fallo: {r.get('error', 'desconocido')}")
+            sys.exit(1)
         return
     texto = " ".join(a for a in sys.argv[1:] if not a.startswith("--")) or "Di HOLA"
     r = chat([{"role": "user", "content": texto}])
