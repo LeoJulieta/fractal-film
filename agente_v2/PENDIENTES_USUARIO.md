@@ -24,7 +24,7 @@ Estado: items 1,2,3,5,6,7,8 HECHOS. Pendientes: 4 (ChatGPT 2 opiniones).
 | # | Pendiente | Donde quedo listo | Bloqueo |
 |---|---|---|---|
 | U1 | Grabar ~1 min de tu voz | ZONOS3-Mini verificado (Apache 2.0, clip 60s, 43 idiomas, local gratis) | Solo falta tu audio |
-| U2 | Pegar transcripcion PARTE 2/2 de herramientas | Procesador listo como la Parte 1 | Solo falta que la pegues |
+| ~~U2~~ | ~~Pegar transcripcion PARTE 2/2~~ | ~~ELIMINADO~~ | Usuario confirmo que NO existe Parte 2/2 |
 | U3 | Recargar chatgpt.com (F5) si esta colgada + pegar mensaje E50 | agente_v2/CHATGPT_PENDIENTE_E50.md (mensaje completo) | Red inestable me bloqueo 3 intentos |
 | U4 | REA: indicar TU app a analizar | REA instalado + validado E32-E35, politica mejorar-no-copiar | Falta que digas que app |
 | U5 | Colab: clic 'Acceder' + Conectar GPU (o regenerar token Kaggle) | Notebook con fixes listo, monitor Colab corriendo c/20min | Cuenta Google/tuya |

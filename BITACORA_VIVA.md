@@ -1183,3 +1183,12 @@
 - [2026-12-17 19:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=OK, scheduler=OK, profit=OK, IA=no disponible.
 - [2026-12-17 20:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=OK, scheduler=OK, profit=OK, IA=no disponible.
 - [2026-12-17 17:28] [verificacion] E52 NIVEL LUJO COMPLETADO Y VERIFICADO: (1) Canon fijado en CANON_PROYECTO.md - todo se genera desde Argentina (hosting US OK), Ferrari/Lamborghini/Rolex = nivel de calidad de edicion. (2) a29+a28: 4 grados nuevos (oro/platino/teal_orange/lujo con curves+colorbalance), MARCOS letterbox+bars_suaves, DUCKING PRO sidechaincompress en mux_voz (musica baja bajo la voz, compat previa intacta con ducking=False). (3) test_e52.py 11/11 PASS (pixel-check barras negras reales barra=656, ducking on/off, look completo push+lujo+halacion+letterbox) + a28 --test OK. (4) Investigacion fresca: Rolex=lento+macro+beat+negros, Lamborghini=color selectivo hue, INSEAD slow-mo=lujo -> backlog E53. (5) Demo out/editor_test/look_lujo_e52.mp4. (6) PENDIENTES reconstruidos U1-U6 usuario + A1-A6 agente. Costo USD 0.
+- [2026-12-17 18:00] [avance] watchdog LLM iniciado (kernel leosedassi/fractal-film-llm-server, modelo qwen3:32b, fallbacks qwen2.5-coder:32b, qwen3:14b)
+- [2026-12-17 18:00] [avance] watchdog: ETAPA 1 OK — notebook con proxy auth verificado; push autorizado.
+- [2026-12-17 18:00] [error] watchdog: push LLM bloqueado por límite global de publicaciones (ETAPA 3): máximo 3 intentos por ventana móvil de 24 h
+- [2026-12-17 21:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=OK, scheduler=OK, profit=OK, IA=no disponible.
+- [2026-12-17 22:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=OK, scheduler=OK, profit=OK, IA=no disponible.
+- [2026-12-17 23:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=OK, scheduler=OK, profit=OK, IA=no disponible.
+- [2026-12-18 00:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=OK, scheduler=OK, profit=OK, IA=no disponible.
+- [2026-12-18 01:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=OK, scheduler=OK, profit=OK, IA=no disponible.
+- [2026-12-18 02:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=OK, scheduler=OK, profit=OK, IA=no disponible.
