@@ -1241,4 +1241,14 @@
 - [2026-12-18 07:45] [verificacion] ORQUESTADOR SHORTS COMPLETADO end-to-end: video_final.mp4 generado (30s, 1080x1920 vertical, h264). Puntuacion: 65/100 - ACEPTABLE. Falta audio (TTS sin internet) y duracion coincide con lo pedido (30s). Informe en out/control_calidad/.
 - [2026-12-18 07:50] [avance] Push GitHub fractal-film OK (commit d9a9d43): 23 archivos, arquitectura completa agente Shorts + autoevolucion sistema.
 - [2026-12-18 07:55] [siguiente_paso] (1) Testear modelos gratuitos superiores a MiMo, (2) resolver TTS/audio (sin internet estable Edge TTS falla), (3) revisar GitHub para evolucionar todo lo posible, (4) CHATGPT respondio con arquitectura ya implementada.
+- [2026-12-18 08:00] [avance] MODELOS GRATUITOS PROBADOS E2E:
+  * Qwen 3.8 27B (Groq): ✅ PASS - superior a MiMo (27B vs 2.6B params)
+  * Cohere Command A+ (Cohere): ✅ PASS
+  * DeepSeek V3, Qwen3 235B, Llama 3.3 70B (OpenRouter): ❌ 404
+  * Nemotron 3 Ultra 550B (NVIDIA): ❌ Sin respuesta
+  * Qwen 3.5 4B (Ollama): ❌ Servidor no responde
+  * Documentado en agente_v2/MODELOS_GRATUITOS_PROBADOS.md
+- [2026-12-18 08:05] [avance] GITHUB REVISADO: repositorio LeoJulieta/agente-runner tiene agente_v2/ con orquestador.py, llm_router.py, labs_bridge.py, tools/ (a06-a30), workflows/, labs/. Mis archivos a31-a39 ya estan pusheados (commit d9a9d43).
+- [2026-12-18 08:10] [avance] Push GitHub fractal-film OK (commit a505178): MODELOS_GRATUITOS_PROBADOS.md agregado.
+- [2026-12-18 08:15] [siguiente_paso] (1) Resolver TTS/audio (usar audio sintético ffmpeg como fallback), (2) Re-ejecutar orquestador shorts con directorio creado, (3) Conectar vids.google.com (necesita re-login manual usuario), (4) Seguir evolucionando todo lo posible.
 - [2026-12-18 04:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=OK, scheduler=OK, profit=OK, IA=no disponible.
