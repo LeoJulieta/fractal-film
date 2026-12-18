@@ -183,6 +183,126 @@ def preparar_base_archivo(archivo, segundos, out_mp4):
     return out_mp4
 
 
+# ---------------------------------------------------------------- B-ROLL REAL
+# Fuente de footage gratis para competir con videos reales del agente Shorts.
+# Orden de preferencia (costo USD 0):
+#   1. Pollinations (sin API key, gratis, imagen/video por palabra clave)
+#   2. Pexels / Unsplash (API key gratis opcional, en .env si el usuario la tiene)
+BROLL_FUENTES = ("pollinations", "pexels", "unsplash")
+
+
+def _http_get(url, timeout=60):
+    """GET simple con urllib (stdlib), sin dependencias externas."""
+    import urllib.request
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return r.read()
+
+
+def descargar_broll(termino, out_mp4, segundos, fuente_pref=None):
+    """Descarga footage real gratis por palabra clave y lo prepara como base
+    vertical 1080x1920 de 'segundos' duracion.
+
+    Orden:
+      1. Pollinations (sin key): https://image.pollinations.ai/prompt/<termino>
+         o /video/<prompt> (video generado, puede tardar).
+      2. Pexels (si hay PEXELS_API_KEY en .env): buscar videos gratis.
+      3. Unsplash (si hay UNSPLASH_ACCESS_KEY en .env): buscar fotos gratis.
+
+    Si no se puede descargar (sin internet, sin key, fuente caida),
+    devuelve None y el llamador usa su pipeline normal (Remotion/archivo local).
+    Costo USD 0."""
+    termino_s = termino.replace(" ", "%20")
+    intentos = []
+
+    # 1) Pollinations - imagen (siempre disponible, sin key)
+    intentos.append(("pollinations_imagen",
+        "https://image.pollinations.ai/prompt/%s?width=1080&height=1920&nologo=true" % termino_s))
+
+    # 2) Pollinations - video (generado por IA, puede tardar, sin key)
+    intentos.append(("pollinations_video",
+        "https://video.pollinations.ai/prompt/%s?nologo=true" % termino_s))
+
+    # 3) Pexels (necesita key)
+    pex_key = os.environ.get("PEXELS_API_KEY", "")
+    if pex_key:
+        intentos.append(("pexels",
+            "https://api.pexels.com/v1/videos/search?query=%s&per_page=1&orientation=portrait" % termino_s))
+
+    # 4) Unsplash (necesita key)
+    uns_key = os.environ.get("UNSPLASH_ACCESS_KEY", "")
+    if uns_key:
+        intentos.append(("unsplash",
+            "https://api.unsplash.com/photos/random?query=%s&orientation=portrait&w=1080&h=1920" % termino_s))
+
+    descargado = None
+    for nombre, url in intentos:
+        try:
+            datos = _http_get(url, timeout=45)
+            if nombre == "pexels" and pex_key:
+                import json as _json
+                j = _json.loads(datos.decode("utf-8", "replace"))
+                videos = j.get("videos", [])
+                if videos:
+                    # obtener el archivo de mejor calidad
+                    vs = sorted(videos[0].get("video_files", []),
+                                key=lambda v: v.get("width", 0), reverse=True)
+                    if vs:
+                        url_video = vs[0]["link"]
+                        datos = _http_get(url_video, timeout=120)
+                        tmp = out_mp4 + ".pexels.mp4"
+                        with open(tmp, "wb") as f:
+                            f.write(datos)
+                        descargado = tmp
+                        break
+            elif nombre == "unsplash" and uns_key:
+                import json as _json
+                j = _json.loads(datos.decode("utf-8", "replace"))
+                url_img = j.get("urls", {}).get("regular")
+                if url_img:
+                    datos = _http_get(url_img, timeout=60)
+                    tmp = out_mp4 + ".unsplash.jpg"
+                    with open(tmp, "wb") as f:
+                        f.write(datos)
+                    descargado = tmp
+                    break
+            else:
+                # Pollinations: datos es directamente el archivo (imagen o video)
+                ext = ".jpg" if "imagen" in nombre else ".mp4"
+                tmp = out_mp4 + "." + nombre + ext
+                with open(tmp, "wb") as f:
+                    f.write(datos)
+                if os.path.getsize(tmp) > 5000:
+                    descargado = tmp
+                    break
+                else:
+                    os.remove(tmp)
+        except Exception:
+            continue  # prueba la siguiente fuente
+
+    if not descargado or not os.path.isfile(descargado):
+        return None  # nada descargado: fail-soft
+
+    # Preparar el archivo descargado como base vertical
+    try:
+        return preparar_base_archivo(descargado, segundos, out_mp4)
+    finally:
+        # limpiar temporal de descarga si es distinto del out
+        if descargado != out_mp4 and os.path.isfile(descargado):
+            try:
+                os.remove(descargado)
+            except Exception:
+                pass
+
+
+def broll_estado():
+    """Devuelve que fuentes de broll estan disponibles (sin hacer peticiones)."""
+    st = {"pollinations": True}  # siempre disponible (sin key)
+    st["pexels"] = bool(os.environ.get("PEXELS_API_KEY"))
+    st["unsplash"] = bool(os.environ.get("UNSPLASH_ACCESS_KEY"))
+    return st
+
+
 def duracion(path):
     try:
         rc, out = _run([FFPROBE, "-v", "error", "-show_entries",

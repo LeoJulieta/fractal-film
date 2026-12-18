@@ -128,14 +128,48 @@ def run_job(job):
             voz_mp3 = os.path.join(d, "voz.mp3")
             MOTOR.generar_voz(guion, voz_mp3, job.get("voz", "es_f"))
         # 2) Video base segun preset (mismo motor que el agente de YouTube)
-        # Si el usuario adjunto una imagen o video, se usa como base (animacion
-        # de la imagen o recorte del video) en lugar del fondo generado.
+        # Prioridad: (a) archivo adjunto local del usuario, (b) broll_real
+        # descargado gratis por termino de busqueda, (c) fondo generado por Remotion.
         base = os.path.join(d, "base.mp4")
         archivo = job.get("archivo", "")
+        termino_broll = job.get("termino_broll", "")
         if archivo:
             seg_base = MOTOR.duracion(voz_mp3) if voz_mp3 else float(job.get("hook_seg", 4))
             seg_base = max(4.0, min(60.0, seg_base))
             MOTOR.preparar_base_archivo(archivo, seg_base, base)
+        elif termino_broll:
+            # broll_real: descargar footage gratis por palabra clave
+            seg_base = MOTOR.duracion(voz_mp3) if voz_mp3 else float(job.get("hook_seg", 4))
+            seg_base = max(4.0, min(60.0, seg_base))
+            try:
+                res = MOTOR.descargar_broll(termino_broll, base, seg_base)
+                if res is None:
+                    job["aviso"] = "broll_real no disponible (sin internet o sin fuente gratis). Usando fondo generado."
+                    raise RuntimeError("broll sin fuente")
+            except Exception as ex:
+                job["aviso"] = job.get("aviso", "") + " broll fallo: %s" % safe(ex)[:100]
+                if preset == "main720prev":
+                    MOTOR.render_main(ROOT, base, preview=True)
+                elif preset == "main1080":
+                    MOTOR.render_main(ROOT, base, preview=False)
+                elif preset == "hook_a10":
+                    MOTOR.render_hook(texto, job.get("hook_preset", "sports"),
+                                      job.get("hook_seg", 4), base)
+                elif preset == "short_voz":
+                    seg = MOTOR.duracion(voz_mp3) if voz_mp3 else float(job.get("hook_seg", 4))
+                    seg = max(4.0, min(30.0, seg))
+                    MUNDOS = {"apertura": 0, "mundo1": 300, "mundo2": 630, "mundo3": 960}
+                    desde = MUNDOS.get(job.get("mundo", "apertura"), 0)
+                    try:
+                        MOTOR.render_short(ROOT, base, desde=desde, segundos=seg)
+                    except Exception as ex2:
+                        job["aviso"] = job.get("aviso", "") + " Short fallback A10: %s" % safe(ex2)[:120]
+                        MOTOR.render_hook(texto or brief[:60], job.get("hook_preset", "sports"),
+                                          seg, base)
+                elif preset == "largo_voz":
+                    MOTOR.render_main(ROOT, base, preview=False)
+                else:
+                    raise RuntimeError("preset desconocido: %s" % preset)
         elif preset == "main720prev":
             MOTOR.render_main(ROOT, base, preview=True)
         elif preset == "main1080":
@@ -235,7 +269,8 @@ def new_job(name, preset, texto, brief="", guion="", voz="ninguna",
             hook_preset="sports", subs_tipo="quemados",
             mundo="apertura", camara="nada", rampa="nada",
             grado="natural", textura="nada", marco="nada",
-            color_sel="nada", slowmo="nada", beat_cut="nada", sound_design="nada"):
+            color_sel="nada", slowmo="nada", beat_cut="nada", sound_design="nada",
+            termino_broll=""):
     jid = time.strftime("%Y%m%d_%H%M%S") + "_" + uuid.uuid4().hex[:6]
     job = {"id": jid, "name": san_name(name), "preset": preset,
            "texto": str(texto or "")[:120], "status": "queued",
@@ -246,6 +281,7 @@ def new_job(name, preset, texto, brief="", guion="", voz="ninguna",
            "grado": grado, "textura": textura, "marco": marco,
            "color_sel": color_sel, "slowmo": slowmo, "beat_cut": beat_cut,
            "sound_design": sound_design,
+           "termino_broll": str(termino_broll or "")[:200],
            "aviso": "",
            "created": time.strftime("%Y-%m-%d %H:%M:%S"), "started": "", "ended": "",
            "error": "", "video": "video.mp4"}
@@ -301,6 +337,9 @@ Al terminar, el video aparece abajo para ver/descargar.</p>
 <option value='archivo'>Archivo SRT descargable</option></select></label><br>
 <label>Adjuntar imagen o video (ruta del archivo en tu PC)<br>
 <input id='archivo' type='text' size='40' placeholder='Ej: C:/Fotos/mi-foto.jpg o C:/Videos/mi-clip.mp4'></label><br>
+<label>B-roll real gratis (buscar por palabra clave, ej: "cafe barcelona", "ferrari rojo")<br>
+<input id='termino_broll' type='text' size='40' placeholder='Descarga footage gratis de Pollinations/Pexels'></label><br>
+<span class='sub'>Prioridad: archivo adjunto > broll_real gratis > fondo generado (Remotion). Costo USD 0.</span><br>
 <label>Estilo hook <select id='hook_preset'>
 <option value='sports'>Deportes / energia</option>
 <option value='facts'>Datos curiosos</option>
@@ -398,6 +437,7 @@ document.getElementById('go').onclick = async () => {
                 subs: document.getElementById('subs').value,
                 subs_tipo: document.getElementById('subs').value,
                 archivo: document.getElementById('archivo').value,
+                termino_broll: document.getElementById('termino_broll').value,
                 hook_preset: document.getElementById('hook_preset').value,
                 hook_seg: parseInt(document.getElementById('hook_seg').value),
                 mundo: document.getElementById('mundo').value,
@@ -516,6 +556,8 @@ class H(BaseHTTPRequestHandler):
         marco = body.get("marco", "nada")
         if marco not in MOTOR.MARCOS:
             return self._json({"error": "marco invalido"}, 400)
+        # broll_real: termino de busqueda opcional (sin validacion estricta, texto libre)
+        termino_broll = str(body.get("termino_broll", "")).strip()[:200]
         # --- E53: nuevas facultades ---
         color_sel = body.get("color_sel", "nada")
         if color_sel not in MOTOR.COLOR_SELECTIVO:
@@ -537,7 +579,7 @@ class H(BaseHTTPRequestHandler):
                       mundo=mundo, camara=camara, rampa=rampa,
                       grado=grado, textura=textura, marco=marco,
                       color_sel=color_sel, slowmo=slowmo, beat_cut=beat_cut,
-                      sound_design=sound_design)
+                      sound_design=sound_design, termino_broll=termino_broll)
         self._json(job, 201)
 
     def _serve_file(self, p):
