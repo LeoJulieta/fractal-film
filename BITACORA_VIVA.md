@@ -1307,3 +1307,6 @@
 - [2026-12-18 12:01] [avance] watchdog: ETAPA 1 OK — notebook con proxy auth verificado; push autorizado.
 - [2026-12-18 12:01] [avance] watchdog: kernel LLM (fractal-film-llm-server) lanzado — servidor Ollama+modelo+proxy-auth en T4 x2
 - [2026-12-18 12:01] [error] watchdog: kernel lanzado pero sin LLM_ENDPOINT en 45 min (¿internet OFF en Session options?)
+- [2026-12-18 15:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=OK, scheduler=OK, profit=OK, IA=no disponible.
+- [2026-12-18 16:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=OK, scheduler=OK, profit=OK, IA=no disponible.
+- [2026-12-18 13:33] [avance] A13+A14 VERIFICADOS END-TO-END: demo_mejoras_cinematograficas.py genera storyboard 5 escenas de lujo (30s), renderiza escena base (16MB, 1080x1920, con audio) y aplica A13 (iluminacion volumetrica + particulas doradas + composicion + texturas). Fix: (1) filter_complex cadena unica con etiquetas [step_*] en vez de [v]/[out] independientes que chocaban, (2) eq=noise option no existe en ffmpeg -> solo noise filter, (3) -map 0:a? para preservar audio (antes A13 lo perdia: 74/100). QC final: 94/100 APROBADO con audio AAC. Storyboard: Apertura/Escena Principal/Detalle/Transicion/Cierre de Lujo. Costo USD 0.

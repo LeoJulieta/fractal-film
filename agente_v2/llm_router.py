@@ -29,6 +29,8 @@ import sys
 import urllib.request
 import urllib.error
 
+HERE = os.path.dirname(os.path.abspath(__file__))
+
 TIMEOUT = 60
 
 BACKENDS = [
@@ -40,6 +42,7 @@ BACKENDS = [
         "default_model": "nvidia/nemotron-3-ultra-550b-a55b",
         "needs_key": True,
         "campeon": True,  # Modelo Champion para tareas complejas (550B params)
+        "timeout": 120,  # Nemotron es más lento, necesita más tiempo
     },
     {
         "name": "groq",
@@ -102,11 +105,29 @@ def _post(url, payload, headers=None, timeout=TIMEOUT):
         return json.loads(resp.read().decode("utf-8"))
 
 
+# Mapeo de nombres de variables de entorno a nombres de archivos .keys/
+_ENV_TO_KEYFILE = {
+    "openrouter_api_key": "openrouter",
+    "nvidia_api_key": "nvidia",
+    "groq_api_key": "groq",
+    "gemini_api_key": "gemini",
+    "cohere_api_key": "cohere",
+}
+
+
 def _try_backend(backend, messages, max_tokens):
     """Intenta un backend. Devuelve (ok, texto_o_error, nombre)."""
     key = None
     if backend["needs_key"]:
         key = os.environ.get(backend["env"], "").strip()
+        if not key:
+            # Intentar leer del archivo .keys/
+            env_name = backend["env"].lower()
+            key_filename = _ENV_TO_KEYFILE.get(env_name, env_name)
+            key_file = os.path.join(os.path.dirname(HERE), ".keys", "%s.key" % key_filename)
+            if os.path.isfile(key_file):
+                with open(key_file, "r") as f:
+                    key = f.read().strip()
         if not key:
             return False, f"sin clave ({backend['env']})", backend["name"]
     model = os.environ.get(backend["model_env"], backend["default_model"])
@@ -114,8 +135,9 @@ def _try_backend(backend, messages, max_tokens):
     headers = {}
     if key:
         headers["Authorization"] = f"Bearer {key}"
+    timeout = backend.get("timeout", TIMEOUT)
     try:
-        resp = _post(backend["url"], payload, headers)
+        resp = _post(backend["url"], payload, headers, timeout=timeout)
         content = resp["choices"][0]["message"]["content"]
         return True, content, backend["name"]
     except urllib.error.HTTPError as e:
