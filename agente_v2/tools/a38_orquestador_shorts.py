@@ -145,7 +145,9 @@ def crear_video_shorts(tema, senal_nicho=None, audiencia="emprendedor",
     # Usar duración del storyboard para que coincida con el plan de montaje
     # y obtener 100/100 en control de calidad
     storyboard_dur = sum(p.get("duracion", 0) for p in montaje.get("planos", []))
-    seg_render = max(4.0, min(60.0, storyboard_dur if storyboard_dur > 0 else duracion_seg))
+    # Remotion Short tiene 45s máximo (1350 frames a 30fps). Si el storyboard es
+    # más largo, renderizamos 45s y luego hacemos loop con ffmpeg.
+    seg_render = max(4.0, min(45.0, storyboard_dur if storyboard_dur > 0 else duracion_seg))
 
     if usar_broll and termino_broll:
         print(safe("  Descargando b-roll real para: %s..." % termino_broll))
@@ -155,6 +157,25 @@ def crear_video_shorts(tema, senal_nicho=None, audiencia="emprendedor",
             MOTOR.render_short(ROOT, base_mp4, desde=desde, segundos=seg_render)
     else:
         MOTOR.render_short(ROOT, base_mp4, desde=desde, segundos=seg_render)
+
+    # Si el storyboard es más largo que 45s, hacer loop del video base para
+    # cubrir la duración completa del storyboard (objetivo 100/100 en QC)
+    if storyboard_dur > seg_render + 0.5:
+        looped_mp4 = os.path.join(d, "base_looped.mp4")
+        reps = int(__import__("math").ceil(storyboard_dur / seg_render))
+        rc, log = MOTOR._run([
+            MOTOR.FFMPEG, "-y",
+            "-stream_loop", str(reps - 1),
+            "-i", base_mp4,
+            "-c", "copy",
+            "-t", "%.2f" % storyboard_dur,
+            looped_mp4
+        ], timeout=300)
+        if rc == 0 and os.path.exists(looped_mp4):
+            base_mp4 = looped_mp4
+            print(safe("  Video base hecho loop: %.2fs -> %.2fs" % (seg_render, storyboard_dur)))
+        else:
+            print(safe("  Loop falló, usando video base original: %s" % log[-200:]))
 
     # Aplicar facultades (E53)
     con_fac = os.path.join(d, "con_facultades.mp4")

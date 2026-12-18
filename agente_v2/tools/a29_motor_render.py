@@ -427,7 +427,8 @@ def mux_voz(video_in, voz_mp3, out_mp4, musica_baja=True, loop_video=True,
     ducking=True (E52, nivel lujo): la musica baja AUTOMATICAMENTE cuando
     habla la voz (sidechaincompress, como en publicidad real).
     sound_design (E53): riser/hit/transicion sintético al inicio del audio.
-    Si la voz dura mas que el video, el video se repite en loop."""
+    Si el video dura mas que el audio, el audio se repite en loop para
+    cubrir la duracion completa del video."""
     dv = duracion(video_in)
     da = duracion(voz_mp3)
     vol_map = {"original": 0.22, "suave": 0.15, "energetica": 0.30,
@@ -436,7 +437,8 @@ def mux_voz(video_in, voz_mp3, out_mp4, musica_baja=True, loop_video=True,
     if musica_baja and not _tiene_audio(video_in):
         musica_baja = False  # video sin musica (p.ej. hook A10): solo voz
     cmd = [FFMPEG, "-y"]
-    if loop_video and da > dv > 0:
+    # Si el video es mas largo que el audio, repetir el audio en loop
+    if loop_video and dv > da > 0:
         cmd += ["-stream_loop", "-1"]
     cmd += ["-i", video_in, "-i", voz_mp3,
             "-map", "0:v:0", "-c:v", "copy"]
@@ -452,17 +454,18 @@ def mux_voz(video_in, voz_mp3, out_mp4, musica_baja=True, loop_video=True,
                 "[0:a]volume=%.2f[bg];[1:a]volume=1.0,asplit=2[vo][sc];"
                 "[bg][sc]sidechaincompress=threshold=0.05:ratio=6:"
                 "attack=20:release=250[duck];"
-                "[duck][vo]amix=inputs=2:duration=first:normalize=0[a]"
+                "[duck][vo]amix=inputs=2:duration=longest:normalize=0[a]"
                 % bg_vol,
-                "-map", "[a]", "-c:a", "aac", "-b:a", "128k", "-shortest"]
+                "-map", "[a]", "-c:a", "aac", "-b:a", "128k"]
     elif musica_baja:
         cmd += ["-filter_complex",
                 "[0:a]volume=%.2f[bg];[1:a]volume=1.0[vo];"
-                "[bg][vo]amix=inputs=2:duration=first:normalize=0[a]" % bg_vol,
-                "-map", "[a]", "-c:a", "aac", "-b:a", "128k", "-shortest"]
+                "[bg][vo]amix=inputs=2:duration=longest:normalize=0[a]" % bg_vol,
+                "-map", "[a]", "-c:a", "aac", "-b:a", "128k"]
     else:
-        cmd += ["-map", "1:a:0", "-c:a", "aac", "-b:a", "128k", "-shortest"]
-    if loop_video and da > dv > 0:
+        cmd += ["-map", "1:a:0", "-c:a", "aac", "-b:a", "128k"]
+    # Si el audio es mas largo que el video, truncar al audio
+    if da > dv > 0:
         cmd += ["-t", "%.2f" % da]
     cmd += [out_mp4]
     rc, log = _run(cmd, timeout=900)

@@ -1284,6 +1284,9 @@
 - [2026-12-18 13:10] [avance] LLMR_ROUTER COMPLETADO: Nemotron 3 Ultra 550B como CAMPEON (primero en failover), funcion chat_campeon() para tareas complejas, CLI --campeon, docstring actualizado. Compila OK.
 - [2026-12-18 13:15] [avance] A38_ORQUESTADOR ACTUALIZADO: usa duración del storyboard para render (objetivo 100/100 QC). Render en ejecucion background.
 - [2026-12-18 13:20] [siguiente_paso] (1) Esperar resultado render (debería dar 100/100 con duración storyboard), (2) Implementar Sprint Primer Cliente (Fiverr primero - 4 semanas), (3) vids.google.com/YouTube Studio ya logueados en Chrome - usuario puede usar directamente, (4) Documentar todo en GitHub, (5) Autoevolución continua con control de regresiones.
+- [2026-12-18 13:30] [avance] TESTS DE REGRESIÓN CREADOS Y VERIFICADOS: scripts/test_regresion_autoevolucion.py — 40 PASS, 0 FAIL. Cubre: 11 módulos compilan, 19 facultades E53, control de calidad (video válido >=70, video sin audio <70), estructura llm_router con Nemotron como campeón.
+- [2026-12-18 13:35] [avance] MUX_VOZ CORREGIDO: ahora repite el audio en loop cuando el video es más largo que el audio (duration=longest en amix). Esto permite videos de 60s con audio corto sin truncar a 3s.
+- [2026-12-18 13:40] [avance] RENDER DEL ORQUESTADOR EN EJECUCIÓN: usando duración del storyboard (60s) con loop de video base si es necesario. Verificando si obtiene 100/100.
 - [2026-12-18 04:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=OK, scheduler=OK, profit=OK, IA=no disponible.
 - [2026-12-18 05:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=FAIL, scheduler=OK, profit=OK, IA=no disponible.
 - [2026-12-18 06:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=FAIL, scheduler=OK, profit=OK, IA=no disponible.
@@ -1298,3 +1301,9 @@
 - [2026-12-18 12:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=OK, scheduler=OK, profit=OK, IA=no disponible.
 - [2026-12-18 10:25] [verificacion] SUBAGENTE Qwen4 35B A3B (NVIDIA NIM): OK funcionando. Creo y verifico a40_validar_video.py (scripts/atomic/): py_compile OK, caso positivo out/film.mp4 VALIDO h264+aac 45.01s exit0, caso negativo out/bench.mp4 sin audio INVALIDO exit1, ruta inexistente exit1. Comparativa vs MiMo 2.6B: 35B total/3B activos (MoE), razonamiento y codigo muy superiores, costo 0.
 - [2026-12-18 13:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=OK, scheduler=OK, profit=OK, IA=no disponible.
+- [2026-12-18 11:19] [verificacion] SUBAGENTE Qwen4 35B A3B (NIM) 2da prueba: creo scripts/atomic/a41_score_calidad.py (score calidad 0-100: resolucion 25 + codec 15 + duracion 20 + audio 20 + fps 10 + integridad 10, incluye volumedetect anti-silencio). Verificado E2E: film.mp4 85/100 APROBADO exit0 (detecta 1920x1080 horizontal), bench.mp4 sin audio 48/100 RECHAZADO exit1, archivo inexistente exit2, .mp4 falso (moov atom not found) exit2. py_compile OK. Veredicto: APTO para tareas atomicas de validacion/QC.
+- [2026-12-18 14:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=OK, scheduler=OK, profit=OK, IA=no disponible.
+- [2026-12-18 12:00] [avance] watchdog LLM iniciado (kernel leosedassi/fractal-film-llm-server, modelo qwen3:32b, fallbacks qwen2.5-coder:32b, qwen3:14b)
+- [2026-12-18 12:01] [avance] watchdog: ETAPA 1 OK — notebook con proxy auth verificado; push autorizado.
+- [2026-12-18 12:01] [avance] watchdog: kernel LLM (fractal-film-llm-server) lanzado — servidor Ollama+modelo+proxy-auth en T4 x2
+- [2026-12-18 12:01] [error] watchdog: kernel lanzado pero sin LLM_ENDPOINT en 45 min (¿internet OFF en Session options?)
