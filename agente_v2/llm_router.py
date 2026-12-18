@@ -49,7 +49,7 @@ BACKENDS = [
         "env": "GROQ_API_KEY",
         "url": "https://api.groq.com/openai/v1/chat/completions",
         "model_env": "GROQ_MODEL",
-        "default_model": "llama-3.3-70b-versatile",
+        "default_model": "qwen/qwen3.8-27b",  # llama-3.3-70b dado de baja (404 verificado 2026-12-18)
         "needs_key": True,
     },
     {
@@ -73,7 +73,7 @@ BACKENDS = [
         "env": "GEMINI_API_KEY",
         "url": "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
         "model_env": "GEMINI_MODEL",
-        "default_model": "gemini-2.5-flash",
+        "default_model": "gemini-3.5-flash",  # gemini-2.5-flash dado de baja (404 verificado 2026-12-18)
         "needs_key": True,
     },
     {
@@ -99,6 +99,11 @@ def _post(url, payload, headers=None, timeout=TIMEOUT):
     data = json.dumps(payload).encode("utf-8")
     req = urllib.request.Request(url, data=data, method="POST")
     req.add_header("Content-Type", "application/json")
+    # User-Agent de navegador: sin él Groq devuelve Cloudflare 403 error 1010
+    req.add_header(
+        "User-Agent",
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+        "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36")
     for k, v in (headers or {}).items():
         req.add_header(k, v)
     with urllib.request.urlopen(req, timeout=timeout) as resp:
