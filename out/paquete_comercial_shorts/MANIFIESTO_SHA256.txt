@@ -1,0 +1,15 @@
+MANIFIESTO_SHA256 - paquete comercial Shorts
+Generado: 2026-12-18 18:01:48
+Archivos: 7
+
+SHA-256                                                          tamaño      archivo
+d1f0d2290e1c3f78df50c116abeaad4811ce43f3343cd7f64c4a6cdb7920e34e        1880  ESPECIFICACIONES_TECNICAS.md
+c3992be7a691fb5e29ea038aa1694a4674826084145d4728ca122104356116d3        1851  FACULTADES_HONESTAS.md
+e5aef9ce1d6c6421818adaf7492db21a1f9ad955123d9ee30b28c49d37c91913        1324  GUIA_ENTREGA.md
+9a84e1a51a5ef8cddabc698c8f2246f99af46417df6f90d360524cd490eb53e7         797  MUESTRAS.md
+e4d8ebe81f4fa227788cb7b67471062cc6eca3b68d382a06e75a1661ca40ba43        3058  OFERTA.md
+47f42dae327d3b30ca1bfc68d4b96e602b9f67de327bf414c7d8e5ec8c484545        2192  PROSPECTOS.md
+518bd43563c67e1c3a46f173804b585f17447dc78d4047b34f18d319798fe6be         845  README.md
+
+Nota: el manifiesto no se incluye a sí mismo. Verificar con:
+  python scripts/verificar_manifiesto_paquete.py
