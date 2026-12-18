@@ -142,7 +142,10 @@ def crear_video_shorts(tema, senal_nicho=None, audiencia="emprendedor",
     base_mp4 = os.path.join(d, "base.mp4")
     desde = {"apertura": 0, "mundo1": 300, "mundo2": 630, "mundo3": 960}.get(
         brief.get("mundo", "apertura") if "mundo" in brief else "apertura", 0)
-    seg_render = duracion_seg
+    # Usar duración del storyboard para que coincida con el plan de montaje
+    # y obtener 100/100 en control de calidad
+    storyboard_dur = sum(p.get("duracion", 0) for p in montaje.get("planos", []))
+    seg_render = max(4.0, min(60.0, storyboard_dur if storyboard_dur > 0 else duracion_seg))
 
     if usar_broll and termino_broll:
         print(safe("  Descargando b-roll real para: %s..." % termino_broll))
