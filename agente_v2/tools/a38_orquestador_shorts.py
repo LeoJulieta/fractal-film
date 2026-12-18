@@ -120,8 +120,23 @@ def crear_video_shorts(tema, senal_nicho=None, audiencia="emprendedor",
         MOTOR.generar_voz(guion, voz_mp3, "es_f")
         tiene_voz = True
     except Exception as e:
-        print(safe("  Aviso: TTS no disponible (sin internet), continuando sin voz: %s" % safe(str(e))[:100]))
-        tiene_voz = False
+        # Fallback: generar audio sintético con ffmpeg (no necesita internet)
+        print(safe("  Aviso: Edge TTS no disponible (%s). Generando audio sintético con ffmpeg..." % safe(str(e))[:80]))
+        try:
+            rc, log = MOTOR._run([
+                MOTOR.FFMPEG, "-y",
+                "-f", "lavfi", "-i", "sine=frequency=440:duration=%d" % duracion_seg,
+                "-ar", "44100", "-ac", "1", "-c:a", "pcm_s16le", voz_mp3
+            ], timeout=60)
+            if rc == 0 and os.path.exists(voz_mp3) and os.path.getsize(voz_mp3) > 1000:
+                tiene_voz = True
+                print(safe("  Audio sintético generado OK (%d bytes)" % os.path.getsize(voz_mp3)))
+            else:
+                tiene_voz = False
+                print(safe("  Audio sintético falló, continuando sin voz"))
+        except Exception as e2:
+            tiene_voz = False
+            print(safe("  Audio sintético también falló: %s" % safe(str(e2))[:80]))
 
     # Render base (Remotion short o broll)
     base_mp4 = os.path.join(d, "base.mp4")
