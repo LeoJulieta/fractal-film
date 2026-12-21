@@ -106,6 +106,10 @@
           "modelID": "scaledown/toolcall:free",
           "name": "ScaleDown Toolcall (free, SOLO tool-calling: requiere array tools, verif 2026-12-11)"
         },
+        "toolcall-fast": {
+          "modelID": "scaledown/toolcall-fast:free",
+          "name": "ScaleDown Toolcall FAST (free, SOLO tool-calling con array tools, 100k ctx, PASS 2026-12-21)"
+        },
         "lfm-3-1.7b": {
           "modelID": "liquid/lfm-3-1.7b:free",
           "name": "LFM 3 1.7B (free, 262k, micro-tareas)"
