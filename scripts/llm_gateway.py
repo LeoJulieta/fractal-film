@@ -7,6 +7,7 @@ a proveedores gratis (sin tarjeta) segun el prefijo del modelo:
 
   openrouter/<modelo>  -> api.openrouter.ai
   nim/<modelo>         -> integrate.api.nvidia.com
+  groq/<modelo>        -> api.groq.com/openai/v1 (clave gratis sin tarjeta)
   workers-ai/<modelo>  -> Cloudflare Workers AI REST (requiere
                          CLOUDFLARE_ACCOUNT_ID + CLOUDFLARE_API_TOKEN)
   router               -> llm-router.py local (fallover automatico)
@@ -42,6 +43,8 @@ def reenviar(url, clave, payload, timeout=180):
     body = json.dumps(payload).encode("utf-8")
     req = urllib.request.Request(url, data=body, method="POST")
     req.add_header("Content-Type", "application/json")
+    # Algunos proveedores (Groq/Cloudflare) devuelven 1010 sin User-Agent de navegador
+    req.add_header("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36")
     if clave:
         req.add_header("Authorization", "Bearer " + clave)
     try:
@@ -75,6 +78,7 @@ MANIFESTO_MODELOS = {
     "openrouter": ["openai/gpt-oss-120b", "qwen/qwen3-8b", "meta-llama/llama-3.3-70b-instruct"],
     "nim": ["nvidia/nemotron-3-ultra-550b-a55b", "nvidia/nemotron-3.5-super-vl-120b-a12b",
             "qwen/qwen4-35b-a3b"],
+    "groq": ["openai/gpt-oss-120b", "qwen/qwen3.8-27b"],
     "workers-ai": ["@hf/meta-llama/Llama-3.3-70B-Instruct",
                    "@nvidia/Llama-3.3-Nemotron-Super-49B-v1.5",
                    "@qwen/qwen3-30b-a3b-instruct-2507"],
@@ -124,6 +128,10 @@ def manejo_chat(payload):
         k = leer_clave("nvidia", "NVIDIA_API_KEY")
         ok, d = reenviar("https://integrate.api.nvidia.com/v1/chat/completions", k,
                          dict(base, model=mid))
+    elif pref == "groq":
+        k = leer_clave("groq", "GROQ_API_KEY")
+        ok, d = reenviar("https://api.groq.com/openai/v1/chat/completions", k,
+                         dict(base, model=mid))
     elif pref == "workers-ai":
         acct = os.environ.get("CLOUDFLARE_ACCOUNT_ID", "")
         tok = leer_clave("cloudflare", "CLOUDFLARE_API_TOKEN")
@@ -131,7 +139,7 @@ def manejo_chat(payload):
             return False, "workers-ai: faltan CLOUDFLARE_ACCOUNT_ID / CLOUDFLARE_API_TOKEN"
         ok, d = chat_workers_ai(acct, tok, mid, base)
     else:
-        return False, "modelo desconocido: %s (usar openrouter/ nim/ workers-ai/ router)" % modelo
+        return False, "modelo desconocido: %s (usar openrouter/ nim/ groq/ workers-ai/ router)" % modelo
 
     if not ok:
         return False, d[:300]

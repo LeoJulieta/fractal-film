@@ -931,3 +931,19 @@ usar el agente de Shorts y el de largos; al editor le faltan opciones
 - P2 Cloudflare: solo si existe necesidad real de agentes externos (cuenta del
   usuario). P3 Qwen 3.8: experimento aislado de guiones (ya integrado en a32).
   P4 GPU Kaggle/Colab: esperar sesion; no bloquear. Costo USD 0.
+## E55 - Integracion de hallazgos 18-dic-2026 (modelos, motor, VPS)
+- Redundancia >= MiMo (out/modelos_free/redundancia_20261218.md): Nemotron 3 Ultra 550B,
+  Qwen4 35B A3B, DeepSeek V4.1 Flash, Qwen 3.8 27B, GPT-OSS 120B, Nemotron 3.5 Super VL,
+  Muse Ember, GLM 5.3, Command A+, Kimi K3.1 Pro. Integracion en el gateway local:
+  proveedor groq nuevo (openai/gpt-oss-120b, qwen/qwen3.8-27b) + User-Agent de navegador
+  para evitar 1010 Cloudflare; 11 modelos en /v1/models (openrouter, nim, groq, router).
+  Failover por proveedor; mismo modelo si excede limite.
+- Remotion vs Higgsfield (out/remotion_vs_higgsfield_20261218.md): Remotion gana por margen.
+  Motor base a29/a38 se mantiene; Higgsfield solo para clips IA generativos especificos
+  y plan pagado justificado.
+- VPS gratis (out/vps_free/plan_20261218.md): top 3 sin tarjeta = Cloudflare Workers AI +
+  gateway propio, Kaggle T4x2 (burst GPU), Hostless Free/Back4app (gateway ligero).
+  Despliegue diferido hasta necesidad real (P2).
+- Verificacion: regresion 40/40 PASS; a19_dashboard --test OK; gateway E2E: router 200,
+  groq/openai/gpt-oss-120b 200, groq/qwen/qwen3.8-27b 200.
+- Costo USD 0.
