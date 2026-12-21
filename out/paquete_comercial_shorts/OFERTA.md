@@ -40,3 +40,17 @@ Precio de lanzamiento: se mantiene mientras no haya 3 clientes pagando; después
 Se coordina por el canal acordado con el cliente. No se publica ni se contacta a nadie
 sin autorización del usuario. Facturación/emisión según país y herramientas disponibles
 (trámite pendiente de definir por el usuario).
+
+## Referencia de mercado (2026, para justificar el rango)
+- Fiverr guía de precios (ago-2026): proyecto básico promedio ~USD 65; social desde
+  ~USD 10/minuto; publicidad desde ~USD 10/minuto; avanzado desde ~USD 60.
+- Guía de precios AI video (nov-2026): mediana de proyecto AI ~USD 50; 30-60 s:
+  ~USD 70/minuto, rango típico USD 24-200; clips <30 s ~USD 120/minuto.
+- Comparativa 2026: edición básica USD 5-15; edición de retención (hooks, SFX, b-roll)
+  USD 20-50; publicidad de nivel profesional USD 85-150+.
+- Nuestros precios de lanzamiento quedan dentro del rango de publicidad profesional
+  y por debajo de premium marcas; el Trio y la Serie mejora el costo por pieza.
+- Fuentes: fiverr.com/resources/guides/costs/ai-video-production-cost (26-nov-2026),
+  trustscore.bond Fiverr video editing prices 2026 (24-nov-2026), listing vivo
+  (Proseller40: 15 s USD 20 / 30 s USD 50 / 60 s USD 100; Editorshahzaib: 60 s
+  desde USD 10; Aliivfx: hasta 60 s desde USD 61.53). Verificados 18-dic-2026.

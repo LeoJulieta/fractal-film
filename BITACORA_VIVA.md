@@ -1323,3 +1323,107 @@
 - [2026-12-18 16:39] [avance] Gateway LLM gratis desplegado en repo: scripts/llm_gateway.py (E2E 3 rutas PASS: nemotron 550B 2.1s, qwen4 35B 3.2s, router 1.6s), auth 401 sin token / 200 con GATEWAY_TOKEN (a44r), normalizacion reasoning->content. Worker Cloudflare (cloudflare_worker_proxy.js + wrangler.toml) con Bearer opcional. scripts/deploy_gateway_cloudflare.ps1 con secretos por stdin + token en .keys/gateway_token.txt. opencode.json 18 proveedores con llm-gateway (5 modelos) + backup .bak_20261218_gateway. DEPLOY_GRATUITO.md. Commit a988b44 push OK. Gemini directo timea >120s (degradado, failover lo cubre). Costo USD 0.
 - [2026-12-18 20:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=OK, scheduler=OK, profit=OK, IA=no disponible.
 - [2026-12-18 17:32] [avance] Reporte P0 cierre enviado a ChatGPT (tab Orientacion para vender shorts, chat 6b254570): gateway a988b44 + push OK, auth 401/200 (a44r), E2E 3 rutas, bug audio 34a7f7c con E2E 100/100 y regresion 40/40, gemini degradado timea >120s (failover lo cubre), pendiente usuario crear cuenta Cloudflare (token con 0 cuentas). Confirmado en transcript (composer limpio, mensaje renderizado). Costo USD 0.
+- [2026-12-18 17:58] [avance] P0 aceptado por ChatGPT 17:31; E2E 60s en curso con scripts/e2e_60s_evidencia.py (cine + no-cine); regresion 40/40 PASS; paquete comercial out/paquete_comercial_shorts commit 60e1bd1+push; pycache fuera de tracking y .gitignore actualizado; subagente de prospectos lanzado
+- [2026-12-18 18:00] [avance] watchdog LLM iniciado (kernel leosedassi/fractal-film-llm-server, modelo qwen3:32b, fallbacks qwen2.5-coder:32b, qwen3:14b)
+- [2026-12-18 18:00] [avance] watchdog: ETAPA 1 OK — notebook con proxy auth verificado; push autorizado.
+- [2026-12-18 18:00] [avance] watchdog: kernel LLM (fractal-film-llm-server) lanzado — servidor Ollama+modelo+proxy-auth en T4 x2
+- [2026-12-18 18:00] [error] watchdog: kernel lanzado pero sin LLM_ENDPOINT en 45 min (¿internet OFF en Session options?)
+- [2026-12-18 18:02] [avance] E2E 60s re-lanzado en background (driver.log); scripts/make_manifest_paquete.py + verificar_manifiesto_paquete.py creados y probados (7 OK 0 fallos); subagente prospectos con Gemini 3.5 Flash re-lanzado (Groq falla por mensaje largo)
+- [2026-12-18 18:02] [avance] Commit 3e2fe87+push: manifiesto y verificador del paquete P1; E2E 60s corriendo (cine+no-cine); subagente Remotion vs Higgsfield con Gemini en curso
+- [2026-12-18 18:09] [verificacion] E2E 60s parcial: cine OK (run 175415, A13 APPLIED, QC 100, video_final 60.10s 1080x1920 h264+aac 24k, mean -23.0/max -2.7 dB, sha final dd50a97a...); no_cine fallo en Remotion exit=1 (transitorio, sin render). Agregado --only no_cine al driver: reusa el run de cine y re-renderiza solo no_cine en background. Regresion 40/40 y manifest paquete ya OK
+- [2026-12-18 21:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=OK, scheduler=OK, profit=OK, IA=no disponible.
+- [2026-12-18 18:40] [error] E2E no_cine 2do intento fallo por Remotion frames 0-1799 > 1350: a38 tiene cap 45s en seg_render (L165) pero el proceso run 181115 aparentaba usar 60s. Se re-ejecuta --only no_cine con codigo actual (render 45s + loop a 60s). Si vuelve a fallar, revisar que el proceso no use copia antigua de a38.
+- [2026-12-18 18:48] [avance] Campeon Nemotron 550B (NIM) responde OK via llm_router.chat_campeon. E2E no_cine 3er intento (45s + loop a 60s) corriendo en background. ChatGPT tab 6b254570 leído: 4 correcciones P0 (fail-soft marcado, validar audio por contenido, gates E2E, Nemotron 300s mitigación temporal), orden P1: no gaming de métricas, portfolio en paralelo sin publicar sin autorización.
+- [2026-12-18 18:52] [verificacion] E2E 60s CERRADO: cine APPLIED QC100 (60.10s, 1080x1920, H264+AAC 24k, mean-23.0/max-2.7dB, SHA dd50a97a...) y no-cine DISABLED QC100 (60.10s, loop 45->60s, SHA 501f0835...); audio sin clipping ambos; MUESTRAS.md con 2 SHA; manifiesto 7/7 OK; commit f52892a + push; next: P1 (auditar defectos 94/100, no gaming metrica, portfolio en paralelo sin publicar sin autorizacion). Subagentes en curso: prospectos, Remotion vs Higgsfield, modelos, VPS gratis.
+- [2026-12-18 22:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=OK, scheduler=OK, profit=OK, IA=no disponible.
+- [2026-12-18 23:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=OK, scheduler=OK, profit=OK, IA=no disponible.
+- [2026-12-19 00:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=OK, scheduler=OK, profit=OK, IA=no disponible.
+- [2026-12-19 01:00] [avance] Relanzados 3 subagentes bloqueados por rate limit Google con Nemotron 3 Ultra 550B OpenRouter Free validado como campeon: Remotion vs Higgsfield (ses_d742dcedbffeD1pyAo0FBrNCIU), Modelos redundancia (ses_d742dced7ffej6CGfnczsI7XoY), VPS gratis (ses_d742dced4ffey7OwEK7KPqkfd3). No usar tokens del modelo principal. Esperar resultados.
+- [2026-12-19 01:05] [verificacion] Subagente Modelos >= MiMo ENTREGADO: out/modelos_free/redundancia_20261218.md con 10 modelos gratuitos >= MiMo 2.6B de NVIDIA, Groq, OpenCode, OpenRouter, Z.AI, Cohere, SambaNova (2+ fuentes fechadas dic-2026 cada uno, parametros, por que supera a MiMo, requisito API key, limitaciones free tier). Costo USD 0.
+- [2026-12-19 01:06] [verificacion] Subagente Remotion vs Higgsfield ENTREGADO: out/remotion_vs_higgsfield_20261218.md con tabla comparativa 10 criterios, 3 ventajas y 3 limites cada uno, veredicto Remotion gana (ya renderiza 1080x1920 QC 100/100, sin watermark, uso comercial gratis, automatizacion completa). 2 fuentes con fecha. Costo USD 0. Pendiente: VPS gratis (ses_d742dced4ffey7OwEK7KPqkfd3).
+- [2026-12-19 01:07] [verificacion] Subagente VPS gratis ENTREGADO: out/vps_free/plan_20261218.md con top 3 opciones gratis sin tarjeta 2026: Cloudflare Workers AI (10k neuronas/dia, modelos 70B-120B, edge global, 24/7), Kaggle T4x2 (32GB VRAM, 30h/sem), Hostless Free/Back4app (0.3 vCPU, 512MB, always-on). Limites exactos, requisitos usuario, arquitectura recomendada, 6 fuentes dic-2026. Costo USD 0. TODOS LOS 4 SUBAGENTES COMPLETADOS.
+- [2026-12-19 01:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=OK, scheduler=OK, profit=OK, IA=no disponible.
+- [2026-12-19 02:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=OK, scheduler=OK, profit=OK, IA=no disponible.
+- [2026-12-19 00:00] [avance] watchdog LLM iniciado (kernel leosedassi/fractal-film-llm-server, modelo qwen3:32b, fallbacks qwen2.5-coder:32b, qwen3:14b)
+- [2026-12-19 00:00] [avance] watchdog: ETAPA 1 OK — notebook con proxy auth verificado; push autorizado.
+- [2026-12-19 00:00] [error] watchdog: push LLM bloqueado por límite global de publicaciones (ETAPA 3): máximo 3 intentos por ventana móvil de 24 h
+- [2026-12-19 03:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=OK, scheduler=OK, profit=OK, IA=no disponible.
+- [2026-12-19 04:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=OK, scheduler=OK, profit=OK, IA=no disponible.
+- [2026-12-19 05:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=OK, scheduler=OK, profit=OK, IA=no disponible.
+- [2026-12-19 06:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=OK, scheduler=OK, profit=OK, IA=no disponible.
+- [2026-12-19 07:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=OK, scheduler=OK, profit=OK, IA=no disponible.
+- [2026-12-19 08:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=OK, scheduler=OK, profit=OK, IA=no disponible.
+- [2026-12-19 06:00] [avance] watchdog LLM iniciado (kernel leosedassi/fractal-film-llm-server, modelo qwen3:32b, fallbacks qwen2.5-coder:32b, qwen3:14b)
+- [2026-12-19 06:00] [avance] watchdog: ETAPA 1 OK — notebook con proxy auth verificado; push autorizado.
+- [2026-12-19 06:00] [avance] watchdog: kernel LLM (fractal-film-llm-server) lanzado — servidor Ollama+modelo+proxy-auth en T4 x2
+- [2026-12-19 06:24] [avance] watchdog: endpoint LLM vivo en https://moved-travels-remedy-angels.trycloudflare.com (modelo qwen3:32b, auth=token)
+- [2026-12-19 09:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=OK, scheduler=OK, profit=OK, IA=no disponible.
+- [2026-12-19 10:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=OK, scheduler=OK, profit=OK, IA=no disponible.
+- [2026-12-19 11:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=OK, scheduler=OK, profit=OK, IA=no disponible.
+- [2026-12-19 12:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=OK, scheduler=OK, profit=OK, IA=no disponible.
+- [2026-12-19 13:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=OK, scheduler=OK, profit=OK, IA=no disponible.
+- [2026-12-19 14:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=OK, scheduler=OK, profit=OK, IA=no disponible.
+- [2026-12-19 12:00] [avance] watchdog LLM iniciado (kernel leosedassi/fractal-film-llm-server, modelo qwen3:32b, fallbacks qwen2.5-coder:32b, qwen3:14b)
+- [2026-12-19 15:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=OK, scheduler=OK, profit=OK, IA=no disponible.
+- [2026-12-19 16:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=OK, scheduler=OK, profit=OK, IA=no disponible.
+- [2026-12-19 17:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=OK, scheduler=OK, profit=OK, IA=no disponible.
+- [2026-12-19 18:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=OK, scheduler=OK, profit=OK, IA=no disponible.
+- [2026-12-19 19:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=OK, scheduler=OK, profit=OK, IA=no disponible.
+- [2026-12-19 20:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=OK, scheduler=OK, profit=OK, IA=no disponible.
+- [2026-12-19 18:00] [avance] watchdog LLM iniciado (kernel leosedassi/fractal-film-llm-server, modelo qwen3:32b, fallbacks qwen2.5-coder:32b, qwen3:14b)
+- [2026-12-19 21:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=OK, scheduler=OK, profit=OK, IA=no disponible.
+- [2026-12-19 22:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=OK, scheduler=OK, profit=OK, IA=no disponible.
+- [2026-12-19 23:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=OK, scheduler=OK, profit=OK, IA=no disponible.
+- [2026-12-20 00:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=OK, scheduler=OK, profit=OK, IA=no disponible.
+- [2026-12-20 01:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=OK, scheduler=OK, profit=OK, IA=no disponible.
+- [2026-12-20 02:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=OK, scheduler=OK, profit=OK, IA=no disponible.
+- [2026-12-20 00:00] [avance] watchdog LLM iniciado (kernel leosedassi/fractal-film-llm-server, modelo qwen3:32b, fallbacks qwen2.5-coder:32b, qwen3:14b)
+- [2026-12-20 00:00] [avance] watchdog: ETAPA 1 OK — notebook con proxy auth verificado; push autorizado.
+- [2026-12-20 00:00] [avance] watchdog: kernel LLM (fractal-film-llm-server) lanzado — servidor Ollama+modelo+proxy-auth en T4 x2
+- [2026-12-20 00:01] [error] watchdog: kernel lanzado pero sin LLM_ENDPOINT en 45 min (¿internet OFF en Session options?)
+- [2026-12-20 03:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=OK, scheduler=OK, profit=OK, IA=no disponible.
+- [2026-12-20 04:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=OK, scheduler=OK, profit=OK, IA=no disponible.
+- [2026-12-20 05:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=OK, scheduler=OK, profit=OK, IA=no disponible.
+- [2026-12-20 06:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=OK, scheduler=OK, profit=OK, IA=no disponible.
+- [2026-12-20 07:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=OK, scheduler=OK, profit=OK, IA=no disponible.
+- [2026-12-20 08:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=OK, scheduler=OK, profit=OK, IA=no disponible.
+- [2026-12-20 06:00] [avance] watchdog LLM iniciado (kernel leosedassi/fractal-film-llm-server, modelo qwen3:32b, fallbacks qwen2.5-coder:32b, qwen3:14b)
+- [2026-12-20 06:00] [avance] watchdog: ETAPA 1 OK — notebook con proxy auth verificado; push autorizado.
+- [2026-12-20 06:00] [avance] watchdog: kernel LLM (fractal-film-llm-server) lanzado — servidor Ollama+modelo+proxy-auth en T4 x2
+- [2026-12-20 06:08] [avance] watchdog: endpoint LLM vivo en https://card-muslim-ebooks-heights.trycloudflare.com (modelo qwen3:32b, auth=token)
+- [2026-12-20 09:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=OK, scheduler=OK, profit=OK, IA=no disponible.
+- [2026-12-20 10:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=OK, scheduler=OK, profit=OK, IA=no disponible.
+- [2026-12-20 11:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=OK, scheduler=OK, profit=OK, IA=no disponible.
+- [2026-12-20 12:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=OK, scheduler=OK, profit=OK, IA=no disponible.
+- [2026-12-20 13:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=OK, scheduler=OK, profit=OK, IA=no disponible.
+- [2026-12-20 14:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=OK, scheduler=OK, profit=OK, IA=no disponible.
+- [2026-12-20 12:00] [avance] watchdog LLM iniciado (kernel leosedassi/fractal-film-llm-server, modelo qwen3:32b, fallbacks qwen2.5-coder:32b, qwen3:14b)
+- [2026-12-20 15:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=OK, scheduler=OK, profit=OK, IA=no disponible.
+- [2026-12-20 16:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=OK, scheduler=OK, profit=OK, IA=no disponible.
+- [2026-12-20 17:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=OK, scheduler=OK, profit=OK, IA=no disponible.
+- [2026-12-20 18:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=OK, scheduler=OK, profit=OK, IA=no disponible.
+- [2026-12-20 19:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=OK, scheduler=OK, profit=OK, IA=no disponible.
+- [2026-12-20 20:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=OK, scheduler=OK, profit=OK, IA=no disponible.
+- [2026-12-20 18:00] [avance] watchdog LLM iniciado (kernel leosedassi/fractal-film-llm-server, modelo qwen3:32b, fallbacks qwen2.5-coder:32b, qwen3:14b)
+- [2026-12-20 21:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=OK, scheduler=OK, profit=OK, IA=no disponible.
+- [2026-12-20 22:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=OK, scheduler=OK, profit=OK, IA=no disponible.
+- [2026-12-20 23:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=OK, scheduler=OK, profit=OK, IA=no disponible.
+- [2026-12-21 00:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=OK, scheduler=OK, profit=OK, IA=no disponible.
+- [2026-12-21 01:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=OK, scheduler=OK, profit=OK, IA=no disponible.
+- [2026-12-21 02:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=OK, scheduler=OK, profit=OK, IA=no disponible.
+- [2026-12-21 00:00] [avance] watchdog LLM iniciado (kernel leosedassi/fractal-film-llm-server, modelo qwen3:32b, fallbacks qwen2.5-coder:32b, qwen3:14b)
+- [2026-12-21 00:00] [avance] watchdog: ETAPA 1 OK — notebook con proxy auth verificado; push autorizado.
+- [2026-12-21 00:00] [avance] watchdog: kernel LLM (fractal-film-llm-server) lanzado — servidor Ollama+modelo+proxy-auth en T4 x2
+- [2026-12-21 00:10] [avance] watchdog: endpoint LLM vivo en https://entertainment-accordingly-mountains-directors.trycloudflare.com (modelo qwen3:32b, auth=token)
+- [2026-12-21 03:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=OK, scheduler=OK, profit=OK, IA=no disponible.
+- [2026-12-21 04:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=OK, scheduler=OK, profit=OK, IA=no disponible.
+- [2026-12-21 05:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=OK, scheduler=OK, profit=OK, IA=no disponible.
+- [2026-12-21 06:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=OK, scheduler=OK, profit=OK, IA=no disponible.
+- [2026-12-21 07:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=OK, scheduler=OK, profit=OK, IA=no disponible.
+- [2026-12-21 08:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=OK, scheduler=OK, profit=OK, IA=no disponible.
+- [2026-12-21 06:00] [avance] watchdog LLM iniciado (kernel leosedassi/fractal-film-llm-server, modelo qwen3:32b, fallbacks qwen2.5-coder:32b, qwen3:14b)
+- [2026-12-21 09:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=OK, scheduler=OK, profit=OK, IA=no disponible.
+- [2026-12-21 10:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=OK, scheduler=OK, profit=OK, IA=no disponible.
+- [2026-12-21 11:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=OK, scheduler=OK, profit=OK, IA=no disponible.
+- [2026-12-21 12:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=OK, scheduler=OK, profit=OK, IA=no disponible.
+- [2026-12-21 13:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=OK, scheduler=OK, profit=OK, IA=no disponible.
