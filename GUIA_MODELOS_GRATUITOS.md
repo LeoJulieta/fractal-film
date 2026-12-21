@@ -194,6 +194,17 @@ Probe 4/4 OK (groq 862ms, openrouter 781ms, nim 30.7s, router 1.07s).
 - NIM glm-5.3-flash y minimax-m3.1-flash: timeout 15-30s (retest pendiente).
 - pplx-decider: modelo de decisiones, no sirve para chat.
 
+### Modelos para SUBAGENTES de OpenCode (leccion 2026-12-21)
+Los IDs del gateway (kilo/, cohere/) NO sirven como model de subagente en OpenCode:
+- `kilo/deepseek/...` -> "You need to sign in" (Kilo pide login en OpenCode).
+- `groq/openai/gpt-oss-120b` -> TPM 8000 de Groq rechaza prompts grandes (123k tokens).
+- `cohere/command-a-plus-05-2026` -> "Model not available" (no esta en catalogo OpenCode).
+- `opencode/flint-v1.1-free` -> contexto 262k, se excede si el subagente lee archivos grandes.
+SI funcionan para subagentes (verificados): `opencode/deepseek-v4.1-flash-free`,
+`opencode/muse-ember-1.1-free` (evitar lectura de BITACORA_VIVA/logs grandes: acotar prompt).
+Regla: subagente = ID del catalogo OpenCode (`opencode/*`), prompts acotados (<10k tokens
+de instruccion), sin leer archivos gigantes.
+
 ### Redundancia por familia (min 2 proveedores por modelo grande)
 - Nemotron 3.5 Super VL: groq?/kilo/openrouter/nim (4 vias)
 - Nemotron 3.5 Lightning: kilo/openrouter (2 vias)
