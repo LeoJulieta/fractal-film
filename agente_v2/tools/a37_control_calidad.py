@@ -167,14 +167,17 @@ def puntuar_calidad(video_info, planos_json=None, audio_info=None):
     return visual + audio, detalles, visual
 
 
-def evaluar(video_path, planos_path=None, breve_path=None, a13=None):
+def evaluar(video_path, planos_path=None, breve_path=None, a13=None,
+            srt_path=None):
     """Evaluacion completa de calidad.
 
     a13: opcional dict con estado/evidencia de A13 (gate separado, no suma al score).
+    srt_path: opcional .srt del guion -> gate de sincronia voz/subtitulo
+    (informativo, no suma al score 0-100).
     """
     video_info = analizar_video(video_path)
     audio_info = audio_validacion.analizar_audio(
-        video_path, video_info.get("duracion"))
+        video_path, video_info.get("duracion"), srt_path=srt_path)
     score, detalles, visual = puntuar_calidad(video_info, planos_path, audio_info)
 
     # Nivel de calidad (solo visual + audio; A13 y comercial son gates aparte)
@@ -193,6 +196,21 @@ def evaluar(video_path, planos_path=None, breve_path=None, a13=None):
     else:
         a13_rep = a13
 
+    # Gate de sincronia voz/subtitulo (informativo, no suma al score)
+    subs = audio_info.get("subs_sync")
+    if not srt_path:
+        subs_gate = {"estado": "NO_EVALUADO", "nota": "sin srt_path"}
+    elif subs and subs.get("presente"):
+        subs_gate = {
+            "estado": "OK" if subs.get("ok") else "FALLA",
+            "cues": subs.get("cues", 0),
+            "cues_fuera_audio": subs.get("cues_fuera_audio", 0),
+            "pct_cue_en_silencio": subs.get("pct_cue_en_silencio", 0),
+            "motivo": subs.get("motivo"),
+        }
+    else:
+        subs_gate = {"estado": "FALLA", "motivo": "SRT ilegible o sin cues"}
+
     informe = {
         "id": datetime.now().strftime("%Y%m%d_%H%M%S") + "_" + uuid.uuid4().hex[:6],
         "fecha": datetime.now().isoformat(),
@@ -208,6 +226,7 @@ def evaluar(video_path, planos_path=None, breve_path=None, a13=None):
         },
         "audio": audio_info,
         "aplicacion_a13": a13_rep,
+        "sincronia_subs": subs_gate,
         "detalles": detalles,
         "planos_verificados": bool(planos_path),
         "breve_verificado": bool(breve_path),
@@ -232,11 +251,23 @@ def evaluar(video_path, planos_path=None, breve_path=None, a13=None):
         if not informe["recomendaciones"]:
             informe["recomendaciones"].append("Revisar detalles menores antes de publicar")
 
+    # Gate de subs: recomendacion siempre visible aunque el score sea 100
+    if subs_gate.get("estado") == "FALLA":
+        informe["recomendaciones"].append(
+            "Subtitulos desfasados respecto a la voz (%s)"
+            % (subs_gate.get("motivo") or "revisar timestamps SRT"))
+    elif subs_gate.get("estado") == "OK":
+        informe["recomendaciones"].append(
+            "Sincronia voz/sub OK (%d cues, %.0f%% en silencio)"
+            % (subs_gate.get("cues", 0),
+               (subs_gate.get("pct_cue_en_silencio") or 0) * 100))
+
     out_path = os.path.join(OUT, "calidad_%s.json" % informe["id"])
     with open(out_path, "w", encoding="utf-8") as f:
         json.dump(informe, f, ensure_ascii=False, indent=2)
 
     print(safe("CALIDAD: %s/100 - %s (%s)" % (score, nivel, out_path)))
+    print(safe("  SINCronia subs: %s" % subs_gate.get("estado")))
     for d in detalles:
         print("  - %s" % d)
     return informe, out_path
@@ -247,8 +278,9 @@ def main():
     ap.add_argument("--video", required=True, help="Ruta al video renderizado")
     ap.add_argument("--planos", default=None, help="Ruta al JSON de planos (montaje)")
     ap.add_argument("--breve", default=None, help="Ruta al brief creativo (opcional)")
+    ap.add_argument("--srt", default=None, help="SRT opcional (gate sincronia voz/sub)")
     a = ap.parse_args()
-    informe, path = evaluar(a.video, a.planos, a.breve)
+    informe, path = evaluar(a.video, a.planos, a.breve, srt_path=a.srt)
     return 0 if informe["listo_para_publicar"] else 1
 
 

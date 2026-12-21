@@ -445,7 +445,8 @@ def mezclar_sound_design(audio_in, tipo, dur_video, out_audio):
            "-filter_complex",
            "[1:a]volume=0.5,afade=t=out:st=0:d=1.5[sd];"
            "[0:a][sd]amix=inputs=2:duration=first:normalize=0[a]",
-           "-map", "[a]", "-c:a", "aac", "-b:a", "128k", out_audio]
+           "-map", "[a]", "-c:a", "aac", "-b:a", "192k",
+            "-ar", "48000", "-ac", "2", out_audio]
     rc, log = _run(cmd, timeout=180)
     if rc != 0 or not os.path.isfile(out_audio):
         return audio_in
@@ -495,14 +496,17 @@ def mux_voz(video_in, voz_mp3, out_mp4, musica_baja=True, loop_video=True,
                 "attack=20:release=250[duck];"
                 "[duck][vo]amix=inputs=2:duration=longest:normalize=0[a]"
                 % bg_vol,
-                "-map", "[a]", "-c:a", "aac", "-b:a", "128k"]
+                "-map", "[a]", "-c:a", "aac", "-b:a", "192k",
+                "-ar", "48000", "-ac", "2"]
     elif musica_baja:
         cmd += ["-filter_complex",
                 "[0:a]volume=%.2f[bg];[1:a]volume=1.0[vo];"
                 "[bg][vo]amix=inputs=2:duration=longest:normalize=0[a]" % bg_vol,
-                "-map", "[a]", "-c:a", "aac", "-b:a", "128k"]
+                "-map", "[a]", "-c:a", "aac", "-b:a", "192k",
+                "-ar", "48000", "-ac", "2"]
     else:
-        cmd += ["-map", "1:a:0", "-c:a", "aac", "-b:a", "128k"]
+        cmd += ["-map", "1:a:0", "-c:a", "aac", "-b:a", "192k",
+                "-ar", "48000", "-ac", "2"]
     # Duracion de salida: siempre la del VIDEO (la base manda).
     # Si la voz es mas larga, se corta al final del video; si es mas corta
     # y loop_activo, se repite para cubrirla. NUNCA alargar el video con

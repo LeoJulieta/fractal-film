@@ -61,8 +61,78 @@ def _num(v, default=0.0):
         return default
 
 
-def analizar_audio(video_path, duracion_video=None):
-    """Devuelve metrics de audio + subscore 0-40 y detalles."""
+_RE_SRT_TS = re.compile(
+    r"(\d{1,2}):(\d{2}):(\d{2})[,.](\d{1,3})\s*-->\s*"
+    r"(\d{1,2}):(\d{2}):(\d{2})[,.](\d{1,3})")
+
+
+def parse_srt(path):
+    """Devuelve [(start_seg, end_seg), ...] de un .srt. [] si no hay cues."""
+    try:
+        with open(path, "r", encoding="utf-8", errors="replace") as f:
+            txt = f.read()
+    except Exception:
+        return []
+    cues = []
+    for m in _RE_SRT_TS.finditer(txt):
+        g = [int(x) for x in m.groups()]
+        start = g[0] * 3600 + g[1] * 60 + g[2] + g[3] / 1000.0
+        end = g[4] * 3600 + g[5] * 60 + g[6] + g[7] / 1000.0
+        if end > start:
+            cues.append((start, end))
+    return cues
+
+
+def _overlap(a1, a2, b1, b2):
+    return max(0.0, min(a2, b2) - max(a1, b1))
+
+
+def verificar_sincronia_subs(srt_path, silences, audio_dur):
+    """Sincronia voz/subtitulo POR CONTENIDO:
+    - todos los cues dentro de la duracion del audio (tolerancia 0.3s)
+    - fraccion del tiempo de cue caido en silencio <= 50% (pausas entre
+      frases son normales; un cue mudo entero = subtitulo desfasado).
+    """
+    res = {"presente": False, "ok": None, "cues": 0, "cues_fuera_audio": 0,
+           "pct_cue_en_silencio": 0.0, "motivo": None}
+    if not srt_path or not os.path.isfile(srt_path):
+        res["motivo"] = "SIN_SRT"
+        return res
+    cues = parse_srt(srt_path)
+    res["presente"] = True
+    res["cues"] = len(cues)
+    if not cues:
+        res["ok"] = False
+        res["motivo"] = "SRT_SIN_CUES"
+        return res
+    fuera = 0
+    tcue = 0.0
+    tsil = 0.0
+    for s, e in cues:
+        if audio_dur > 0 and (s < -0.3 or e > audio_dur + 0.3):
+            fuera += 1
+        dur_cue = e - s
+        tcue += dur_cue
+        for sil in (silences or []):
+            tsil += _overlap(s, e, sil.get("start", 0), sil.get("end", 0))
+    res["cues_fuera_audio"] = fuera
+    res["pct_cue_en_silencio"] = round(tsil / tcue, 4) if tcue > 0 else 1.0
+    res["ok"] = (fuera == 0 and res["pct_cue_en_silencio"] <= 0.50)
+    if not res["ok"]:
+        if fuera:
+            res["motivo"] = "%d cue(s) fuera del audio" % fuera
+        else:
+            res["motivo"] = "%.0f%% del texto en silencio (desfasado)"
+            res["motivo"] = res["motivo"] % (res["pct_cue_en_silencio"] * 100)
+    return res
+
+
+def analizar_audio(video_path, duracion_video=None, srt_path=None):
+    """Devuelve metrics de audio + subscore 0-40 y detalles.
+
+    srt_path (opcional): si se pasa, valida ademas la sincronia
+    voz/subtitulo por contenido (campo info['subs_sync'], gate informativo
+    que NO entra en el subscore 0-40)."""
     info = {
         "existe": os.path.isfile(video_path),
         "tiene_audio": False,
@@ -89,6 +159,9 @@ def analizar_audio(video_path, duracion_video=None):
         "silencio_ok": False,
         "sincronizado": False,
         "sin_duplicados": False,
+        "subs_cues": 0,
+        "subs_sync_ok": None,
+        "subs_sync": None,
         "subscore": 0,
         "estado": "FALLA",
         "detalles": [],
@@ -201,6 +274,27 @@ def analizar_audio(video_path, duracion_video=None):
     # 5) duplicados
     info["sin_duplicados"] = (len(audio_streams) == 1)
 
+    # 6) sincronia voz/subtitulo (solo informativo: gate aparte)
+    if srt_path:
+        subs = verificar_sincronia_subs(srt_path, silences,
+                                        info["duracion"] or video_dur)
+        info["subs_sync"] = subs
+        info["subs_cues"] = subs.get("cues", 0)
+        info["subs_sync_ok"] = subs.get("ok")
+        if subs.get("presente"):
+            info["detalles"].append(
+                "%s: sincronia voz/sub %s (%d cues, %.0f%% en silencio)%s"
+                % ("OK" if subs.get("ok") else "FALLA",
+                   "correcta" if subs.get("ok") else "incorrecta",
+                   subs.get("cues", 0),
+                   subs.get("pct_cue_en_silencio", 0) * 100,
+                   "" if subs.get("ok")
+                   else " [%s]" % subs.get("motivo", "")))
+        else:
+            info["detalles"].append("Sincronia voz/sub: SIN_SRT")
+    else:
+        info["detalles"].append("Sincronia voz/sub: no evaluada (sin --srt)")
+
     # ---- subscore 0-40 ----
     score = 0
     det = info["detalles"]
@@ -277,9 +371,13 @@ def validar_audio(video_path, duracion_video=None):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--video", required=True)
+    ap.add_argument("--srt", default=None,
+                    help="SRT opcional para validar sincronia voz/subtitulo")
     a = ap.parse_args()
-    info = analizar_audio(a.video)
+    info = analizar_audio(a.video, srt_path=a.srt)
     print(json.dumps(info, ensure_ascii=False, indent=2))
+    if info.get("subs_sync_ok") is False:
+        return 2
     return 0 if info["estado"] == "OK" else 1
 
 

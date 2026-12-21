@@ -308,11 +308,44 @@ def crear_video_shorts(tema, senal_nicho=None, audiencia="emprendedor",
     resultados["pasos"]["motor_produccion"] = "OK"
     resultados["archivos"]["video_final"] = final_mp4
 
+    # P1 (2026-12-21): subtitulos del guion quemados + sincronia voz/sub
+    # verificada en QC. Antes a38 NO generaba subs: el gate de sincronia
+    # era vacuo. Estados APPLIED / FAILED_FALLBACK / DISABLED (misma
+    # convencion inequivoca que A13). Costo USD 0 (ffmpeg/libass local).
+    srt_path = None
+    if tiene_voz and guion:
+        print(safe("[6c] Subtitulos: generando SRT desde el guion..."))
+        try:
+            srt_path = os.path.join(d, "subtitulos.srt")
+            MOTOR.generar_srt(guion, srt_path,
+                              MOTOR.duracion(final_mp4), tipo="destacados")
+            con_subs = os.path.join(d, "video_subs.mp4")
+            MOTOR.quemar_subs(final_mp4, srt_path, con_subs, tipo="destacados")
+            if os.path.exists(con_subs) and os.path.getsize(con_subs) > 1000:
+                os.replace(con_subs, final_mp4)
+                resultados["pasos"]["subtitulos"] = "APPLIED"
+                resultados["archivos"]["srt"] = srt_path
+                print(safe("  Subtitulos quemados OK (%s)" % srt_path))
+            else:
+                resultados["pasos"]["subtitulos"] = "FAILED_FALLBACK"
+                print(safe("  SRT generado pero la quema no produjo video"))
+        except Exception as e:
+            resultados["pasos"]["subtitulos"] = "FAILED_FALLBACK"
+            # El SRT sigue valido para el gate de sincronia aunque falle
+            # la quema: se evalua contra el audio de todos modos.
+            if not (srt_path and os.path.isfile(srt_path)):
+                srt_path = None
+            print(safe("  Subtitulos fallaron (%s), continuando" %
+                       safe(str(e))[:120]))
+    else:
+        resultados["pasos"]["subtitulos"] = "DISABLED"
+        print(safe("  Subtitulos DISABLED (sin voz o sin guion)"))
+
     # PASO 7: Control de Calidad
     print(safe("[7/7] Control de Calidad: evaluando video..."))
     informe, informe_path = CALIDAD.evaluar(
         final_mp4, planos_path=montaje_path, breve_path=brief_path,
-        a13=resultados.get("a13_evidencia"))
+        a13=resultados.get("a13_evidencia"), srt_path=srt_path)
     resultados["pasos"]["control_calidad"] = "OK"
     resultados["archivos"]["informe_calidad"] = informe_path
     resultados["informe_calidad"] = informe
