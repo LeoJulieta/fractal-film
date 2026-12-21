@@ -1,0 +1,482 @@
+{
+  "generado": "2026-12-21T12:50:16",
+  "nota": "Clasificacion SIN borrado: ver historial por modelo. ACTIVE/DEGRADED/UNAVAILABLE/INVALID/UNTESTED.",
+  "totales": 24,
+  "modelos": {
+    "openrouter/openai/gpt-oss-120b": {
+      "estado": "ACTIVE",
+      "ultimo_resultado": "ok",
+      "ultimo_ts": "2026-12-21",
+      "ultimo_motivo": "latencia 780.5ms",
+      "registros": 4,
+      "historial": [
+        {
+          "ts": "2026-12-18",
+          "modelo": "openrouter/openai/gpt-oss-120b",
+          "resultado": "404",
+          "motivo": "slug caido 18-dic",
+          "fuente": "BITACORA"
+        },
+        {
+          "ts": "2026-12-21",
+          "modelo": "openrouter/openai/gpt-oss-120b",
+          "resultado": "ok",
+          "motivo": "probe 780ms 21-dic (retest posterior al 404)",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-21",
+          "modelo": "openrouter/openai/gpt-oss-120b",
+          "resultado": "ok",
+          "motivo": "latencia 1367.1ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-21",
+          "modelo": "openrouter/openai/gpt-oss-120b",
+          "resultado": "ok",
+          "motivo": "latencia 780.5ms",
+          "fuente": "gateway_latencia"
+        }
+      ]
+    },
+    "openrouter/qwen/qwen3.8-27b": {
+      "estado": "UNAVAILABLE",
+      "ultimo_resultado": "404",
+      "ultimo_ts": "2026-12-18",
+      "ultimo_motivo": "slug caido 18-dic",
+      "registros": 1,
+      "historial": [
+        {
+          "ts": "2026-12-18",
+          "modelo": "openrouter/qwen/qwen3.8-27b",
+          "resultado": "404",
+          "motivo": "slug caido 18-dic",
+          "fuente": "BITACORA"
+        }
+      ]
+    },
+    "openrouter/z-ai/glm-4.5": {
+      "estado": "UNAVAILABLE",
+      "ultimo_resultado": "404",
+      "ultimo_ts": "2026-12-18",
+      "ultimo_motivo": "slug caido 18-dic",
+      "registros": 1,
+      "historial": [
+        {
+          "ts": "2026-12-18",
+          "modelo": "openrouter/z-ai/glm-4.5",
+          "resultado": "404",
+          "motivo": "slug caido 18-dic",
+          "fuente": "BITACORA"
+        }
+      ]
+    },
+    "openrouter/deepseek/deepseek-chat-v3": {
+      "estado": "UNAVAILABLE",
+      "ultimo_resultado": "404",
+      "ultimo_ts": "2026-12-18",
+      "ultimo_motivo": "slug caido 18-dic",
+      "registros": 1,
+      "historial": [
+        {
+          "ts": "2026-12-18",
+          "modelo": "openrouter/deepseek/deepseek-chat-v3",
+          "resultado": "404",
+          "motivo": "slug caido 18-dic",
+          "fuente": "BITACORA"
+        }
+      ]
+    },
+    "openrouter/meta-llama/llama-3.3-70b-instruct": {
+      "estado": "UNAVAILABLE",
+      "ultimo_resultado": "404",
+      "ultimo_ts": "2026-12-18",
+      "ultimo_motivo": "slug caido 18-dic",
+      "registros": 1,
+      "historial": [
+        {
+          "ts": "2026-12-18",
+          "modelo": "openrouter/meta-llama/llama-3.3-70b-instruct",
+          "resultado": "404",
+          "motivo": "slug caido 18-dic",
+          "fuente": "BITACORA"
+        }
+      ]
+    },
+    "openrouter/qwen/qwen3-235b-a22b": {
+      "estado": "UNAVAILABLE",
+      "ultimo_resultado": "404",
+      "ultimo_ts": "2026-12-18",
+      "ultimo_motivo": "slug caido 18-dic",
+      "registros": 1,
+      "historial": [
+        {
+          "ts": "2026-12-18",
+          "modelo": "openrouter/qwen/qwen3-235b-a22b",
+          "resultado": "404",
+          "motivo": "slug caido 18-dic",
+          "fuente": "BITACORA"
+        }
+      ]
+    },
+    "openrouter/microsoft/phi-4-reasoning-plus": {
+      "estado": "UNAVAILABLE",
+      "ultimo_resultado": "404",
+      "ultimo_ts": "2026-12-18",
+      "ultimo_motivo": "slug caido 18-dic",
+      "registros": 1,
+      "historial": [
+        {
+          "ts": "2026-12-18",
+          "modelo": "openrouter/microsoft/phi-4-reasoning-plus",
+          "resultado": "404",
+          "motivo": "slug caido 18-dic",
+          "fuente": "BITACORA"
+        }
+      ]
+    },
+    "openrouter/google/gemma-4-31b-it:free": {
+      "estado": "UNTESTED",
+      "ultimo_resultado": "429",
+      "ultimo_ts": "2026-12-18",
+      "ultimo_motivo": "cuota upstream 429",
+      "registros": 1,
+      "historial": [
+        {
+          "ts": "2026-12-18",
+          "modelo": "openrouter/google/gemma-4-31b-it:free",
+          "resultado": "429",
+          "motivo": "cuota upstream 429",
+          "fuente": "BITACORA"
+        }
+      ]
+    },
+    "openrouter/meta/muse-ember-1.1": {
+      "estado": "INVALID",
+      "ultimo_resultado": "pago",
+      "ultimo_ts": "2026-12-21",
+      "ultimo_motivo": "solo version paid en OpenRouter",
+      "registros": 1,
+      "historial": [
+        {
+          "ts": "2026-12-21",
+          "modelo": "openrouter/meta/muse-ember-1.1",
+          "resultado": "pago",
+          "motivo": "solo version paid en OpenRouter",
+          "fuente": "BITACORA"
+        }
+      ]
+    },
+    "openrouter/nvidia/nemotron-3-ultra": {
+      "estado": "INVALID",
+      "ultimo_resultado": "400",
+      "ultimo_ts": "2026-12-21",
+      "ultimo_motivo": "400 en OpenRouter",
+      "registros": 1,
+      "historial": [
+        {
+          "ts": "2026-12-21",
+          "modelo": "openrouter/nvidia/nemotron-3-ultra",
+          "resultado": "400",
+          "motivo": "400 en OpenRouter",
+          "fuente": "BITACORA"
+        }
+      ]
+    },
+    "kilo/deepseek": {
+      "estado": "UNAVAILABLE",
+      "ultimo_resultado": "sign_in",
+      "ultimo_ts": "2026-12-21",
+      "ultimo_motivo": "kilo pide sign-in (no keyless)",
+      "registros": 1,
+      "historial": [
+        {
+          "ts": "2026-12-21",
+          "modelo": "kilo/deepseek",
+          "resultado": "sign_in",
+          "motivo": "kilo pide sign-in (no keyless)",
+          "fuente": "BITACORA"
+        }
+      ]
+    },
+    "nim/glm-5.3-flash": {
+      "estado": "DEGRADED",
+      "ultimo_resultado": "timeout",
+      "ultimo_ts": "2026-12-18",
+      "ultimo_motivo": "timeout NIM (retest posible)",
+      "registros": 1,
+      "historial": [
+        {
+          "ts": "2026-12-18",
+          "modelo": "nim/glm-5.3-flash",
+          "resultado": "timeout",
+          "motivo": "timeout NIM (retest posible)",
+          "fuente": "BITACORA"
+        }
+      ]
+    },
+    "nim/minimax-m3.1-flash": {
+      "estado": "DEGRADED",
+      "ultimo_resultado": "timeout",
+      "ultimo_ts": "2026-12-18",
+      "ultimo_motivo": "timeout NIM (retest posible)",
+      "registros": 1,
+      "historial": [
+        {
+          "ts": "2026-12-18",
+          "modelo": "nim/minimax-m3.1-flash",
+          "resultado": "timeout",
+          "motivo": "timeout NIM (retest posible)",
+          "fuente": "BITACORA"
+        }
+      ]
+    },
+    "groq/openai/gpt-oss-120b": {
+      "estado": "DEGRADED",
+      "ultimo_resultado": "rate_limit",
+      "ultimo_ts": "2026-12-21",
+      "ultimo_motivo": "TPM 8000 vs prompts grandes; probes chicos OK",
+      "registros": 1,
+      "historial": [
+        {
+          "ts": "2026-12-21",
+          "modelo": "groq/openai/gpt-oss-120b",
+          "resultado": "rate_limit",
+          "motivo": "TPM 8000 vs prompts grandes; probes chicos OK",
+          "fuente": "BITACORA"
+        }
+      ]
+    },
+    "gemini": {
+      "estado": "DEGRADED",
+      "ultimo_resultado": "timeout",
+      "ultimo_ts": "2026-12-18",
+      "ultimo_motivo": "gemini directo timea >120s; failover lo cubre",
+      "registros": 1,
+      "historial": [
+        {
+          "ts": "2026-12-18",
+          "modelo": "gemini",
+          "resultado": "timeout",
+          "motivo": "gemini directo timea >120s; failover lo cubre",
+          "fuente": "BITACORA"
+        }
+      ]
+    },
+    "groq/qwen/qwen3.8-27b": {
+      "estado": "ACTIVE",
+      "ultimo_resultado": "ok",
+      "ultimo_ts": "2026-12-21",
+      "ultimo_motivo": "latencia 861.7ms",
+      "registros": 5,
+      "historial": [
+        {
+          "ts": "2026-12-21",
+          "modelo": "groq/qwen/qwen3.8-27b",
+          "resultado": "ok",
+          "motivo": "probe 735ms 21-dic",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-21",
+          "modelo": "groq/qwen/qwen3.8-27b",
+          "resultado": "ok",
+          "motivo": "latencia 735.4ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-21",
+          "modelo": "groq/qwen/qwen3.8-27b",
+          "resultado": "ok",
+          "motivo": "latencia 1215.3ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-21",
+          "modelo": "groq/qwen/qwen3.8-27b",
+          "resultado": "ok",
+          "motivo": "latencia 734.4ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-21",
+          "modelo": "groq/qwen/qwen3.8-27b",
+          "resultado": "ok",
+          "motivo": "latencia 861.7ms",
+          "fuente": "gateway_latencia"
+        }
+      ]
+    },
+    "nim/qwen/qwen4-35b-a3b": {
+      "estado": "ACTIVE",
+      "ultimo_resultado": "ok",
+      "ultimo_ts": "2026-12-21",
+      "ultimo_motivo": "latencia 30652.7ms",
+      "registros": 3,
+      "historial": [
+        {
+          "ts": "2026-12-21",
+          "modelo": "nim/qwen/qwen4-35b-a3b",
+          "resultado": "ok",
+          "motivo": "probe 17-30s 21-dic (lento)",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-21",
+          "modelo": "nim/qwen/qwen4-35b-a3b",
+          "resultado": "ok",
+          "motivo": "latencia 17049.6ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-21",
+          "modelo": "nim/qwen/qwen4-35b-a3b",
+          "resultado": "ok",
+          "motivo": "latencia 30652.7ms",
+          "fuente": "gateway_latencia"
+        }
+      ]
+    },
+    "kilo/nvidia/nemotron-3.5-super-vl:free": {
+      "estado": "ACTIVE",
+      "ultimo_resultado": "ok",
+      "ultimo_ts": "2026-12-21",
+      "ultimo_motivo": "latencia 1497.6ms",
+      "registros": 2,
+      "historial": [
+        {
+          "ts": "2026-12-21",
+          "modelo": "kilo/nvidia/nemotron-3.5-super-vl:free",
+          "resultado": "ok",
+          "motivo": "1497ms 21-dic",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-21",
+          "modelo": "kilo/nvidia/nemotron-3.5-super-vl:free",
+          "resultado": "ok",
+          "motivo": "latencia 1497.6ms",
+          "fuente": "gateway_latencia"
+        }
+      ]
+    },
+    "cohere/command-a-03-2025": {
+      "estado": "ACTIVE",
+      "ultimo_resultado": "ok",
+      "ultimo_ts": "2026-12-21",
+      "ultimo_motivo": "latencia 938.7ms",
+      "registros": 2,
+      "historial": [
+        {
+          "ts": "2026-12-21",
+          "modelo": "cohere/command-a-03-2025",
+          "resultado": "ok",
+          "motivo": "938ms 21-dic",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-21",
+          "modelo": "cohere/command-a-03-2025",
+          "resultado": "ok",
+          "motivo": "latencia 938.7ms",
+          "fuente": "gateway_latencia"
+        }
+      ]
+    },
+    "nim/poolside/laguna-xs-2.1": {
+      "estado": "ACTIVE",
+      "ultimo_resultado": "ok",
+      "ultimo_ts": "2026-12-21",
+      "ultimo_motivo": "latencia 24375.4ms",
+      "registros": 2,
+      "historial": [
+        {
+          "ts": "2026-12-21",
+          "modelo": "nim/poolside/laguna-xs-2.1",
+          "resultado": "ok",
+          "motivo": "24s 21-dic (lento)",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-21",
+          "modelo": "nim/poolside/laguna-xs-2.1",
+          "resultado": "ok",
+          "motivo": "latencia 24375.4ms",
+          "fuente": "gateway_latencia"
+        }
+      ]
+    },
+    "router": {
+      "estado": "ACTIVE",
+      "ultimo_resultado": "ok",
+      "ultimo_ts": "2026-12-21",
+      "ultimo_motivo": "latencia 1070.7ms",
+      "registros": 2,
+      "historial": [
+        {
+          "ts": "2026-12-21",
+          "modelo": "router",
+          "resultado": "ok",
+          "motivo": "latencia 1349.6ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-21",
+          "modelo": "router",
+          "resultado": "ok",
+          "motivo": "latencia 1070.7ms",
+          "fuente": "gateway_latencia"
+        }
+      ]
+    },
+    "kilo/nvidia/nemotron-3.5-lightning:free": {
+      "estado": "ACTIVE",
+      "ultimo_resultado": "ok",
+      "ultimo_ts": "2026-12-21",
+      "ultimo_motivo": "latencia 831.6ms",
+      "registros": 1,
+      "historial": [
+        {
+          "ts": "2026-12-21",
+          "modelo": "kilo/nvidia/nemotron-3.5-lightning:free",
+          "resultado": "ok",
+          "motivo": "latencia 831.6ms",
+          "fuente": "gateway_latencia"
+        }
+      ]
+    },
+    "cohere/north-mini-code-1.0": {
+      "estado": "ACTIVE",
+      "ultimo_resultado": "ok",
+      "ultimo_ts": "2026-12-21",
+      "ultimo_motivo": "latencia 790.0ms",
+      "registros": 1,
+      "historial": [
+        {
+          "ts": "2026-12-21",
+          "modelo": "cohere/north-mini-code-1.0",
+          "resultado": "ok",
+          "motivo": "latencia 790.0ms",
+          "fuente": "gateway_latencia"
+        }
+      ]
+    },
+    "openrouter/nvidia/nemotron-3.5-super-vl:free": {
+      "estado": "ACTIVE",
+      "ultimo_resultado": "ok",
+      "ultimo_ts": "2026-12-21",
+      "ultimo_motivo": "latencia 1397.1ms",
+      "registros": 1,
+      "historial": [
+        {
+          "ts": "2026-12-21",
+          "modelo": "openrouter/nvidia/nemotron-3.5-super-vl:free",
+          "resultado": "ok",
+          "motivo": "latencia 1397.1ms",
+          "fuente": "gateway_latencia"
+        }
+      ]
+    }
+  }
+}

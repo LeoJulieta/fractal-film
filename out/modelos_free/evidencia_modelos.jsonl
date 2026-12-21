@@ -1,0 +1,21 @@
+{"ts": "2026-12-18", "modelo": "openrouter/openai/gpt-oss-120b", "resultado": "404", "motivo": "slug caido 18-dic", "fuente": "BITACORA"}
+{"ts": "2026-12-18", "modelo": "openrouter/qwen/qwen3.8-27b", "resultado": "404", "motivo": "slug caido 18-dic", "fuente": "BITACORA"}
+{"ts": "2026-12-18", "modelo": "openrouter/z-ai/glm-4.5", "resultado": "404", "motivo": "slug caido 18-dic", "fuente": "BITACORA"}
+{"ts": "2026-12-18", "modelo": "openrouter/deepseek/deepseek-chat-v3", "resultado": "404", "motivo": "slug caido 18-dic", "fuente": "BITACORA"}
+{"ts": "2026-12-18", "modelo": "openrouter/meta-llama/llama-3.3-70b-instruct", "resultado": "404", "motivo": "slug caido 18-dic", "fuente": "BITACORA"}
+{"ts": "2026-12-18", "modelo": "openrouter/qwen/qwen3-235b-a22b", "resultado": "404", "motivo": "slug caido 18-dic", "fuente": "BITACORA"}
+{"ts": "2026-12-18", "modelo": "openrouter/microsoft/phi-4-reasoning-plus", "resultado": "404", "motivo": "slug caido 18-dic", "fuente": "BITACORA"}
+{"ts": "2026-12-18", "modelo": "openrouter/google/gemma-4-31b-it:free", "resultado": "429", "motivo": "cuota upstream 429", "fuente": "BITACORA"}
+{"ts": "2026-12-21", "modelo": "openrouter/meta/muse-ember-1.1", "resultado": "pago", "motivo": "solo version paid en OpenRouter", "fuente": "BITACORA"}
+{"ts": "2026-12-21", "modelo": "openrouter/nvidia/nemotron-3-ultra", "resultado": "400", "motivo": "400 en OpenRouter", "fuente": "BITACORA"}
+{"ts": "2026-12-21", "modelo": "kilo/deepseek", "resultado": "sign_in", "motivo": "kilo pide sign-in (no keyless)", "fuente": "BITACORA"}
+{"ts": "2026-12-18", "modelo": "nim/glm-5.3-flash", "resultado": "timeout", "motivo": "timeout NIM (retest posible)", "fuente": "BITACORA"}
+{"ts": "2026-12-18", "modelo": "nim/minimax-m3.1-flash", "resultado": "timeout", "motivo": "timeout NIM (retest posible)", "fuente": "BITACORA"}
+{"ts": "2026-12-21", "modelo": "groq/openai/gpt-oss-120b", "resultado": "rate_limit", "motivo": "TPM 8000 vs prompts grandes; probes chicos OK", "fuente": "BITACORA"}
+{"ts": "2026-12-18", "modelo": "gemini", "resultado": "timeout", "motivo": "gemini directo timea >120s; failover lo cubre", "fuente": "BITACORA"}
+{"ts": "2026-12-21", "modelo": "openrouter/openai/gpt-oss-120b", "resultado": "ok", "motivo": "probe 780ms 21-dic (retest posterior al 404)", "fuente": "gateway_latencia"}
+{"ts": "2026-12-21", "modelo": "groq/qwen/qwen3.8-27b", "resultado": "ok", "motivo": "probe 735ms 21-dic", "fuente": "gateway_latencia"}
+{"ts": "2026-12-21", "modelo": "nim/qwen/qwen4-35b-a3b", "resultado": "ok", "motivo": "probe 17-30s 21-dic (lento)", "fuente": "gateway_latencia"}
+{"ts": "2026-12-21", "modelo": "kilo/nvidia/nemotron-3.5-super-vl:free", "resultado": "ok", "motivo": "1497ms 21-dic", "fuente": "gateway_latencia"}
+{"ts": "2026-12-21", "modelo": "cohere/command-a-03-2025", "resultado": "ok", "motivo": "938ms 21-dic", "fuente": "gateway_latencia"}
+{"ts": "2026-12-21", "modelo": "nim/poolside/laguna-xs-2.1", "resultado": "ok", "motivo": "24s 21-dic (lento)", "fuente": "gateway_latencia"}
