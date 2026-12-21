@@ -10,6 +10,8 @@ a proveedores gratis (sin tarjeta) segun el prefijo del modelo:
   groq/<modelo>        -> api.groq.com/openai/v1 (clave gratis sin tarjeta)
   workers-ai/<modelo>  -> Cloudflare Workers AI REST (requiere
                          CLOUDFLARE_ACCOUNT_ID + CLOUDFLARE_API_TOKEN)
+  kilo/<modelo>        -> ai-gateway.kilo.ai (sin auth, 200 req/h)
+  cohere/<modelo>      -> api.cohere.ai/compatibility/v1 (trial 1000 calls/mes)
   router               -> llm-router.py local (fallover automatico)
 
 Autenticacion propia del gateway: Bearer GATEWAY_TOKEN (si se define).
@@ -89,13 +91,16 @@ def chat_workers_ai(acct, token, modelo, payload, timeout=180):
 
 
 MANIFESTO_MODELOS = {
-    "openrouter": ["openai/gpt-oss-120b", "qwen/qwen3-8b", "meta-llama/llama-3.3-70b-instruct"],
+    "openrouter": ["openai/gpt-oss-120b", "qwen/qwen3-8b", "meta-llama/llama-3.3-70b-instruct",
+                   "nvidia/nemotron-3.5-super-vl:free", "nvidia/nemotron-3.5-lightning:free"],
     "nim": ["nvidia/nemotron-3-ultra-550b-a55b", "nvidia/nemotron-3.5-super-vl-120b-a12b",
-            "qwen/qwen4-35b-a3b"],
-    "groq": ["openai/gpt-oss-120b", "qwen/qwen3.8-27b"],
+            "qwen/qwen4-35b-a3b", "poolside/laguna-xs-2.1"],
+    "groq": ["openai/gpt-oss-120b", "qwen/qwen3.8-27b", "openai/gpt-oss-20b"],
     "workers-ai": ["@hf/meta-llama/Llama-3.3-70B-Instruct",
                    "@nvidia/Llama-3.3-Nemotron-Super-49B-v1.5",
                    "@qwen/qwen3-30b-a3b-instruct-2507"],
+    "kilo": ["nvidia/nemotron-3.5-super-vl:free", "nvidia/nemotron-3.5-lightning:free"],
+    "cohere": ["command-a-03-2025", "command-a-plus-05-2026", "north-mini-code-1.0"],
 }
 
 
@@ -165,8 +170,16 @@ def manejo_chat(payload, metricas=None):
         if not acct or not tok:
             return False, "workers-ai: faltan CLOUDFLARE_ACCOUNT_ID / CLOUDFLARE_API_TOKEN"
         ok, d = chat_workers_ai(acct, tok, mid, base)
+    elif pref == "kilo":
+        # Kilo Gateway: sin auth, 200 req/h por IP, modelos :free
+        ok, d = reenviar("https://ai-gateway.kilo.ai/api/v1/chat/completions", None,
+                         dict(base, model=mid))
+    elif pref == "cohere":
+        k = leer_clave("cohere", "COHERE_API_KEY")
+        ok, d = reenviar("https://api.cohere.ai/compatibility/v1/chat/completions", k,
+                         dict(base, model=mid))
     else:
-        return False, "modelo desconocido: %s (usar openrouter/ nim/ groq/ workers-ai/ router)" % modelo
+        return False, "modelo desconocido: %s (usar openrouter/ nim/ groq/ workers-ai/ kilo/ cohere/ router)" % modelo
 
     if not ok:
         metricas["ok"] = False

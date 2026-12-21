@@ -161,3 +161,42 @@ Debe dar: 11 modelos, 0 no-free. Si un proveedor desaparece, revisar `policies` 
 | `No cookie auth credentials found` | `{env:}` vacío (OpenCode no lee `.env`) | usar `{file:fractal-film/.keys/x.key}` |
 | `404` en NVIDIA | prefijo doble `nvidia/nvidia/` | modelo con `nvidia/` simple |
 | Subagente Groq "Request too large" | TPM 8000 < 77k tokens del prompt | usar otro proveedor en subagentes |
+
+
+## Testeo en vivo 2026-12-21 (redundancia + gateway)
+
+### Gateway local :8787 ampliado a 6 proveedores / 20 modelos
+Rutas nuevas: \kilo/<modelo>\ (sin auth, 200 req/h) y \cohere/<modelo>\ (trial 1000 calls/mes).
+E2E gateway 7/7 PASS: kilo super-vl/lightning, cohere command-a/north-mini-code, groq qwen3.8-27b,
+openrouter super-vl, nim laguna-xs.
+Probe 4/4 OK (groq 862ms, openrouter 781ms, nim 30.7s, router 1.07s).
+
+### PASS verificados en vivo (2026-12-21)
+| Modelo | Proveedor | Latencia |
+|---|---|---|
+| qwen/qwen3.8-27b | groq | 0.5s |
+| openai/gpt-oss-120b | groq | 0.6s |
+| openai/gpt-oss-20b | groq | PASS |
+| nemotron-3.5-lightning:free | kilo | 1.3s |
+| nemotron-3.5-super-vl:free | kilo | 1.5s |
+| command-a-03-2025 | cohere | 1.0s |
+| command-a-plus-05-2026 | cohere | 2.2s |
+| north-mini-code-1.0 | cohere | 0.8s |
+| nvidia/nemotron-3.5-super-vl:free | openrouter | 1.1s |
+| nvidia/nemotron-3.5-lightning:free | openrouter | 0.8s |
+| nvidia/nemotron-3.5-super-vl-120b-a12b | nvidia NIM | 2.5s |
+| command-a-03-2025 | cohere directo | 1.1s |
+
+### FAIL / caidos (NO usar hasta re-test)
+- openrouter: gpt-oss-120b/20b, qwen3.8-27b, glm-4.5, deepseek-chat-v3, llama-3.3-70b,
+  qwen3-235b, phi-4-reasoning -> 404/400 (slugs retirados); gemma-4-31b -> 429 (rate limit).
+- nemotron-3-ultra-550b: 400 provider error en openrouter/kilo/nvidia (ya documentado).
+- NIM glm-5.3-flash y minimax-m3.1-flash: timeout 15-30s (retest pendiente).
+- pplx-decider: modelo de decisiones, no sirve para chat.
+
+### Redundancia por familia (min 2 proveedores por modelo grande)
+- Nemotron 3.5 Super VL: groq?/kilo/openrouter/nim (4 vias)
+- Nemotron 3.5 Lightning: kilo/openrouter (2 vias)
+- Qwen3.8 27B: groq (principal) + gateway router fallback
+- GPT-OSS 120B: groq + openrouter + workers-ai (3 vias)
+- Command A: cohere directo + gateway
