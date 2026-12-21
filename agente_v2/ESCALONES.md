@@ -947,3 +947,32 @@ usar el agente de Shorts y el de largos; al editor le faltan opciones
 - Verificacion: regresion 40/40 PASS; a19_dashboard --test OK; gateway E2E: router 200,
   groq/openai/gpt-oss-120b 200, groq/qwen/qwen3.8-27b 200.
 - Costo USD 0.
+
+## E56 - Cierre P0 ChatGPT (21-dic-2026): audio, A13, latencia, gates E2E
+- Correccion 1 (audio por contenido): scripts/audio_validacion.py analiza el
+  audio REAL del mp4 (streams duplicados, codec, silencios, clipping,
+  cobertura; subscore 0-40, estado OK/REVISAR/FALLA, umbral silencio <=40%).
+  a37_control_calidad.py reescrito con dimensiones separadas:
+  visual_tecnico (0-60) + audio_integridad (0-40); gates "aplicacion_a13" y
+  "comercial" fuera del score (comercial = PENDIENTE_HUMANO, no se infla).
+- Correccion 2 (A13 verificado, no solo invocado): a38.verificar_a13() mide
+  PSNR con_facultades vs con_cine (<=45 dB = cambio real de pixeles); el
+  bloque [6b] guarda a13_evidencia en resumen_run.json; estados inequivocos
+  APPLIED / FAILED_FALLBACK / DISABLED.
+- Correccion 3 (latencia LLM): scripts/llm_gateway.py registra cada request
+  en out/gateway_latencia.jsonl (ts, modelo, backend, modelo_upstream,
+  latencia_total_ms, tokens_in/out, ok, timeout, failover). Nuevo --probe
+  mide latencia por backend: groq 735ms, openrouter 1367ms, nim 17050ms,
+  router 1350ms (4/4 OK). Auth verificada: 200 con token, 401 sin el.
+- Correccion 4 (gates E2E): scripts/e2e_cierre_60s.py con 10 gates
+  G1-G10 (existe, 1080x1920, 55-65s, h264/aac, audio por contenido,
+  A13 coherente + evidencia, calidad >=70, SHA-256, regresion 40,
+  comparacion cine vs no-cine PSNR <45 dB). Ejecutado sobre los dos runs
+  de 60s: 18/18 gates OK -> APROBADO. Corregidos 2 falsos positivos:
+  (a) G6 acepta herencia video_final<-con_cine (PSNR inf = mux -c:v copy,
+  la diferencia real la aporta G10); (b) G9 parsea la linea oficial
+  "RESULTADO: 40 PASS, 0 FAIL" (contar PASS/FAIL sueltos daba 41/1).
+- Verificacion: e2e_cierre_60s 18/18 APROBADO; regresion 40/40 PASS;
+  a19_dashboard --test OK; gateway probe 4/4 + health + models 11 + chat
+  200/401.
+- Costo USD 0. Sin publicar ni contactar.

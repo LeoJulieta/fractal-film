@@ -19,11 +19,25 @@ Costo USD 0. Solo lectura, no crea cuentas.
 import argparse
 import json
 import os
+import time
 import urllib.error
 import urllib.request
+from datetime import datetime
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 KEYS = os.path.join(ROOT, ".keys")
+# Log JSONL de latencia (P0 ChatGPT: TTFT/latencia/tokens/timeout/backend/
+# failover por request). Un JSON por linea, append-only.
+LOG_LAT = os.path.join(ROOT, "out", "gateway_latencia.jsonl")
+
+
+def log_latencia(reg):
+    try:
+        os.makedirs(os.path.dirname(LOG_LAT), exist_ok=True)
+        with open(LOG_LAT, "a", encoding="utf-8") as f:
+            f.write(json.dumps(reg, ensure_ascii=False) + "\n")
+    except Exception:
+        pass  # el logging jamas rompe el gateway
 
 
 def leer_clave(nombre, env_name=None):
@@ -94,8 +108,12 @@ def listar_modelos():
     return out
 
 
-def manejo_chat(payload):
+def manejo_chat(payload, metricas=None):
+    if metricas is None:
+        metricas = {}
     modelo = payload.get("model", "router")
+    metricas["modelo"] = modelo
+    metricas.setdefault("failover", [])
     mensajes = payload.get("messages", [])
     if isinstance(mensajes, str):
         mensajes = [{"role": "user", "content": mensajes}]
@@ -106,12 +124,19 @@ def manejo_chat(payload):
 
     if modelo == "router" or "/" not in modelo:
         # ruta al router local (fallover multi-proveedor)
+        metricas["backend"] = "llm_router_local"
         try:
             sys_path = os.path.join(ROOT, "agente_v2")
             if sys_path not in __import__("sys").path:
                 __import__("sys").path.insert(0, sys_path)
             import llm_router
+            t0 = time.time()
             r = llm_router.chat(mensajes, max_tokens=int(base.get("max_tokens") or 800))
+            metricas["latencia_router_ms"] = round((time.time() - t0) * 1000, 1)
+            # llm_router puede informar el backend que respondio (failover)
+            for k in ("backend", "proveedor", "modelo_usado", "failover"):
+                if r.get(k):
+                    metricas[k if k != "failover" else "failover_router"] = r[k]
             if r.get("ok"):
                 return True, {"choices": [{"message": {"role": "assistant",
                                                        "content": r.get("content", "")}}]}
@@ -120,6 +145,8 @@ def manejo_chat(payload):
             return False, "router: %s" % safe(str(e))[:300]
 
     pref, _, mid = modelo.partition("/")
+    metricas["backend"] = pref
+    metricas["modelo_upstream"] = mid
     if pref == "openrouter":
         k = leer_clave("openrouter", "OPENROUTER_API_KEY")
         ok, d = reenviar("https://openrouter.ai/api/v1/chat/completions", k,
@@ -142,7 +169,14 @@ def manejo_chat(payload):
         return False, "modelo desconocido: %s (usar openrouter/ nim/ groq/ workers-ai/ router)" % modelo
 
     if not ok:
+        metricas["ok"] = False
+        # marcar timeout para el log (P0: medir timeouts reales)
+        txt = str(d).lower()
+        metricas["timeout"] = ("timeout" in txt or "timed out" in txt
+                               or "read timed" in txt)
         return False, d[:300]
+    metricas["ok"] = True
+    metricas["timeout"] = False
     # Normalizar: modelos de razonamiento (gpt-oss, nemotron, qwen4) pueden
     # devolver content vacio y el texto en reasoning_content/reasoning. Si el
     # cliente ve content vacio le devolvemos el reasoning como content.
@@ -152,14 +186,68 @@ def manejo_chat(payload):
         norm = msg.get("reasoning_content") or msg.get("reasoning") or ""
         if norm:
             msg["content"] = norm
+    # P0: capturar usage (tokens in/out) si el proveedor lo devuelve
+    if isinstance(d, dict) and d.get("usage"):
+        metricas["usage"] = d["usage"]
     return True, d
+
+
+def probe(modelos=None, max_tokens=24, timeout=60):
+    """--probe: mide latencia total por backend (y escribe en el log JSONL).
+
+    TTFT exacto requiere streaming; en modo no-streaming approximamos con la
+    latencia total hasta la primera respuesta completa. Cada prueba queda
+    registrada en out/gateway_latencia.jsonl con 'probe': true.
+    """
+    if modelos is None:
+        modelos = ["groq/qwen/qwen3.8-27b",
+                   "openrouter/openai/gpt-oss-120b",
+                   "nim/qwen/qwen4-35b-a3b",
+                   "router"]
+    print("=== GATEWAY PROBE (latencia por backend) ===")
+    resultados = []
+    for m in modelos:
+        payload = {"model": m,
+                   "messages": [{"role": "user", "content": "Di hola"}],
+                   "max_tokens": max_tokens, "temperature": 0}
+        metricas = {}
+        t0 = time.time()
+        ok, d = manejo_chat(payload, metricas)
+        dt = round((time.time() - t0) * 1000, 1)
+        usage = metricas.get("usage") or {}
+        reg = {"ts": datetime.now().isoformat(timespec="seconds"),
+               "probe": True, "modelo": m, "backend": metricas.get("backend"),
+               "latencia_total_ms": dt, "ok": bool(ok),
+               "timeout": bool(metricas.get("timeout"))}
+        if usage:
+            reg["tokens_in"] = usage.get("prompt_tokens")
+            reg["tokens_out"] = usage.get("completion_tokens")
+        if not ok:
+            reg["error"] = str(d)[:200]
+        log_latencia(reg)
+        resultados.append(reg)
+        print("  [%s] %-40s %7.1f ms  tokens_in=%s tokens_out=%s%s" % (
+            "OK" if ok else "FAIL", m, dt,
+            reg.get("tokens_in"), reg.get("tokens_out"),
+            ("  ERROR=" + str(reg.get("error"))[:60]) if not ok else ""))
+    ok_n = sum(1 for r in resultados if r["ok"])
+    print("PROBE: %d/%d OK -> log %s" % (ok_n, len(resultados),
+                                         os.path.relpath(LOG_LAT, ROOT)))
+    return 0 if ok_n == len(resultados) else 1
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--port", type=int, default=8787)
+    ap.add_argument("--probe", action="store_true",
+                    help="mide latencia por backend y sale (no arranca server)")
+    ap.add_argument("--probe-modelo", action="append", default=None,
+                    help="modelo para --probe (repetible)")
     a = ap.parse_args()
+
+    if a.probe:
+        return probe(a.probe_modelo)
 
     try:
         from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -204,7 +292,33 @@ def main():
             except Exception:
                 self._env(400, {"error": "json invalido"})
                 return
-            ok, d = manejo_chat(payload)
+            metricas = {}
+            t0 = time.time()
+            ok, d = manejo_chat(payload, metricas)
+            dt_ms = round((time.time() - t0) * 1000, 1)
+            # P0: registrar latencia/TTFT/tokens/timeout/backend/failover
+            reg = {
+                "ts": datetime.now().isoformat(timespec="seconds"),
+                "modelo": metricas.get("modelo"),
+                "backend": metricas.get("backend"),
+                "modelo_upstream": metricas.get("modelo_upstream"),
+                "latencia_total_ms": dt_ms,
+                "ok": bool(ok),
+                "timeout": bool(metricas.get("timeout")),
+            }
+            if metricas.get("failover"):
+                reg["failover"] = metricas["failover"]
+            if metricas.get("failover_router"):
+                reg["failover_router"] = metricas["failover_router"]
+            if metricas.get("latencia_router_ms") is not None:
+                reg["latencia_router_ms"] = metricas["latencia_router_ms"]
+            usage = metricas.get("usage") or {}
+            if usage:
+                reg["tokens_in"] = usage.get("prompt_tokens")
+                reg["tokens_out"] = usage.get("completion_tokens")
+            if not ok:
+                reg["error"] = str(d)[:200]
+            log_latencia(reg)
             if ok:
                 self._env(200, d)
             else:

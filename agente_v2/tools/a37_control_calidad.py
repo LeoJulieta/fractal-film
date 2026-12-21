@@ -26,6 +26,12 @@ from datetime import datetime
 HERE = os.path.dirname(os.path.abspath(__file__))
 AGENTE = os.path.dirname(HERE)
 ROOT = os.path.dirname(AGENTE)
+SCRIPTS = os.path.join(ROOT, "scripts")
+if SCRIPTS not in sys.path:
+    sys.path.insert(0, SCRIPTS)
+
+import audio_validacion  # validacion de audio por contenido (ffmpeg)
+
 OUT = os.path.join(ROOT, "out", "control_calidad")
 os.makedirs(OUT, exist_ok=True)
 
@@ -81,97 +87,97 @@ def analizar_video(video_path):
     return info
 
 
-def puntuar_calidad(video_info, planos_json=None):
+def puntuar_calidad(video_info, planos_json=None, audio_info=None):
     """
-    Puntuacion de calidad 0-100 basada en criterios de produccion.
+    Puntuacion 0-100 en dos dimensiones separadas:
+      visual_tecnico 0-60
+      audio_integridad 0-40 (viene de audio_validacion)
+    La aplicacion de A13 y la validez comercial son GATES separados,
+    no suman a la puntuacion (evita inflar el score con lo que no es calidad).
     """
-    score = 0
+    if audio_info is None:
+        audio_info = {"subscore": 0, "estado": "FALLA",
+                      "detalles": ["sin analisis de audio"]}
+    audio = int(audio_info.get("subscore", 0) or 0)
+    visual = 0
     detalles = []
 
-    # 1. Video existe y es valido (25 pts)
+    # ---- VISUAL TECNICO (0-60) ----
+    # 1. Video existe y es valido (20 pts)
     if video_info["existe"] and video_info["duracion"] > 0:
-        score += 25
+        visual += 20
         detalles.append("Video valido con duracion %.1fs" % video_info["duracion"])
     else:
         detalles.append("FALLA: video no existe o sin duracion")
 
-    # 2. Resolucion vertical 1080x1920 (20 pts)
+    # 2. Resolucion vertical 1080x1920 (15 pts)
     if video_info["ancho"] == 1080 and video_info["alto"] == 1920:
-        score += 20
+        visual += 15
         detalles.append("Resolucion vertical 1080x1920 (Shorts)")
     elif video_info["ancho"] > 0 and video_info["alto"] > 0:
-        score += 10
-        detalles.append("Resolucion %dx%d (no es vertical 1080x1920)" % (video_info["ancho"], video_info["alto"]))
+        visual += 8
+        detalles.append("Resolucion %dx%d (no es vertical 1080x1920)"
+                        % (video_info["ancho"], video_info["alto"]))
     else:
         detalles.append("FALLA: no se pudo medir resolucion")
 
-    # 3. Tiene audio (5 pts) + la voz/audio CUBRE el video (10 pts)
-    #    BUG 2026-12-18: antes solo se comprobaba presencia y un video con
-    #    7.6s de voz en 60s sacaba 100/100. Ahora se mide la cobertura.
-    if video_info["tiene_audio"]:
-        score += 5
-        detalles.append("Tiene pista de audio")
-        dv = video_info["duracion"] or 0
-        da = video_info.get("duracion_audio", 0) or 0
-        if dv > 0 and da > 0:
-            cob = da / dv
-            if cob >= 0.90:
-                score += 10
-                detalles.append("Audio cubre el video (%.1fs de %.1fs = %.0f%%)" % (da, dv, cob * 100))
-            elif cob >= 0.50:
-                score += 5
-                detalles.append("FALLA PARCIAL: audio cubre solo %.0f%% (%.1fs de %.1fs)" % (cob * 100, da, dv))
-            else:
-                detalles.append("FALLA: audio cubre solo %.0f%% (%.1fs de %.1fs) - voz truncada" % (cob * 100, da, dv))
-        else:
-            score += 5
-            detalles.append("No se pudo medir duracion del audio")
-    else:
-        detalles.append("FALLA: sin audio")
-
-    # 4. Tamano razonable (no video vacio) (10 pts)
-    if video_info["tamano"] > 50000:  # >50KB
-        score += 10
+    # 3. Tamano razonable / no video vacio (5 pts)
+    if video_info["tamano"] > 50000:
+        visual += 5
         detalles.append("Tamano razonable: %.1f KB" % (video_info["tamano"] / 1024))
     else:
         detalles.append("FALLA: video muy pequeno (%.1f KB)" % (video_info["tamano"] / 1024))
 
-    # 5. Codecs correctos (10 pts)
+    # 4. Codecs correctos (10 pts)
     if video_info["codec_video"] == "h264" and video_info["codec_audio"] == "aac":
-        score += 10
+        visual += 10
         detalles.append("Codecs H264/AAC (estandar web)")
     else:
-        detalles.append("Codecs: v=%s a=%s" % (video_info["codec_video"], video_info["codec_audio"]))
+        detalles.append("Codecs: v=%s a=%s"
+                        % (video_info["codec_video"], video_info["codec_audio"]))
 
-    # 6. Consistencia con planos (20 pts) - si hay JSON de planos
+    # 5. Consistencia con planos (10 pts)
     if planos_json:
         try:
             with open(planos_json, "r", encoding="utf-8") as f:
                 planos = json.load(f)
             dur_planos = sum(p.get("duracion", 0) for p in planos.get("planos", []))
             dur_video = video_info["duracion"]
-            if abs(dur_video - dur_planos) < 2:  # tolerancia 2s
-                score += 20
-                detalles.append("Duracion coincide con storyboard (%.1fs vs %.1fs)" % (dur_video, dur_planos))
+            if abs(dur_video - dur_planos) < 2:
+                visual += 10
+                detalles.append("Duracion coincide con storyboard (%.1fs vs %.1fs)"
+                                % (dur_video, dur_planos))
             else:
-                score += 10
-                detalles.append("Duracion difiere del storyboard (%.1fs vs %.1fs)" % (dur_video, dur_planos))
+                visual += 5
+                detalles.append("Duracion difiere del storyboard (%.1fs vs %.1fs)"
+                                % (dur_video, dur_planos))
         except Exception:
-            score += 5
+            visual += 5
             detalles.append("No se pudo verificar consistencia con storyboard")
     else:
-        score += 10
+        visual += 10
         detalles.append("Sin storyboard para verificar consistencia")
 
-    return score, detalles
+    # ---- AUDIO INTEGRIDAD (0-40) ----
+    if audio_info.get("subscore", 0) > 0:
+        detalles.extend(audio_info.get("detalles", []))
+    else:
+        detalles.append("FALLA: audio no validado o ausente")
+
+    return visual + audio, detalles, visual
 
 
-def evaluar(video_path, planos_path=None, breve_path=None):
-    """Evaluacion completa de calidad."""
+def evaluar(video_path, planos_path=None, breve_path=None, a13=None):
+    """Evaluacion completa de calidad.
+
+    a13: opcional dict con estado/evidencia de A13 (gate separado, no suma al score).
+    """
     video_info = analizar_video(video_path)
-    score, detalles = puntuar_calidad(video_info, planos_path)
+    audio_info = audio_validacion.analizar_audio(
+        video_path, video_info.get("duracion"))
+    score, detalles, visual = puntuar_calidad(video_info, planos_path, audio_info)
 
-    # Nivel de calidad
+    # Nivel de calidad (solo visual + audio; A13 y comercial son gates aparte)
     if score >= 90:
         nivel = "EXCELENTE (produccion publicitaria)"
     elif score >= 75:
@@ -181,6 +187,12 @@ def evaluar(video_path, planos_path=None, breve_path=None):
     else:
         nivel = "BAJO (no listo, requiere re-trabajo)"
 
+    if a13 is None:
+        a13_rep = {"estado": "NO_PROVIDIDO",
+                   "nota": "A13 se evalua en el orquestador (a38); no suma al score"}
+    else:
+        a13_rep = a13
+
     informe = {
         "id": datetime.now().strftime("%Y%m%d_%H%M%S") + "_" + uuid.uuid4().hex[:6],
         "fecha": datetime.now().isoformat(),
@@ -188,6 +200,14 @@ def evaluar(video_path, planos_path=None, breve_path=None):
         "video_info": video_info,
         "puntuacion": score,
         "nivel": nivel,
+        "dimensiones": {
+            "visual_tecnico": visual,
+            "audio_integridad": int(audio_info.get("subscore", 0) or 0),
+            "aplicacion_a13": "GATE SEPARADO",
+            "comercial": "PENDIENTE_HUMANO",
+        },
+        "audio": audio_info,
+        "aplicacion_a13": a13_rep,
         "detalles": detalles,
         "planos_verificados": bool(planos_path),
         "breve_verificado": bool(breve_path),
@@ -195,16 +215,16 @@ def evaluar(video_path, planos_path=None, breve_path=None):
         "recomendaciones": [],
     }
 
-    # Recomendaciones segun puntuacion
+    # Recomendaciones segun puntaje y audio
     if score < 100:
         if video_info["ancho"] != 1080 or video_info["alto"] != 1920:
             informe["recomendaciones"].append("Corregir resolucion a 1080x1920 vertical")
-        if not video_info["tiene_audio"]:
+        if not audio_info.get("tiene_audio"):
             informe["recomendaciones"].append("Agregar pista de audio (voz + musica)")
-        elif (video_info.get("duracion_audio", 0) or 0) < 0.9 * (video_info["duracion"] or 1):
-            informe["recomendaciones"].append(
-                "Audio mas corto que el video (%.1fs vs %.1fs): revisar guion/loop de voz"
-                % (video_info.get("duracion_audio", 0) or 0, video_info["duracion"] or 0))
+        elif audio_info.get("estado") != "OK":
+            for d in audio_info.get("detalles", []):
+                if d.startswith("FALLA"):
+                    informe["recomendaciones"].append(d)
         if video_info["tamano"] < 50000:
             informe["recomendaciones"].append("Aumentar calidad de render (video muy pequeno)")
         if score < 75:

@@ -23,6 +23,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import shutil
 import sys
 import tempfile
@@ -61,6 +62,49 @@ _sp29.loader.exec_module(MOTOR)
 
 def safe(s):
     return str(s).encode("cp1252", "replace").decode("cp1252")
+
+
+def verificar_a13(entrada, salida, umbral_psnr=45.0):
+    """
+    Comprueba que A13 realmente modifico la imagen (no solo que devolvio True).
+    Compara los primeros 5s con PSNR; si es inf/muy alto, la salida es identica
+    y se trata como FAILED_FALLBACK.
+    """
+    ev = {"aplicado": False, "motivo": "", "psnr_promedio": None,
+          "tamano_entrada": os.path.getsize(entrada) if os.path.isfile(entrada) else 0,
+          "tamano_salida": os.path.getsize(salida) if os.path.isfile(salida) else 0}
+    if not os.path.isfile(entrada) or not os.path.isfile(salida):
+        ev["motivo"] = "falta entrada o salida de A13"
+        return ev
+    if ev["tamano_salida"] <= 1000:
+        ev["motivo"] = "salida de A13 demasiado pequena"
+        return ev
+    if ev["tamano_entrada"] == ev["tamano_salida"]:
+        ev["motivo"] = "entrada y salida con el mismo tamano (sospecha de copia)"
+        return ev
+    cmd = [MOTOR.FFMPEG, "-hide_banner", "-nostats",
+           "-i", entrada, "-i", salida,
+           "-filter_complex",
+           "[0:v]trim=0:5,setpts=PTS-STARTPTS[a];"
+           "[1:v]trim=0:5,setpts=PTS-STARTPTS[b];"
+           "[a][b]psnr", "-an", "-f", "null", "-"]
+    rc, log = MOTOR._run(cmd, timeout=180)
+    m = re.search(r"average:([0-9.]+|inf)", log or "")
+    if not m:
+        ev["motivo"] = "no se pudo calcular PSNR"
+        return ev
+    val = m.group(1)
+    if val.lower() == "inf":
+        ev["motivo"] = "PSNR infinito: imagen identica (A13 no aplico)"
+        return ev
+    psnr = float(val)
+    ev["psnr_promedio"] = round(psnr, 2)
+    if psnr > umbral_psnr:
+        ev["motivo"] = "PSNR %.2f > %.1f: diferencias imperceptibles" % (psnr, umbral_psnr)
+        return ev
+    ev["aplicado"] = True
+    ev["motivo"] = "PSNR %.2f (diferencia real)" % psnr
+    return ev
 
 
 def crear_video_shorts(tema, senal_nicho=None, audiencia="emprendedor",
@@ -215,6 +259,7 @@ def crear_video_shorts(tema, senal_nicho=None, audiencia="emprendedor",
     video_para_mux = con_fac
     if cine:
         print(safe("[6b] A13: aplicando mejoras cinematograficas..."))
+        ev = {"aplicado": False, "motivo": "A13 no ejecutado"}
         try:
             import a13_mejoras_cinematograficas as A13
             grado_cine = params.get("grado", "lujo")
@@ -223,18 +268,30 @@ def crear_video_shorts(tema, senal_nicho=None, audiencia="emprendedor",
             cine_mp4 = os.path.join(d, "con_cine.mp4")
             ok_cine = A13.aplicar_mejoras_cinematograficas(
                 con_fac, cine_mp4, grados_config=grado_cine)
-            if ok_cine and os.path.exists(cine_mp4) and os.path.getsize(cine_mp4) > 1000:
+            # No basta con que devuelva True: comprobar que la imagen cambio.
+            if os.path.exists(con_fac) and os.path.exists(cine_mp4) \
+                    and os.path.getsize(cine_mp4) > 1000:
+                ev = verificar_a13(con_fac, cine_mp4)
+            if ok_cine and ev.get("aplicado"):
                 video_para_mux = cine_mp4
                 resultados["pasos"]["mejoras_cinematograficas"] = "APPLIED"
                 resultados["archivos"]["video_cine"] = cine_mp4
+                print(safe("  A13 APPLIED (PSNR %s)" % ev.get("psnr_promedio")))
             else:
+                video_para_mux = con_fac if os.path.exists(con_fac) else cine_mp4
                 resultados["pasos"]["mejoras_cinematograficas"] = "FAILED_FALLBACK"
-                print(safe("  A13 fallo, usando video sin mejora cinematografica"))
+                print(safe("  A13 no verificado/fallo: %s" % ev.get("motivo")))
+                print(safe("  Usando video sin mejora cinematografica"))
         except Exception as e:
+            video_para_mux = con_fac if os.path.exists(con_fac) else video_para_mux
             resultados["pasos"]["mejoras_cinematograficas"] = "FAILED_FALLBACK"
+            ev = {"aplicado": False, "motivo": safe(str(e))[:200]}
             print(safe("  A13 no disponible (%s), continuando sin ella" % safe(str(e))[:80]))
+        resultados["a13_evidencia"] = ev
     else:
         resultados["pasos"]["mejoras_cinematograficas"] = "DISABLED"
+        resultados["a13_evidencia"] = {"aplicado": False,
+                                      "motivo": "DESACTIVADO (--no-cine)"}
 
     # Mux voz + sonido
     final_mp4 = os.path.join(d, "video_final.mp4")
@@ -254,7 +311,8 @@ def crear_video_shorts(tema, senal_nicho=None, audiencia="emprendedor",
     # PASO 7: Control de Calidad
     print(safe("[7/7] Control de Calidad: evaluando video..."))
     informe, informe_path = CALIDAD.evaluar(
-        final_mp4, planos_path=montaje_path, breve_path=brief_path)
+        final_mp4, planos_path=montaje_path, breve_path=brief_path,
+        a13=resultados.get("a13_evidencia"))
     resultados["pasos"]["control_calidad"] = "OK"
     resultados["archivos"]["informe_calidad"] = informe_path
     resultados["informe_calidad"] = informe
