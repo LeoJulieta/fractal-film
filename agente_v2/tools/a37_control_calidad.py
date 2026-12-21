@@ -196,20 +196,33 @@ def evaluar(video_path, planos_path=None, breve_path=None, a13=None,
     else:
         a13_rep = a13
 
-    # Gate de sincronia voz/subtitulo (informativo, no suma al score)
+    # Gate de voz/subtitulo (informativo, no suma al score).
+    # Correccion P1 ChatGPT 2026-12-21: distinguir validacion TEMPORAL
+    # (cues dentro de duracion, tolerancia, silencios) de sincronia
+    # ACOUSTICA real (alineacion palabra-audio, requiere ASR -> NO_VALIDADO).
     subs = audio_info.get("subs_sync")
+    acustico = {"estado": "NO_VALIDADO",
+                "nota": "requiere ASR/alineacion forzada; no implementado. "
+                        "No afirmar alineacion palabra-audio."}
     if not srt_path:
-        subs_gate = {"estado": "NO_EVALUADO", "nota": "sin srt_path"}
+        subs_gate = {"estado": "NO_EVALUADO", "nota": "sin srt_path",
+                     "validacion_temporal": "NO_EVALUADO",
+                     "sincronia_acustica": acustico}
     elif subs and subs.get("presente"):
         subs_gate = {
             "estado": "OK" if subs.get("ok") else "FALLA",
+            "validacion_temporal": subs.get("tipo_validacion",
+                                            "TEMPORAL_VALIDATED"),
+            "sincronia_acustica": acustico,
             "cues": subs.get("cues", 0),
             "cues_fuera_audio": subs.get("cues_fuera_audio", 0),
             "pct_cue_en_silencio": subs.get("pct_cue_en_silencio", 0),
             "motivo": subs.get("motivo"),
         }
     else:
-        subs_gate = {"estado": "FALLA", "motivo": "SRT ilegible o sin cues"}
+        subs_gate = {"estado": "FALLA", "motivo": "SRT ilegible o sin cues",
+                     "validacion_temporal": "FALLA",
+                     "sincronia_acustica": acustico}
 
     informe = {
         "id": datetime.now().strftime("%Y%m%d_%H%M%S") + "_" + uuid.uuid4().hex[:6],
@@ -258,7 +271,8 @@ def evaluar(video_path, planos_path=None, breve_path=None, a13=None,
             % (subs_gate.get("motivo") or "revisar timestamps SRT"))
     elif subs_gate.get("estado") == "OK":
         informe["recomendaciones"].append(
-            "Sincronia voz/sub OK (%d cues, %.0f%% en silencio)"
+            "Validacion TEMPORAL voz/sub OK (%d cues, %.0f%% en silencio) - "
+            "sincronia acustica NO_VALIDADA"
             % (subs_gate.get("cues", 0),
                (subs_gate.get("pct_cue_en_silencio") or 0) * 100))
 
@@ -267,7 +281,8 @@ def evaluar(video_path, planos_path=None, breve_path=None, a13=None,
         json.dump(informe, f, ensure_ascii=False, indent=2)
 
     print(safe("CALIDAD: %s/100 - %s (%s)" % (score, nivel, out_path)))
-    print(safe("  SINCronia subs: %s" % subs_gate.get("estado")))
+    print(safe("  Voz/sub (TEMPORAL): %s | acustica: NO_VALIDADO"
+               % subs_gate.get("estado")))
     for d in detalles:
         print("  - %s" % d)
     return informe, out_path

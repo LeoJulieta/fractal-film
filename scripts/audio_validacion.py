@@ -88,13 +88,24 @@ def _overlap(a1, a2, b1, b2):
 
 
 def verificar_sincronia_subs(srt_path, silences, audio_dur):
-    """Sincronia voz/subtitulo POR CONTENIDO:
+    """Validacion TEMPORAL de voz/subtitulo (NO es sincronia acustica).
+
+    Correccion P1 ChatGPT 2026-12-21: esto valida tiempos/rangos/silencios,
+    pero NO demuestra que cada palabra aparezca exactamente cuando se
+    pronuncia (el TTS puede tardar mas de lo previsto y el cue pasa estos
+    controles aun asi). Etiquetas:
+      - TEMPORAL_VALIDATED: duracion, rangos y silencios comprobados (esto).
+      - ACOUSTIC_SYNC_VALIDATED: alineacion contrastada contra el audio real
+        (requiere ASR/alineacion forzada; TODAVIA NO IMPLEMENTADO).
+    Nunca afirmar alineacion palabra-audio sin contrastar contra el audio.
     - todos los cues dentro de la duracion del audio (tolerancia 0.3s)
     - fraccion del tiempo de cue caido en silencio <= 50% (pausas entre
       frases son normales; un cue mudo entero = subtitulo desfasado).
     """
     res = {"presente": False, "ok": None, "cues": 0, "cues_fuera_audio": 0,
-           "pct_cue_en_silencio": 0.0, "motivo": None}
+           "pct_cue_en_silencio": 0.0, "motivo": None,
+           "tipo_validacion": "TEMPORAL_VALIDATED",
+           "acustico": "NO_VALIDADO"}
     if not srt_path or not os.path.isfile(srt_path):
         res["motivo"] = "SIN_SRT"
         return res
@@ -283,17 +294,21 @@ def analizar_audio(video_path, duracion_video=None, srt_path=None):
         info["subs_sync_ok"] = subs.get("ok")
         if subs.get("presente"):
             info["detalles"].append(
-                "%s: sincronia voz/sub %s (%d cues, %.0f%% en silencio)%s"
+                "%s: validacion TEMPORAL voz/sub %s (%d cues, %.0f%% en silencio)%s"
                 % ("OK" if subs.get("ok") else "FALLA",
                    "correcta" if subs.get("ok") else "incorrecta",
                    subs.get("cues", 0),
                    subs.get("pct_cue_en_silencio", 0) * 100,
                    "" if subs.get("ok")
                    else " [%s]" % subs.get("motivo", "")))
+            if subs.get("ok"):
+                info["detalles"].append(
+                    "INFO: sincronia acustica palabra-audio NO_VALIDADA "
+                    "(requiere ASR; no afirmar alineacion exacta)")
         else:
-            info["detalles"].append("Sincronia voz/sub: SIN_SRT")
+            info["detalles"].append("Validacion temporal voz/sub: SIN_SRT")
     else:
-        info["detalles"].append("Sincronia voz/sub: no evaluada (sin --srt)")
+        info["detalles"].append("Validacion temporal voz/sub: no evaluada (sin --srt)")
 
     # ---- subscore 0-40 ----
     score = 0

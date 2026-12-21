@@ -66,11 +66,74 @@ def _guion_plantilla(tema, angulo_desc, duracion_seg):
     ]
 
 
+def _clasificar_error_llm(msg):
+    """Clasifica un error de backend (ChatGPT 2026-12-21: validar timeout,
+    401, 429, 5xx y demas; nunca tratar todo igual)."""
+    m = (msg or "").lower()
+    if not m:
+        return "SIN_DETALLE"
+    if "401" in m or "unauthorized" in m or "invalid api key" in m:
+        return "AUTH_401"
+    if "429" in m or "rate limit" in m or "rate_limit" in m or "quota" in m \
+            or "tpm" in m or "itpm" in m:
+        return "RATE_429"
+    if "timeout" in m or "timed out" in m or "524" in m:
+        return "TIMEOUT"
+    if "500" in m or "502" in m or "503" in m or "504" in m or "5xx" in m:
+        return "SERVER_5XX"
+    if "404" in m or "not found" in m or "model.*unavailable" in m:
+        return "NOT_FOUND_404"
+    if "400" in m or "invalid" in m or "malformed" in m:
+        return "INVALID_400"
+    return "ERROR"
+
+
+def _extraer_guion_llm(txt):
+    """Extrae y valida el array de guion. Devuelve (guion|None, motivo).
+    Detecta: vacio, solo razonamiento (reasoning-only) y JSON invalido."""
+    if txt is None:
+        return None, "VACIO"
+    txt = txt.strip()
+    if not txt:
+        return None, "VACIO"
+    # reasoning-only: sin ningun estructura JSON (prosa de razonamiento)
+    if "[" not in txt and "{" not in txt:
+        return None, "REASONING_ONLY"
+    if txt.startswith("```"):
+        partes = txt.split("\n", 1)
+        if len(partes) == 2:
+            txt = partes[1].rsplit("```", 1)[0].strip()
+    if not txt.startswith("["):
+        i0, i1 = txt.find("["), txt.rfind("]")
+        if i0 < 0 or i1 <= i0:
+            return None, "JSON_INVALIDO"
+        txt = txt[i0:i1 + 1]
+    try:
+        guion = json.loads(txt)
+    except Exception:
+        return None, "JSON_INVALIDO"
+    if not (isinstance(guion, list) and len(guion) >= 3
+            and all(isinstance(x, dict) and x.get("texto") for x in guion)):
+        return None, "ESTRUCTURA_INVALIDA"
+    return guion, None
+
+
+# Backends candidatos y limite de reintentos por backend (failover acotado:
+# ChatGPT 2026-12-21 - fallback de plantilla SOLO como alternativa, no como
+# dependencia, y nunca reintentar sin limite).
+BACKENDS_GUION = ["groq", "openrouter", "cohere", "gemini", "ollama",
+                  "nvidia-nemotron-ultra"]
+MAX_INTENTOS_BACKEND = 2
+
+
 def generar_guion_llm(tema, angulo_desc, duracion_seg, max_tokens=700):
     """
-    P3: genera guion de voz con Qwen 3.8 27B (backend groq del router).
-    Fail-soft: cualquier fallo devuelve (guion_plantilla, "template_fallback").
-    Costo USD 0 (Groq free tier).
+    P3: genera guion de voz con LLM gratis (failover acotado entre backends).
+    - maximo MAX_INTENTOS_BACKEND intentos por backend, backends en orden.
+    - valida timeout/401/429/5xx/contenido vacio/JSON invalido/reasoning-only.
+    - si NINGUN backend da un guion valido: (plantilla, "FAILED_NO_VALID_BACKEND")
+      donde la plantilla es ALTERNATIVA documentada, no un exito.
+    Costo USD 0.
     """
     plantilla = _guion_plantilla(tema, angulo_desc, duracion_seg)
     try:
@@ -89,27 +152,47 @@ def generar_guion_llm(tema, angulo_desc, duracion_seg, max_tokens=700):
             "Idioma espanol neutro." % (
                 tema, angulo_desc, duracion_seg,
                 int(duracion_seg * 15), duracion_seg, duracion_seg))
-        r = router.chat(
-            [{"role": "user", "content": prompt}],
-            max_tokens=max_tokens, backends=["groq"])
-        if r.get("ok") and r.get("content"):
-            txt = r["content"].strip()
-            if txt.startswith("```"):
-                txt = txt.split("\n", 1)[1].rsplit("```", 1)[0].strip()
-            # Qwen 3.8 antepone prosa antes del JSON: extraer el array [..]
-            if not txt.startswith("["):
-                i0, i1 = txt.find("["), txt.rfind("]")
-                if i0 >= 0 and i1 > i0:
-                    txt = txt[i0:i1 + 1]
-            guion = json.loads(txt)
-            if (isinstance(guion, list) and len(guion) >= 3
-                    and all(isinstance(x, dict) and x.get("texto") for x in guion)):
-                print(safe("GUION LLM OK: %d lineas via %s" % (
-                    len(guion), r.get("backend", "?"))))
-                return guion, "llm_qwen3.8_27b"
     except Exception as e:
-        print(safe("GUION LLM fallback plantilla (%s)" % safe(str(e))[:80]))
-    return plantilla, "template_fallback"
+        print(safe("GUION LLM: router no disponible (%s); alternativa "
+                   "template" % safe(str(e))[:60]))
+        return plantilla, "FAILED_NO_VALID_BACKEND"
+
+    motivos = []
+    intentos_totales = 0
+    for backend in BACKENDS_GUION:
+        for intento in range(MAX_INTENTOS_BACKEND):
+            intentos_totales += 1
+            try:
+                r = router.chat(
+                    [{"role": "user", "content": prompt}],
+                    max_tokens=max_tokens, backends=[backend])
+            except Exception as e:
+                motivos.append("%s#%d EXCEPCION:%s" % (
+                    backend, intento + 1, safe(str(e))[:60]))
+                continue
+            errores = r.get("model_errors") or []
+            if r.get("ok") and r.get("content"):
+                guion, motivo = _extraer_guion_llm(r.get("content"))
+                if guion:
+                    print(safe("GUION LLM OK: %d lineas via %s (intento %d)"
+                               % (len(guion), r.get("backend", backend),
+                                  intentos_totales)))
+                    return guion, "llm_%s" % r.get("backend", backend)
+                motivos.append("%s#%d CONTENIDO:%s" % (
+                    backend, intento + 1, motivo))
+                # contenido vacio/invalido: un reintento y al siguiente
+                continue
+            detalle = "; ".join("%s=%s" % (e.get("backend"), e.get("error"))
+                                for e in errores) or "SIN_DETALLE"
+            clase = _clasificar_error_llm(detalle)
+            motivos.append("%s#%d %s:%s" % (
+                backend, intento + 1, clase, safe(detalle)[:70]))
+            # 401/404 no se reintenta en el mismo backend (no hay cambio)
+            if clase in ("AUTH_401", "NOT_FOUND_404", "INVALID_400"):
+                break
+    print(safe("GUION LLM FAILED_NO_VALID_BACKEND (%d intentos): %s"
+               % (intentos_totales, " | ".join(motivos[:6]))))
+    return plantilla, "FAILED_NO_VALID_BACKEND"
 
 
 def generar_brief(tema, senal_nicho=None, audiencia="emprendedor",
