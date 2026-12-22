@@ -444,3 +444,57 @@ Errores ya corregidos (no repetir): sintaxis Overpass `["a"|"b"]` NO válida
 
 *Actualizado: 2026-12-01/02 — sección ESTADO ACTUAL agregada al inicio.*
 *Actualizaciones previas del histórico: 2026-10-30 (nube), 2026-12-01 (primer centavo).*
+
+
+---
+
+# ESTADO ACTUAL (2026-12-22) — AYUDA MEMORIA PARA CUALQUIER MODELO/SESIÓN
+
+> Leer esto + BITACORA_VIVA.md (últimas 30 líneas) + BITACORA_CRITICA.md antes de trabajar.
+
+## Identidad y reglas vigentes
+- Modelo de sesión: Qwen4 35B A3B (NVIDIA NIM, gratis 40 RPM). Alias proyecto: Muse Ember via OpenCode.
+- Regla 1: USD 0 SIEMPRE. Regla: no asumir que Kaggle funciona (guardia de vigencia 12h en router, E68-fix).
+- Protocolo: GitHub primero, evidencia reproducible, backups, sin efectos externos sin autorización del usuario.
+
+## Directiva ChatGPT vigente (E68-DIRECTIVA, 22-dic)
+- CONGELADA la búsqueda de modelos gratuitos (catálogo completo: todo lo gratis >= MiMo está integrado).
+- Orden: E68 resiliencia (midiendo) -> E69 producción (INTEGRADO logrado) -> E70 calidad comercial (PENDIENTE) -> E71 distribución/ingresos.
+- Etapas honestas: PREPARADO -> PROBADO -> INTEGRADO -> OPERADO. No declarar E69/E70 completas por respuestas de modelos.
+- Verdadero objetivo: piezas publicables + oportunidades comerciales verificables, NO cantidad de modelos.
+
+## Estado técnico verificado (evidencia en bitácora)
+- Router :1100: failover honesto (E67: 401/403 siempre reintenable; pipelines horarios con IA=respondio sostenido).
+- Gateway: probe 4/4 OK (groq ~0.7s, gpt-oss ~1.2s, qwen4-35b ~1.7-5.2s, router ~1.1s). Log: out/gateway_latencia.jsonl.
+- Regresión: 40/40 PASS + test_regresion_a28.py 20/20 PASS.
+- Watchdog standby: cada 20 min (pedido usuario 22-dic), modelo deepseek-v4.1-flash-free, mide E68 en out/e68_resiliencia.jsonl, rota retry de modelos 429 con memoria en out/watchdog_retry_state.json.
+- Modelos: 4 fallbacks subagente verificados E2E (hy4-flash-free, iceman-free, subq-savant-1.4-free, big-pickle). Cadena: deepseek/mimo -> esos 4 -> nemotron-ultra/qwen4-35b -> gemini. Nunca inferior a MiMo.
+- E69 INTEGRADO: Short 30s '3 automatizaciones con IA' pipeline 7/7, QC 100/100, video out/orquestador_shorts/run_20261222_014737_c3a8ec/video_final.mp4 (SHA256 FE73DE7B...). NO declarado OPERADO ni E70.
+- Guardia disco a29: guardia_disco(min_gb=5) en render_main/render_short (E66, aprobado usuario).
+- Manifest modelos versionado: docs/manifest_modelos_free.json. Guía: GUIA_MODELOS_GRATUITOS.md (secciones E61/E62/E65).
+
+## Pendientes BLOQUEADOS por el usuario
+- U1 ZONOS3-Mini: grabación 60s de voz del usuario.
+- W-9 Fiverr + verificaciones de identidad (para publicar gig).
+- M-20: workflow n8n real anonimizado del usuario.
+- OC-13v2 Wise/Payoneer: EN PAUSA por orden explícita del usuario (7-dic).
+- Responder comentario YouTube @MrChiptatum (3 semanas) y publicar Short E69: efectos externos, requieren OK.
+
+## Pendientes del agente (no bloqueados)
+- E70 calidad comercial: derechos voz Edge TTS, contenido, derechos recursos, sincronía acústica (ASR).
+- Gate de título-duplicado antes de subir a YouTube (auditoría 22-dic: 3 duplicados = señal spam; último Short 0 vistas).
+- E69 hacia OPERADO: corridas sostenidas con evidencia.
+- Kaggle LLM_ENDPOINT crónico (kernel muere sin endpoint 45min): NO asumir funcional; watchdog kaggle sigue intentando.
+- Repo privado agente-runner/agente-autonomo: sin evolucionar esta sesión.
+- vids.google.com: auditado como bloqueado por Google; requiere re-login manual (usuario dice re-logueado 22-dic, pendiente retomar).
+
+## Hallazgos importantes (no repetir errores)
+- BlockRun lista 124 modelos pero los nuevos son PAGOS (HTTP 402 x402/USDC) — excluidos por regla 1.
+- particle-1 y ernie-5.5: YA NO EXISTEN en OpenRouter (lista del router estaba stale; retirados E66).
+- glm-5.3:free e intellect-4:free: 429 upstream temporal (no muertos; watchdog rota con memoria).
+- Kilo: 401 sin API key (no se crean cuentas).
+- NIM: los 20 'nuevos' fuera de catálogo son embeddings/guards/chicos 8-15B (inferiores a MiMo).
+- a28/a29 viven en agente_v2/tools/ NO en scripts/.
+- ChatGPT: cerrar diálogo Plus si tapa el composer; botón Enviar = el visible (clones ocultos aria-disabled); fill sobre ref fresco post-snapshot.
+
+*Actualizado: 2026-12-22 (E61-E69, directiva ChatGPT, auditoría YouTube).*
