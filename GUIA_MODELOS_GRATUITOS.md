@@ -219,3 +219,11 @@ de instruccion), sin leer archivos gigantes.
 - Kilo: 401, requiere API key (no se crean cuentas).
 - OpenRouter free: 14 modelos; toolcall-fast:free AGREGADO (PASS con tools); glm-5.3:free e intellect-4:free = 429 upstream temporal, watchdog reintenta cada 2h.
 - CONCLUSION: catalogo actual cubre todo lo gratuito >= MiMo. Fallback: Nemotron Ultra 550B > Qwen4 35B > Qwen3 235B > DeepSeek free > gemini.
+
+
+## E65 (2026-12-21) Barrido catalogo vivo OpenCode (331 modelos, 54 gratis)
+- Nuevos fallback gratis para subagentes (built-in, sin config): opencode/hy4-flash-free, opencode/iceman-free, opencode/subq-savant-1.4-free, opencode/big-pickle.
+- kilo/prime-intellect/intellect-4:free = 429 mismo upstream que OpenRouter (temporal).
+- particle-1 y ernie-5.5 (lista del router :1100) YA NO EXISTEN en OpenRouter: lista stale, no agregar.
+- Descartados por inferiores a MiMo o no-chat: groq/allam-2-7b, riva-translate-4b, ising-calibration-1.5-31b.
+- Cadena de fallback subagentes: deepseek-v4.1-flash-free / mimo -> hy4-flash-free / iceman-free / subq-savant-1.4-free -> nunca inferior a MiMo.
