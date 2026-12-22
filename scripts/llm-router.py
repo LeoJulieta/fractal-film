@@ -186,6 +186,29 @@ def backend_models(b, dynamic_model=""):
     return [single] if single else [""]
 
 
+def _endpoint_vigente(data, max_horas=12):
+    """E68 (directiva ChatGPT 22-dic): NO asumir que Kaggle/Colab funciona.
+    Un endpoint dinamico solo vale si el archivo trae 'ts' parseable y con
+    antiguedad <= max_horas. Sin ts o muy viejo -> no vigente (sin-url).
+    Realidad medida 2026-12-22: tunel trycloudflare del 21-dic 00:10 muerto
+    (DNS fail) con health diciendo 'listo' -> exactamente lo que esto evita."""
+    from datetime import datetime
+    ts = (data.get("ts") or "").strip()
+    if not ts:
+        return False
+    t = None
+    for fmt in ("%Y-%m-%d %H:%M:%S", "%Y-%m-%dT%H:%M:%S", "%Y-%m-%d %H:%M"):
+        try:
+            t = datetime.strptime(ts, fmt)
+            break
+        except ValueError:
+            continue
+    if t is None:
+        return False
+    delta_h = (datetime.now() - t).total_seconds() / 3600.0
+    return delta_h <= max_horas
+
+
 def backend_target(b):
     """(base_url, model, token) efectivos de un backend. None si no esta listo."""
     if b["kind"] == "dynamic":
@@ -193,7 +216,7 @@ def backend_target(b):
             with open(b["endpoint_file"], encoding="utf-8") as f:
                 data = json.load(f)
             url = (data.get("url") or "").rstrip("/")
-            if url:
+            if url and _endpoint_vigente(data):
                 if not url.endswith("/v1"):
                     url += "/v1"
                 return (
