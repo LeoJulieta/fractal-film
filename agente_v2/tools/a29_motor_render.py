@@ -145,9 +145,96 @@ def render_hook(texto, preset_visual, segundos, out_mp4, imagen=""):
     return True
 
 
+# --- Kokoro TTS (E70.1: ruta comercial, Apache-2.0, local sin internet) -----
+KOKORO_VOICES = {
+    "es_f": ("ef_dora", "es"),
+    "es_m": ("em_alex", "es"),
+    "en_f": ("af_heart", "en-us"),
+    "en_m": ("am_adam", "en-us"),
+    "pt_f": ("pf_dora", "pt-br"),
+    "pt_m": ("pm_alex", "pt-br"),
+}
+_KOKORO_DIR = os.path.abspath(os.path.join(
+    HERE, os.pardir, os.pardir, "out", "e70_1_kokoro", "models"))
+_KOKORO_CACHE = {"tok": None, "sess": None, "styles": {}}
+
+
+def _kokoro_sintetizar(texto, out_path, voz_key="es_f"):
+    """Sintetiza voz con Kokoro ONNX (modelo local, sin internet, Apache-2.0).
+
+    Ruta comercial preferida (docs/E70_1_derechos_voz.md): Edge TTS NO apto
+    comercial. Devuelve True si genero out_path; cualquier fallo devuelve
+    False (fail-soft) para caer a Edge TTS -> sintetico -> silencio.
+    Requiere out/e70_1_kokoro/models/{onnx_model_fp16.onnx, voices_<v>.bin}.
+    """
+    try:
+        import numpy as np
+        import wave as _wave
+        from kokoro_onnx.tokenizer import Tokenizer
+        from onnxruntime import InferenceSession
+    except Exception:
+        return False
+    try:
+        vfile, lang = KOKORO_VOICES.get(voz_key, KOKORO_VOICES["es_f"])
+        model = os.path.join(_KOKORO_DIR, "onnx_model_fp16.onnx")
+        vbin = os.path.join(_KOKORO_DIR, "voices_%s.bin" % vfile)
+        if not (os.path.isfile(model) and os.path.isfile(vbin)):
+            return False
+        if _KOKORO_CACHE["tok"] is None:
+            _KOKORO_CACHE["tok"] = Tokenizer()
+            _KOKORO_CACHE["sess"] = InferenceSession(model)
+        tok, sess = _KOKORO_CACHE["tok"], _KOKORO_CACHE["sess"]
+        if vfile not in _KOKORO_CACHE["styles"]:
+            _KOKORO_CACHE["styles"][vfile] = np.fromfile(
+                vbin, dtype=np.float32).reshape(-1, 1, 256)
+        phon = None
+        for l in (lang, "en-us"):
+            try:
+                phon = tok.phonemize(texto, lang=l)
+                break
+            except Exception:
+                continue
+        if not phon:
+            return False
+        tokens = tok.tokenize(phon)
+        if not tokens or len(tokens) > 500:
+            return False
+        style_all = _KOKORO_CACHE["styles"][vfile]
+        ref_s = style_all[min(len(tokens), style_all.shape[0] - 1)]
+        ids = np.array([[0] + list(tokens) + [0]], dtype=np.int64)
+        audio = sess.run(None, {
+            "input_ids": ids,
+            "style": ref_s,
+            "speed": np.ones(1, dtype=np.float32),
+        })[0][0]
+        tmp_wav = out_path + ".kokoro.wav"
+        data = (np.clip(audio, -1.0, 1.0) * 32767.0).astype("<i2")
+        with _wave.open(tmp_wav, "wb") as w:
+            w.setnchannels(1)
+            w.setsampwidth(2)
+            w.setframerate(24000)
+            w.writeframes(data.tobytes())
+        # convertir al formato/extension que esperan los llamadores (voz.mp3)
+        rc, _ = _run([FFMPEG, "-y", "-i", tmp_wav, "-ar", "44100",
+                      "-c:a", "libmp3lame", out_path], timeout=180)
+        try:
+            os.remove(tmp_wav)
+        except Exception:
+            pass
+        return rc == 0 and _ok(out_path, 1000)
+    except Exception:
+        return False
+
+
 def generar_voz(texto, out_mp3, voz_key="es_f"):
-    """Genera voz neural con Edge TTS. Si falla (sin internet, servicio caido),
-    genera audio sintético con ffmpeg como fallback para nunca quedarse sin audio."""
+    """Genera voz neural. Cadena: Kokoro (local, Apache-2.0, E70.1) ->
+    Edge TTS (internet, NO apto comercial) -> sintetico ffmpeg -> silencio.
+    Nunca se queda sin audio."""
+    # 1) Kokoro: local, sin internet, apto comercial. Preferido desde E70.1.
+    if _kokoro_sintetizar(texto, out_mp3, voz_key):
+        return out_mp3
+
+    # 2) Edge TTS (requiere internet; ver docs/E70_1_derechos_voz.md)
     try:
         voz = VOCES.get(voz_key, VOCES["es_f"])
         async def _g():
