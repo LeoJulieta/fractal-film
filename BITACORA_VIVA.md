@@ -1556,3 +1556,4 @@
 - [2026-12-22 19:08] [verificacion] WATCHDOG E68: probe 4/4 OK (groq 801.7ms, gpt-oss 1130.5ms, NIM 39794.4ms GRAVE sostenido, router 1313.9ms), regresion 40/40, retry: z-ai/glm-5.3:free=429 upstream, metrica agregada (19 lineas). Failover intacto sin depender de NIM.
 - [2026-12-22 22:25] [verificacion] PIPELINE AUTO ejecutado sin intervencion: arb=OK, scheduler=OK, profit=OK, IA=respondio.
 - [2026-12-22 19:28] [verificacion] WATCHDOG E68: probe 4/4 OK (groq 739.6ms, gpt-oss 1002.5ms, NIM 25930.8ms GRAVE sostenido, router 1319.8ms), regresion 40/40, retry: prime-intellect/intellect-4:free=429 upstream, metrica agregada (20 lineas). Failover intacto sin depender de NIM.
+- [2026-12-22 19:48] [verificacion] WATCHDOG E68: probe 4/4 OK (groq 699.5ms, gpt-oss 1581.0ms, NIM 25930.8ms GRAVE sostenido, router 1319.8ms), regresion 40/40, retry: z-ai/glm-5.3:free=connection_error (sin respuesta HTTP), metrica agregada (21 lineas). Failover intacto sin depender de NIM.
