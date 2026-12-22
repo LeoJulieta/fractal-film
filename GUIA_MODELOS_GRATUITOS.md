@@ -211,3 +211,11 @@ de instruccion), sin leer archivos gigantes.
 - Qwen3.8 27B: groq (principal) + gateway router fallback
 - GPT-OSS 120B: groq + openrouter + workers-ai (3 vias)
 - Command A: cohere directo + gateway
+
+
+## E62 (2026-12-21) Barrido multi-proveedor
+- NIM: 33 modelos; los 20 nuevos fuera de catalogo son embeddings/guards/chicos (inferiores a MiMo) -> nada que agregar.
+- BlockRun: lista 124 modelos pero los nuevos (gpt-6.x, claude-opus-5.x, deepseek-v4-pro) son PAGOS (HTTP 402 x402/USDC) -> EXCLUIDOS por regla 1. Solo los 9 OSS gratis (ya en catalogo).
+- Kilo: 401, requiere API key (no se crean cuentas).
+- OpenRouter free: 14 modelos; toolcall-fast:free AGREGADO (PASS con tools); glm-5.3:free e intellect-4:free = 429 upstream temporal, watchdog reintenta cada 2h.
+- CONCLUSION: catalogo actual cubre todo lo gratuito >= MiMo. Fallback: Nemotron Ultra 550B > Qwen4 35B > Qwen3 235B > DeepSeek free > gemini.
