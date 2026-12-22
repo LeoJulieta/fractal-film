@@ -226,12 +226,20 @@ def _kokoro_sintetizar(texto, out_path, voz_key="es_f"):
         return False
 
 
+# E70.1: fuente de la ultima voz generada (a38 la registra en resumen_run.json).
+# Valores: "kokoro" (Apache-2.0, apto comercial) | "edge_tts" (NO apto comercial)
+# | "sintetico_ffmpeg" | "silencio" | None (aun no se genero).
+ULTIMA_VOZ_FUENTE = None
+
+
 def generar_voz(texto, out_mp3, voz_key="es_f"):
     """Genera voz neural. Cadena: Kokoro (local, Apache-2.0, E70.1) ->
     Edge TTS (internet, NO apto comercial) -> sintetico ffmpeg -> silencio.
-    Nunca se queda sin audio."""
+    Nunca se queda sin audio. La fuente usada queda en ULTIMA_VOZ_FUENTE."""
+    global ULTIMA_VOZ_FUENTE
     # 1) Kokoro: local, sin internet, apto comercial. Preferido desde E70.1.
     if _kokoro_sintetizar(texto, out_mp3, voz_key):
+        ULTIMA_VOZ_FUENTE = "kokoro"
         return out_mp3
 
     # 2) Edge TTS (requiere internet; ver docs/E70_1_derechos_voz.md)
@@ -242,6 +250,7 @@ def generar_voz(texto, out_mp3, voz_key="es_f"):
             await edge_tts.Communicate(texto, voz).save(out_mp3)
         asyncio.new_event_loop().run_until_complete(_g())
         if _ok(out_mp3, 1000):
+            ULTIMA_VOZ_FUENTE = "edge_tts"
             return out_mp3
     except Exception:
         pass  # caerá al fallback sintético abajo
@@ -256,6 +265,7 @@ def generar_voz(texto, out_mp3, voz_key="es_f"):
             "-t", "%.2f" % dur, out_mp3
         ], timeout=120)
         if rc == 0 and _ok(out_mp3, 1000):
+            ULTIMA_VOZ_FUENTE = "sintetico_ffmpeg"
             return out_mp3
     except Exception:
         pass
@@ -269,10 +279,12 @@ def generar_voz(texto, out_mp3, voz_key="es_f"):
             "-t", "%.2f" % dur, out_mp3
         ], timeout=60)
         if rc == 0 and _ok(out_mp3, 1000):
+            ULTIMA_VOZ_FUENTE = "silencio"
             return out_mp3
     except Exception:
         pass
 
+    ULTIMA_VOZ_FUENTE = None
     raise RuntimeError("No se pudo generar audio ni con Edge TTS ni con ffmpeg")
 
 

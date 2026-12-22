@@ -514,3 +514,11 @@ Errores ya corregidos (no repetir): sintaxis Overpass `["a"|"b"]` NO válida
 - **SIGUIENTE (requiere OK usuario)**: integrar Kokoro como voz en a29.generar_voz/a38 (cambio de codigo productivo). Escuchar wavs de prueba primero.
 - E68: NIM free-tier degradado sostenido (4to picco 90.8s) - failover intacto (groq/openrouter primer y segundo). Watchdog cada 20min, metrica linea 7.
 - E70.2 NO listo para publicar (gancho debil, titulo desalineado, imagenes desacopladas) y ahora ademas sin voz comercial valida: proxima corrida debe usar Kokoro + broll + titulo alineado + gate E70.4.
+
+
+### Actualizacion 2026-12-22 (Kokoro INTEGRADO + registro de voz + docs continuidad/TTS)
+- **Kokoro INTEGRADO en a29.generar_voz** (commit 4410f7f): cadena Kokoro -> Edge -> sintetico ffmpeg -> silencio. a38 registra ahora `voz_fuente` (kokoro/edge_tts/sintetico_ffmpeg/silencio), `voz_bytes` y `voz_archivo_ok` en resumen_run.json; E2E verificado: FUENTE=kokoro BYTES=14019. Si voz_fuente=edge_tts el video NO es publicable comercialmente (leccion E70.1).
+- **docs/protocolo_continuidad_modelos.md**: cadena de failover 11 niveles (opencode free -> groq -> openrouter :free -> google -> NIM -> cohere -> cloudflare -> gateway :8787 -> router :1100 -> ollama local -> blockrun/kilo/aihorde) + procedimiento auto-proveerse de modelos + evaluacion solo lectura de DeepSeek Harness (MIT, respaldo candidato, NO instalado). Regla: ningun modelo frena la tarea (usuario 2026-12-22).
+- **docs/investigacion_tts_y_notificaciones.md**: TTS con mas voces (Kokoro integrado, ZONOS3 pendiente U1 = 43 idiomas+clonacion, Qwen3-TTS/VoxCPM2/Kitten candidatos sin licencia verificada) + Muse AI Meta (beneficio BAJO, sin API, no recomendado) + DeepSeek Harness. Búsqueda de voces ABIERTA (excepcion E68 autorizada).
+- **E70.4 gate titulos**: scripts/gate_titulos_duplicados.py v1.0.0, 7/7 tests PASS, PROBADO NO INTEGRADO (docs/E70_4_gate_titulos.md).
+- **Identidad de modelo (regla usuario)**: autor de estas tareas = Qwen4 35B A3B (NVIDIA NIM, gratis), alias "Muse Ember". Aciertos/errores documentados en cada doc.

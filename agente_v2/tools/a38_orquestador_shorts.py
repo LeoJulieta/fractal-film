@@ -170,17 +170,29 @@ def crear_video_shorts(tema, senal_nicho=None, audiencia="emprendedor",
     if not guion:
         guion = brief.get("angulo_desc", tema) + ". " + brief.get("tema", "")
 
-    # Generar voz
+    # Generar voz (E70.1: registrar fuente real + verificar archivo)
     try:
         MOTOR.generar_voz(guion, voz_mp3, "es_f")
         tiene_voz = True
         resultados["guion_fuente"] = brief.get("guion_fuente", "plantilla")
         resultados["voz_chars"] = len(guion)
-        print(safe("  Voz generada desde guion (%d chars, fuente=%s)" % (
-            len(guion), resultados["guion_fuente"])))
+        # Fuente de voz (kokoro/edge_tts/sintetico_ffmpeg/silencio) del motor a29
+        fuente_voz = getattr(MOTOR, "ULTIMA_VOZ_FUENTE", None) or "desconocida"
+        resultados["voz_fuente"] = fuente_voz
+        # Verificar que el archivo de voz existe y no esta vacio
+        if os.path.isfile(voz_mp3) and os.path.getsize(voz_mp3) > 1000:
+            resultados["voz_bytes"] = os.path.getsize(voz_mp3)
+            resultados["voz_archivo_ok"] = True
+        else:
+            resultados["voz_bytes"] = 0
+            resultados["voz_archivo_ok"] = False
+            print(safe("  Aviso: archivo de voz vacio o inexistente tras generar_voz"))
+        print(safe("  Voz generada (%d chars, guion=%s, voz=%s, %d bytes)" % (
+            len(guion), resultados["guion_fuente"], fuente_voz,
+            resultados["voz_bytes"])))
     except Exception as e:
         # Fallback: generar audio sintético con ffmpeg (no necesita internet)
-        print(safe("  Aviso: Edge TTS no disponible (%s). Generando audio sintético con ffmpeg..." % safe(str(e))[:80]))
+        print(safe("  Aviso: TTS no disponible (%s). Generando audio sintético con ffmpeg..." % safe(str(e))[:80]))
         try:
             rc, log = MOTOR._run([
                 MOTOR.FFMPEG, "-y",
@@ -189,12 +201,21 @@ def crear_video_shorts(tema, senal_nicho=None, audiencia="emprendedor",
             ], timeout=60)
             if rc == 0 and os.path.exists(voz_mp3) and os.path.getsize(voz_mp3) > 1000:
                 tiene_voz = True
-                print(safe("  Audio sintético generado OK (%d bytes)" % os.path.getsize(voz_mp3)))
+                resultados["voz_fuente"] = "sintetico_ffmpeg_fallback"
+                resultados["voz_bytes"] = os.path.getsize(voz_mp3)
+                resultados["voz_archivo_ok"] = True
+                print(safe("  Audio sintético generado OK (%d bytes)" % resultados["voz_bytes"]))
             else:
                 tiene_voz = False
+                resultados["voz_fuente"] = "ninguna"
+                resultados["voz_bytes"] = 0
+                resultados["voz_archivo_ok"] = False
                 print(safe("  Audio sintético falló, continuando sin voz"))
         except Exception as e2:
             tiene_voz = False
+            resultados["voz_fuente"] = "ninguna"
+            resultados["voz_bytes"] = 0
+            resultados["voz_archivo_ok"] = False
             print(safe("  Audio sintético también falló: %s" % safe(str(e2))[:80]))
 
     # Render base (Remotion short o broll)
