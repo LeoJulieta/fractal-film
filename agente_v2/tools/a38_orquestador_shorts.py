@@ -366,7 +366,8 @@ def crear_video_shorts(tema, senal_nicho=None, audiencia="emprendedor",
     print(safe("[7/7] Control de Calidad: evaluando video..."))
     informe, informe_path = CALIDAD.evaluar(
         final_mp4, planos_path=montaje_path, breve_path=brief_path,
-        a13=resultados.get("a13_evidencia"), srt_path=srt_path)
+        a13=resultados.get("a13_evidencia"), srt_path=srt_path,
+        voz_fuente=resultados.get("voz_fuente") or "desconocida")
     resultados["pasos"]["control_calidad"] = "OK"
     resultados["archivos"]["informe_calidad"] = informe_path
     resultados["informe_calidad"] = informe

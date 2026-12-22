@@ -231,10 +231,19 @@ def _kokoro_sintetizar(texto, out_path, voz_key="es_f"):
 # | "sintetico_ffmpeg" | "silencio" | None (aun no se genero).
 ULTIMA_VOZ_FUENTE = None
 
+# E70.1b (ChatGPT 2026-12-22): fuentes SIN derechos de terceros, aptas para
+# produccion comercial. El gate de publicacion (a37) usa esta lista.
+# Edge TTS NO esta aqui (ver docs/E70_1_derechos_voz.md): dictamen del
+# proyecto = NO apto comercial sin autorizacion documentada de Microsoft.
+VOZ_AUTORIZADA_COMERCIAL = ("kokoro", "sintetico_ffmpeg",
+                            "sintetico_ffmpeg_fallback", "silencio")
 
-def generar_voz(texto, out_mp3, voz_key="es_f"):
-    """Genera voz neural. Cadena: Kokoro (local, Apache-2.0, E70.1) ->
-    Edge TTS (internet, NO apto comercial) -> sintetico ffmpeg -> silencio.
+
+def generar_voz(texto, out_mp3, voz_key="es_f", modo_comercial=True):
+    """Genera voz neural. Cadena comercial (E70.1b, modo_comercial=True):
+    Kokoro (local, Apache-2.0) -> sintetico ffmpeg -> silencio.
+    Edge TTS queda DESHABILITADO en produccion comercial: solo se usa con
+    modo_comercial=False (uso interno/dev con autorizacion explicita).
     Nunca se queda sin audio. La fuente usada queda en ULTIMA_VOZ_FUENTE."""
     global ULTIMA_VOZ_FUENTE
     # 1) Kokoro: local, sin internet, apto comercial. Preferido desde E70.1.
@@ -242,26 +251,33 @@ def generar_voz(texto, out_mp3, voz_key="es_f"):
         ULTIMA_VOZ_FUENTE = "kokoro"
         return out_mp3
 
-    # 2) Edge TTS (requiere internet; ver docs/E70_1_derechos_voz.md)
-    try:
-        voz = VOCES.get(voz_key, VOCES["es_f"])
-        async def _g():
-            import edge_tts
-            await edge_tts.Communicate(texto, voz).save(out_mp3)
-        asyncio.new_event_loop().run_until_complete(_g())
-        if _ok(out_mp3, 1000):
-            ULTIMA_VOZ_FUENTE = "edge_tts"
-            return out_mp3
-    except Exception:
-        pass  # caerá al fallback sintético abajo
+    # 2) Edge TTS SOLO si no es modo comercial (E70.1b: deshabilitado en
+    # produccion; requiere internet y ver docs/E70_1_derechos_voz.md)
+    if not modo_comercial:
+        try:
+            voz = VOCES.get(voz_key, VOCES["es_f"])
+            async def _g():
+                import edge_tts
+                await edge_tts.Communicate(texto, voz).save(out_mp3)
+            asyncio.new_event_loop().run_until_complete(_g())
+            if _ok(out_mp3, 1000):
+                ULTIMA_VOZ_FUENTE = "edge_tts"
+                return out_mp3
+        except Exception:
+            pass  # caerá al fallback sintético abajo
+    # En modo comercial: Edge se salta (fuente no autorizada) y se cae al
+    # sintetico autorizado de abajo.
 
     # Fallback: audio sintético con ffmpeg (siempre funciona, sin internet)
     try:
         dur = max(3.0, len(texto) * 0.08)  # ~0.08s por caracter
+        # E70.1b fix: pcm_s16le NO se puede muxear en contenedor .mp3 (rc!=0
+        # y el fallback caia siempre a silencio). Ahora se usa el codec por
+        # defecto del contenedor .mp3 (libmp3lame).
         rc, log = _run([
             FFMPEG, "-y",
             "-f", "lavfi", "-i", "sine=frequency=440:duration=%.2f" % dur,
-            "-ar", "44100", "-ac", "1", "-c:a", "pcm_s16le",
+            "-ar", "44100", "-ac", "1",
             "-t", "%.2f" % dur, out_mp3
         ], timeout=120)
         if rc == 0 and _ok(out_mp3, 1000):
@@ -285,7 +301,7 @@ def generar_voz(texto, out_mp3, voz_key="es_f"):
         pass
 
     ULTIMA_VOZ_FUENTE = None
-    raise RuntimeError("No se pudo generar audio ni con Edge TTS ni con ffmpeg")
+    raise RuntimeError("No se pudo generar audio (Kokoro/sintetico/ffmpeg) en modo comercial")
 
 
 def preparar_base_archivo(archivo, segundos, out_mp4):

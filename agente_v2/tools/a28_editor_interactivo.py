@@ -124,9 +124,18 @@ def run_job(job):
         texto = job.get("texto", "")
         guion = (job.get("guion") or brief or texto or "").strip()
         voz_mp3 = None
+        voz_fuente = None
         if job.get("voz", "ninguna") != "ninguna" and guion:
             voz_mp3 = os.path.join(d, "voz.mp3")
+            # E70.1b: el editor corre en modo comercial (default True) -> solo
+            # Kokoro/sintetico/silencio; Edge queda deshabilitado aqui.
             MOTOR.generar_voz(guion, voz_mp3, job.get("voz", "es_f"))
+            voz_fuente = MOTOR.ULTIMA_VOZ_FUENTE
+            job["voz_fuente"] = voz_fuente
+            if voz_fuente and voz_fuente not in MOTOR.VOZ_AUTORIZADA_COMERCIAL:
+                job["aviso_voz"] = ("VOZ NO AUTORIZADA COMERCIAL (fuente=%s): "
+                                    "no publicar sin autorizacion (E70.1b)"
+                                    % voz_fuente)
         # 2) Video base segun preset (mismo motor que el agente de YouTube)
         # Prioridad: (a) archivo adjunto local del usuario, (b) broll_real
         # descargado gratis por termino de busqueda, (c) fondo generado por Remotion.
@@ -422,7 +431,8 @@ async function refresh(){
     const cls = j.status==='done'?'ok':(j.status==='error'?'bad':'warn');
     const links = j.status==='done' ? "<div class=sub><a href='/files/"+j.id+"/video.mp4' download>descargar video</a> | <a href='/files/"+j.id+"/brief.txt' download>brief</a>"+(j.srt?" | <a href='/files/"+j.id+"/subtitulos.srt' download>subtitulos.srt</a>":'')+"</div>" : '';
     const vid = j.status==='done' ? "<video controls preload='metadata' src='/files/"+j.id+"/video.mp4'></video>"+links : '';
-    h += '<tr><td>'+j.name+'<div class=sub>'+j.id+'</div></td><td>'+j.preset+'</td><td class='+cls+'>'+j.status+(j.error?'<div class=sub>'+j.error+'</div>':'')+'</td><td>'+vid+'</td></tr>';
+    const voz = j.voz_fuente ? '<div class=sub>voz: '+j.voz_fuente+(j.aviso_voz?' — <b style="color:#c00">'+j.aviso_voz+'</b>':'')+'</div>' : '';
+    h += '<tr><td>'+j.name+'<div class=sub>'+j.id+'</div></td><td>'+j.preset+'</td><td class='+cls+'>'+j.status+(j.error?'<div class=sub>'+j.error+'</div>':'')+voz+'</td><td>'+vid+'</td></tr>';
   }
   document.getElementById('lista').innerHTML = h + '</table>';
 }

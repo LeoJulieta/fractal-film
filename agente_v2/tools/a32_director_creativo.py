@@ -19,6 +19,7 @@ import argparse
 import importlib.util
 import json
 import os
+import re
 import sys
 import uuid
 from datetime import datetime
@@ -88,16 +89,44 @@ def _clasificar_error_llm(msg):
     return "ERROR"
 
 
+_MARCADOR_GUION = re.compile(
+    r"^(\d+[\.\)]\s|[-*•]\s|\d{1,2}:\d{2}|\d+\s*-\s*\d+\s*s)")
+
+
 def _extraer_guion_llm(txt):
     """Extrae y valida el array de guion. Devuelve (guion|None, motivo).
-    Detecta: vacio, solo razonamiento (reasoning-only) y JSON invalido."""
+    Detecta: vacio, solo razonamiento (reasoning-only), texto plano
+    valido, JSON invalido y estructura invalida.
+
+    Correccion preventiva ChatGPT 2026-12-21: la heuristica anterior
+    ("sin brackets = reasoning-only") daba FALSO POSITIVO con guiones
+    de texto plano validos. Ahora distingue 6 casos:
+      1. texto plano valido (>=3 lineas cortas con marcador) -> guion
+      2. JSON valido con guion -> guion
+      3. razonamiento sin respuesta (prosa) -> REASONING_ONLY
+      4. JSON invalido -> JSON_INVALIDO
+      5. estructura invalida -> ESTRUCTURA_INVALIDA
+      6. respuesta vacia -> VACIO
+    Limitacion documentada: prosa de razonamiento fragmentada en >=3
+    lineas cortas sin marcadores podria aceptarse (heuristica, no
+    perfecta); los tests cubren los casos tipicos."""
     if txt is None:
         return None, "VACIO"
     txt = txt.strip()
     if not txt:
         return None, "VACIO"
-    # reasoning-only: sin ningun estructura JSON (prosa de razonamiento)
+    # Sin brackets: distinguir texto plano valido (caso 1) de
+    # razonamiento sin respuesta (caso 3).
     if "[" not in txt and "{" not in txt:
+        lineas = [l.strip() for l in txt.splitlines() if l.strip()]
+        con_marcador = sum(1 for l in lineas if _MARCADOR_GUION.match(l))
+        es_texto_plano = (
+            len(lineas) >= 3
+            and (con_marcador >= 3 or all(len(l) <= 80 for l in lineas)))
+        if es_texto_plano:
+            guion = [{"orden": i, "t": str(i), "texto": l}
+                     for i, l in enumerate(lineas, 1)]
+            return guion, None
         return None, "REASONING_ONLY"
     if txt.startswith("```"):
         partes = txt.split("\n", 1)

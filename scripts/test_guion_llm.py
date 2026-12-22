@@ -66,6 +66,58 @@ def main():
     g, m = A32M._extraer_guion_llm("[{orden: 1, texto:")
     check("JSON roto -> JSON_INVALIDO", g is None and m == "JSON_INVALIDO")
 
+    # Correccion preventiva ChatGPT 2026-12-21: los 6 casos
+    print("== 6 casos texto plano vs reasoning (prevencion) ==")
+    # Caso 1: texto plano CON GUIONES validos (no debe dar falso
+    # positivo REASONING_ONLY)
+    plano_guiones = (
+        "- Gancho: tu negocio necesita una web hoy\n"
+        "- Problema: los clientes no te encuentran online\n"
+        "- Solucion: una pagina que convierte\n"
+        "- Prueba: mockups reales de tu rubro\n"
+        "- CTA: escribime y te la hago")
+    g, m = A32M._extraer_guion_llm(plano_guiones)
+    check("caso1 texto plano con guiones -> aceptado",
+          g is not None and len(g) == 5 and m is None)
+    # Caso 1b: texto plano numerado (otro marcador comun)
+    plano_num = (
+        "1) Gancho fuerte para detener el scroll\n"
+        "2) Planteo del problema real\n"
+        "3) Desarrollo con datos concretos\n"
+        "4) Revelacion de la solucion\n"
+        "5) Cierre con llamado a la accion")
+    g, m = A32M._extraer_guion_llm(plano_num)
+    check("caso1b texto plano numerado -> aceptado",
+          g is not None and len(g) == 5 and m is None)
+    # Caso 3: razonamiento en prosa multi-linea SIN marcadores no
+    # debe aceptarse (prosa tipica de LLM = parrafos largos)
+    prosa_multi = (
+        "Vamos a analizar el tema con calma para asegurarnos de que "
+        "todo quede bien redactado antes de entregar cualquier cosa.\n"
+        "Primero conviene revisar el contexto general del asunto y "
+        "despues redactar algo coherente para el usuario final sin "
+        "olvidar el tono que nos pidieron al principio de la tarea.\n"
+        "En conclusion, aun no tengo una respuesta final que pueda "
+        "devolver como guion valido para este video.")
+    g, m = A32M._extraer_guion_llm(prosa_multi)
+    check("caso3 prosa multi-linea sin marcadores -> REASONING_ONLY",
+          g is None and m == "REASONING_ONLY")
+    # Caso 2: JSON valido que CONTIENE guiones dentro de los textos
+    con_guion_interno = (
+        '[{"orden":1,"t":"0-3s","texto":"Paso 1 - gancho"},'
+        '{"orden":2,"t":"3-11s","texto":"Paso 2 - planteo"},'
+        '{"orden":3,"t":"11-41s","texto":"Paso 3 - desarrollo"}]')
+    g, m = A32M._extraer_guion_llm(con_guion_interno)
+    check("caso2 JSON con guiones internos -> aceptado",
+          g is not None and len(g) == 3 and m is None)
+    # Caso 6: respuesta None (sin contenido)
+    g, m = A32M._extraer_guion_llm(None)
+    check("caso6 respuesta None -> VACIO", g is None and m == "VACIO")
+    # Caso 5: lista de strings (estructura sin campos texto)
+    g, m = A32M._extraer_guion_llm('["a", "b", "c"]')
+    check("caso5 lista sin campos texto -> ESTRUCTURA_INVALIDA",
+          g is None and m == "ESTRUCTURA_INVALIDA")
+
     bueno = ('[{"orden":1,"t":"0-3s","texto":"Gancho fuerte aqui"},'
              '{"orden":2,"t":"3-11s","texto":"Planteo del problema"},'
              '{"orden":3,"t":"11-41s","texto":"Desarrollo paso a paso"},'

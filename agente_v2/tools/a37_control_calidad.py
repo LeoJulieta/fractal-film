@@ -32,6 +32,16 @@ if SCRIPTS not in sys.path:
 
 import audio_validacion  # validacion de audio por contenido (ffmpeg)
 
+# E70.1b (ChatGPT 2026-12-22): gate de derechos de voz. Fuente unica de
+# verdad en a29 (VOZ_AUTORIZADA_COMERCIAL); si el import falla se usa esta
+# copia fail-safe (misma definicion) para no romper el QC.
+try:
+    import a29_motor_render as _a29
+    VOZ_AUTORIZADA_COMERCIAL = _a29.VOZ_AUTORIZADA_COMERCIAL
+except Exception:
+    VOZ_AUTORIZADA_COMERCIAL = ("kokoro", "sintetico_ffmpeg",
+                                "sintetico_ffmpeg_fallback", "silencio")
+
 OUT = os.path.join(ROOT, "out", "control_calidad")
 os.makedirs(OUT, exist_ok=True)
 
@@ -168,12 +178,16 @@ def puntuar_calidad(video_info, planos_json=None, audio_info=None):
 
 
 def evaluar(video_path, planos_path=None, breve_path=None, a13=None,
-            srt_path=None):
+            srt_path=None, voz_fuente=None):
     """Evaluacion completa de calidad.
 
     a13: opcional dict con estado/evidencia de A13 (gate separado, no suma al score).
     srt_path: opcional .srt del guion -> gate de sincronia voz/subtitulo
     (informativo, no suma al score 0-100).
+    voz_fuente: opcional, fuente de la voz (E70.1b). Si se provee y NO esta
+    en VOZ_AUTORIZADA_COMERCIAL (ej. edge_tts), bloquea listo_para_publicar
+    aunque el score sea alto. Si no se provee, el gate queda NO_EVALUADO y
+    no altera el score (compatibilidad con llamadas sin fuente).
     """
     video_info = analizar_video(video_path)
     audio_info = audio_validacion.analizar_audio(
@@ -224,6 +238,24 @@ def evaluar(video_path, planos_path=None, breve_path=None, a13=None,
                      "validacion_temporal": "FALLA",
                      "sincronia_acustica": acustico}
 
+    # Gate de voz E70.1b (ChatGPT 2026-12-22): toda pieza con fuente de voz
+    # no autorizada para uso comercial (edge_tts) o desconocida NO puede
+    # quedar "listo_para_publicar". Protege contra cadena incoherente.
+    if voz_fuente is None:
+        voz_gate = {"estado": "NO_EVALUADO",
+                    "nota": "sin voz_fuente; gate no altera la decision",
+                    "fuente": None, "autorizada_comercial": None}
+    else:
+        autorizada = voz_fuente in VOZ_AUTORIZADA_COMERCIAL
+        voz_gate = {
+            "estado": "OK" if autorizada else "FALLA",
+            "fuente": voz_fuente,
+            "autorizada_comercial": autorizada,
+            "motivo": None if autorizada else
+                      "fuente de voz no autorizada comercialmente "
+                      "(regenerar con Kokoro/sintetico autorizado)",
+        }
+
     informe = {
         "id": datetime.now().strftime("%Y%m%d_%H%M%S") + "_" + uuid.uuid4().hex[:6],
         "fecha": datetime.now().isoformat(),
@@ -240,10 +272,12 @@ def evaluar(video_path, planos_path=None, breve_path=None, a13=None,
         "audio": audio_info,
         "aplicacion_a13": a13_rep,
         "sincronia_subs": subs_gate,
+        "voz_derechos": voz_gate,
         "detalles": detalles,
         "planos_verificados": bool(planos_path),
         "breve_verificado": bool(breve_path),
-        "listo_para_publicar": score >= 75,
+        "listo_para_publicar": (score >= 75 and
+                                voz_gate.get("estado") != "FALLA"),
         "recomendaciones": [],
     }
 
@@ -265,6 +299,10 @@ def evaluar(video_path, planos_path=None, breve_path=None, a13=None,
             informe["recomendaciones"].append("Revisar detalles menores antes de publicar")
 
     # Gate de subs: recomendacion siempre visible aunque el score sea 100
+    if voz_gate.get("estado") == "FALLA":
+        informe["recomendaciones"].append(
+            "VOZ NO AUTORIZADA COMERCIAL (fuente=%s): bloqueado para "
+            "publicar - regenerar con Kokoro" % voz_gate.get("fuente"))
     if subs_gate.get("estado") == "FALLA":
         informe["recomendaciones"].append(
             "Subtitulos desfasados respecto a la voz (%s)"
@@ -283,6 +321,8 @@ def evaluar(video_path, planos_path=None, breve_path=None, a13=None,
     print(safe("CALIDAD: %s/100 - %s (%s)" % (score, nivel, out_path)))
     print(safe("  Voz/sub (TEMPORAL): %s | acustica: NO_VALIDADO"
                % subs_gate.get("estado")))
+    print(safe("  Voz derechos: %s (fuente=%s)"
+               % (voz_gate.get("estado"), voz_gate.get("fuente"))))
     for d in detalles:
         print("  - %s" % d)
     return informe, out_path
@@ -294,8 +334,12 @@ def main():
     ap.add_argument("--planos", default=None, help="Ruta al JSON de planos (montaje)")
     ap.add_argument("--breve", default=None, help="Ruta al brief creativo (opcional)")
     ap.add_argument("--srt", default=None, help="SRT opcional (gate sincronia voz/sub)")
+    ap.add_argument("--voz-fuente", default=None,
+                    help="E70.1b: fuente de la voz (kokoro/edge_tts/...) "
+                         "para el gate de derechos de voz")
     a = ap.parse_args()
-    informe, path = evaluar(a.video, a.planos, a.breve, srt_path=a.srt)
+    informe, path = evaluar(a.video, a.planos, a.breve, srt_path=a.srt,
+                            voz_fuente=a.voz_fuente)
     return 0 if informe["listo_para_publicar"] else 1
 
 
