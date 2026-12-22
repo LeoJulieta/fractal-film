@@ -187,26 +187,69 @@ def _kokoro_sintetizar(texto, out_path, voz_key="es_f"):
         if vfile not in _KOKORO_CACHE["styles"]:
             _KOKORO_CACHE["styles"][vfile] = np.fromfile(
                 vbin, dtype=np.float32).reshape(-1, 1, 256)
-        phon = None
-        for l in (lang, "en-us"):
-            try:
-                phon = tok.phonemize(texto, lang=l)
-                break
-            except Exception:
-                continue
-        if not phon:
-            return False
-        tokens = tok.tokenize(phon)
-        if not tokens or len(tokens) > 500:
-            return False
+        # Kokoro produce NaN para textos largos (>~100 tokens). Solucion:
+        # dividir en chunks por oraciones/palabras, sintetizar cada uno y
+        # concatenar los arrays de audio. Max 80 tokens por chunk (margen).
+        MAX_TOKENS = 80
         style_all = _KOKORO_CACHE["styles"][vfile]
-        ref_s = style_all[min(len(tokens), style_all.shape[0] - 1)]
-        ids = np.array([[0] + list(tokens) + [0]], dtype=np.int64)
-        audio = sess.run(None, {
-            "input_ids": ids,
-            "style": ref_s,
-            "speed": np.ones(1, dtype=np.float32),
-        })[0][0]
+
+        # Dividir texto en chunks por oraciones primero, luego por palabras
+        import re as _re
+        oraciones = _re.split(r'(?<=[.!?])\s+', texto.strip())
+        chunks_texto = []
+        for o in oraciones:
+            o = o.strip()
+            if not o:
+                continue
+            # Si una oracion es muy larga, dividir por palabras
+            palabras = o.split()
+            cur = []
+            for w in palabras:
+                cur.append(w)
+                # estimar tokens: ~1.2 tokens por palabra promedio
+                if len(cur) >= 12:
+                    chunks_texto.append(" ".join(cur))
+                    cur = []
+            if cur:
+                chunks_texto.append(" ".join(cur))
+        if not chunks_texto:
+            chunks_texto = [texto]
+
+        # Sintetizar cada chunk por separado
+        audio_parts = []
+        for chunk in chunks_texto:
+            chunk = chunk.strip()
+            if not chunk:
+                continue
+            phon = None
+            for l in (lang, "en-us"):
+                try:
+                    phon = tok.phonemize(chunk, lang=l)
+                    break
+                except Exception:
+                    continue
+            if not phon:
+                continue
+            tokens = tok.tokenize(phon)
+            if not tokens or len(tokens) > 500:
+                continue
+            # Si aun es muy largo, truncar a MAX_TOKENS
+            if len(tokens) > MAX_TOKENS:
+                tokens = tokens[:MAX_TOKENS]
+            ref_s = style_all[min(len(tokens), style_all.shape[0] - 1)]
+            ids = np.array([[0] + list(tokens) + [0]], dtype=np.int64)
+            audio = sess.run(None, {
+                "input_ids": ids,
+                "style": ref_s,
+                "speed": np.ones(1, dtype=np.float32),
+            })[0][0]
+            # Guardia NaN/Inf
+            audio = np.nan_to_num(audio, nan=0.0, posinf=1.0, neginf=-1.0)
+            audio_parts.append(audio)
+
+        if not audio_parts:
+            return False
+        audio = np.concatenate(audio_parts)
         tmp_wav = out_path + ".kokoro.wav"
         data = (np.clip(audio, -1.0, 1.0) * 32767.0).astype("<i2")
         with _wave.open(tmp_wav, "wb") as w:

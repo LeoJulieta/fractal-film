@@ -163,10 +163,12 @@ def crear_video_shorts(tema, senal_nicho=None, audiencia="emprendedor",
     # guion de 5 lineas del Qwen 3.8 27B se ignoraba (voz muy corta).
     _guion_items = brief.get("guion") or []
     guion = ". ".join(
-        str(x.get("texto", "")).strip()
+        str(x.get("texto", "")).strip().rstrip(".!?")
         for x in _guion_items
         if isinstance(x, dict) and x.get("texto")
     ).strip()
+    if guion:
+        guion = guion + "."
     if not guion:
         guion = brief.get("angulo_desc", tema) + ". " + brief.get("tema", "")
 
