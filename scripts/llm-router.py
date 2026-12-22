@@ -7,7 +7,7 @@ prueba backends y pools de modelos gratuitos en orden hasta que uno responde:
 
   1. kaggle     — servidor LLM en T4 x2 via tunel Cloudflare (out/kaggle/llm-endpoint.json).
   2. groq       — pool multi-modelo gratis (200K TPD por modelo). Requiere GROQ_API_KEY.
-  3. openrouter — pool de modelos :free verificados (incl. particle-1 DeepSeek V4.1 post-train).
+  3. openrouter — pool de modelos :free verificados (campeon nemotron-ultra-550b; E66: particle-1 y ernie-5.5 retirados, ya no existen en OpenRouter 2026-12-21).
                   Requiere OPENROUTER_API_KEY (20 RPM / 50 req/dia sin creditos).
   4. nvidia     — NVIDIA NIM free tier (40 RPM). Requiere NVIDIA_API_KEY.
   5. gemini     — Google AI Studio multi-modelo gratis. Requiere GEMINI_API_KEY.
@@ -85,12 +85,12 @@ BACKENDS = [
         "kind": "openai",
         "base_url": "https://openrouter.ai/api/v1",
         "api_key_env": "OPENROUTER_API_KEY",
-        "model": "particle-ai/particle-1:free",
+        "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
         "models": [
-            "particle-ai/particle-1:free",
             "nvidia/nemotron-3-ultra-550b-a55b:free",
             "nvidia/nemotron-3.5-lightning:free",
-            "baidu/ernie-5.5-flash-preview:free",
+            "nvidia/nemotron-3.5-super-vl:free",
+            "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
             "google/gemma-4-31b-it:free",
             "recursive/flint-v1.1:free",
             "liquid/lfm-3-1.7b:free",

@@ -57,6 +57,20 @@ def _ok(p, minimo=10000):
     return os.path.isfile(p) and os.path.getsize(p) > minimo
 
 
+def guardia_disco(min_gb=5.0, path=None):
+    """E66 (aprobado usuario 2026-12-22): guardia de espacio en disco antes de
+    renders largos. Lanza RuntimeError si el libre es < min_gb (evita renders
+    que mueren a mitad y dejan archivos corruptos, leccion E36: temp 69GB).
+    Devuelve GB libres."""
+    destino = path or os.path.expanduser("~")
+    libre_gb = shutil.disk_usage(destino).free / (1024 ** 3)
+    if libre_gb < min_gb:
+        raise RuntimeError(
+            "guardia_disco: solo %.2f GB libres en %s (minimo %.1f GB). "
+            "Liberar espacio antes de renderizar." % (libre_gb, destino, min_gb))
+    return libre_gb
+
+
 def root_fractal(preferida=None):
     """Raiz del proyecto fractal-film (donde vive Remotion)."""
     if preferida and os.path.isdir(os.path.join(preferida, "src")):
@@ -79,6 +93,7 @@ def render_main(disponible_root, out_mp4, preview=False):
     root = root_fractal(disponible_root)
     if not root:
         return False
+    guardia_disco()
     cmd = [NPX, "remotion", "render", "src/index.ts", "Main", out_mp4, "--log=error"]
     if preview:
         cmd += ["--scale=0.5", "--frames=0-449"]
@@ -101,6 +116,7 @@ def render_short(disponible_root, out_mp4, desde=0, segundos=15):
     root = root_fractal(disponible_root)
     if not root:
         return False
+    guardia_disco()
     total = 1350  # pelicula: 45 s @ 30 fps (src/timeline.ts)
     f0 = max(0, min(int(desde), total - 1))
     n = max(1, int(round(float(segundos) * 30)))

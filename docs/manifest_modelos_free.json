@@ -1,0 +1,68 @@
+{
+  "fecha": "2026-12-21",
+  "modelo_sesion": "Qwen4 35B A3B (nvidia NIM, gratis, 40 RPM)",
+  "nuevos_hoy": {
+    "toolcall-fast": {
+      "id": "scaledown/toolcall-fast:free",
+      "estado": "PASS con tools",
+      "proveedor": "openrouter-free"
+    }
+  },
+  "pendientes_reintento": [
+    {
+      "id": "z-ai/glm-5.3:free",
+      "estado": "429 upstream temporal (Decart)",
+      "accion": "reintentar en proxima sesion"
+    },
+    {
+      "id": "prime-intellect/intellect-4:free",
+      "estado": "429 upstream temporal",
+      "accion": "reintentar en proxima sesion"
+    }
+  ],
+  "campeones_validados": {
+    "nemotron-3-ultra-550b": {
+      "id": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "estado": "PASS (openrouter-free/kilo/blockrun)"
+    },
+    "qwen4-35b-a3b": {
+      "id": "nvidia/qwen4-35b-a3b",
+      "estado": "PASS NIM 2026-12-15"
+    },
+    "qwen3-235b": {
+      "id": "qwen/qwen3-235b-a22b:free",
+      "estado": "PASS"
+    },
+    "deepseek-v4.1-flash-free": {
+      "id": "opencode/deepseek-v4.1-flash-free",
+      "estado": "PASS subagente 2026-12-21"
+    },
+    "mimo-v2.6-flash-free": {
+      "id": "opencode/mimo-v2.6-flash-free",
+      "estado": "PASS (modelo actual del proyecto)"
+    }
+  },
+  "fallback_regla": "si un modelo falla -> mismo o superior (nemotron-ultra > qwen4-35b > deepseek-free > gemini); nunca inferior a MiMo",
+  "E65_barrido_catalogo_opencode": {
+    "fecha": "2026-12-21",
+    "catalogo_total": 331,
+    "gratis": 54,
+    "nuevos_fallback_subagentes_opencode": [
+      "opencode/hy4-flash-free",
+      "opencode/iceman-free",
+      "opencode/subq-savant-1.4-free",
+      "opencode/big-pickle"
+    ],
+    "kilo_intellect4": "429 mismo upstream que OpenRouter (temporal, NO problema nuestro)",
+    "router_stale": "particle-ai/particle-1:free y baidu/ernie-5.5-flash-preview:free ya NO existen en OpenRouter (lista del router desactualizada, no agregar)",
+    "descartados": "groq/allam-2-7b y nvidia riva-translate/ising-calibration: inferiores a MiMo o no-chat",
+    "regla_fallback": "deepseek-v4.1-flash-free / mimo -> hy4-flash-free / iceman-free / subq-savant-1.4-free (opencode free, built-in) -> nunca inferior a MiMo",
+    "hy4_flash_free_verificado": "PASS subagente E2E 2026-12-21 (respondio OK, ses_d64baa221ffe)",
+    "fallbacks_verificados_E2E": {
+      "hy4-flash-free": "PASS",
+      "iceman-free": "PASS (ses_d64b77388ffe)",
+      "subq-savant-1.4-free": "PASS (ses_d64b77387ffe)",
+      "big-pickle": "PASS (ses_d64b77386ffe)"
+    }
+  }
+}
