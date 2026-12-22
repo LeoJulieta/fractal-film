@@ -498,3 +498,11 @@ Errores ya corregidos (no repetir): sintaxis Overpass `["a"|"b"]` NO válida
 - ChatGPT: cerrar diálogo Plus si tapa el composer; botón Enviar = el visible (clones ocultos aria-disabled); fill sobre ref fresco post-snapshot.
 
 *Actualizado: 2026-12-22 (E61-E69, directiva ChatGPT, auditoría YouTube).*
+
+
+### Actualizacion 2026-12-22 (E70.1 dictamen derechos voz)
+- **Edge TTS: NO APTO para uso comercial** (ver docs/E70_1_derechos_voz.md, 13 fuentes). El paquete edge-tts (LGPL/MIT) cubre solo el codigo, NO voces/audios; Microsoft Q&A: uso sin Azure puede violar ToS. Los videos del pipeline con voz es_f/pt_m etc. NO deben publicarse comercialmente con esa voz.
+- **Alternativas recomendadas**: Kokoro TTS (Apache-2.0 codigo+pesos, CPU, prueba real en curso scripts/test_kokoro_e70.py) y ZONOS3-Mini (Apache-2.0, 43 idiomas, clonacion 60s = voz propia del usuario, bloqueado por U1).
+- **Descartadas**: Coqui/XTTS (modelo no comercial, empresa cerrada), Piper condicional (GPL + voces mixtas).
+- E70.2 (revision editorial): Short E69 NO listo para publicar (gancho debil, titulo desalineado, imagenes desacopladas) + ahora sin voz comercial. docs/E70_2_revision_editorial.md.
+- E70.4 gate titulos duplicados: en construccion (subagente). E68 continuo cada 20 min (alerta: picco NIM 26.6s en corrida 4).
