@@ -506,3 +506,11 @@ Errores ya corregidos (no repetir): sintaxis Overpass `["a"|"b"]` NO válida
 - **Descartadas**: Coqui/XTTS (modelo no comercial, empresa cerrada), Piper condicional (GPL + voces mixtas).
 - E70.2 (revision editorial): Short E69 NO listo para publicar (gancho debil, titulo desalineado, imagenes desacopladas) + ahora sin voz comercial. docs/E70_2_revision_editorial.md.
 - E70.4 gate titulos duplicados: en construccion (subagente). E68 continuo cada 20 min (alerta: picco NIM 26.6s en corrida 4).
+
+
+### Actualizacion 2026-12-22 (E70.1 Kokoro PROBADO)
+- **Kokoro TTS PROBADO 5/5 E2E local**: voces es (ef_dora, em_alex), pt (pf_dora, pm_alex) y control en (af_heart) sintetizadas con audio real 3.4-5.0s. Modelo: onnx-community/Kokoro-82M-v1.0-ONNX model_fp16 163MB (Apache-2.0, descargas directas OK; el repo hexgrad-ONNX da 401/gated, NO usar). Script: scripts/test_kokoro_e70.py (espeak-ng de kokoro-onnx + onnxruntime puro + style vector por voz indexado len(tokens)). Evidencia+SHA256: out/e70_1_kokoro/evidencia.json.
+- **Ruta comercial de voz CONFIRMADA**: Kokoro reemplaza Edge TTS (NO APTO comercial) sin costo, sin U1, corre en CPU (8GB OK).
+- **SIGUIENTE (requiere OK usuario)**: integrar Kokoro como voz en a29.generar_voz/a38 (cambio de codigo productivo). Escuchar wavs de prueba primero.
+- E68: NIM free-tier degradado sostenido (4to picco 90.8s) - failover intacto (groq/openrouter primer y segundo). Watchdog cada 20min, metrica linea 7.
+- E70.2 NO listo para publicar (gancho debil, titulo desalineado, imagenes desacopladas) y ahora ademas sin voz comercial valida: proxima corrida debe usar Kokoro + broll + titulo alineado + gate E70.4.
