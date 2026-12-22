@@ -260,10 +260,18 @@ def _cuerpo_http_error(e):
 
 
 def _es_error_reintenable(code, cuerpo_str):
-    """True si el error indica limite transitorio, cuota o modelo no disponible."""
+    """True si el error indica limite transitorio, cuota o modelo no disponible.
+
+    E67 (fix bug real 2026-12-22): 401/403 SIEMPRE reintenable. Antes un 403
+    con cuerpo sin patron conocido se PROXEABA al cliente y cortaba el failover
+    (sintoma: pipeline 'IA=no disponible: HTTP 403' con router health OK).
+    Un fallo de auth significa que ese backend no sirve -> siguiente backend.
+    """
     if code in (429,) or code >= 500:
         return True
-    if code in (400, 402, 403, 404):
+    if code in (401, 403):
+        return True
+    if code in (400, 402, 404):
         low = cuerpo_str.lower()
         return any(patron in low for patron in _ERRORES_REINTENTABLES)
     return False
