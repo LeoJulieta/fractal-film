@@ -338,8 +338,13 @@ def crear_video_shorts(tema, senal_nicho=None, audiencia="emprendedor",
         print(safe("[6c] Subtitulos: generando SRT desde el guion..."))
         try:
             srt_path = os.path.join(d, "subtitulos.srt")
+            # E70.3 fix: generar SRT sobre la duracion REAL de la voz,
+            # no sobre la del video (video puede ser 30s y voz 23s -> desfase
+            # progresivo de subtítulos). Fuente: docs/E70_3_asr_sincronia.md.
+            dur_voz = MOTOR.duracion(voz_mp3) if os.path.exists(voz_mp3) \
+                else MOTOR.duracion(final_mp4)
             MOTOR.generar_srt(guion, srt_path,
-                              MOTOR.duracion(final_mp4), tipo="destacados")
+                              dur_voz, tipo="destacados")
             con_subs = os.path.join(d, "video_subs.mp4")
             MOTOR.quemar_subs(final_mp4, srt_path, con_subs, tipo="destacados")
             if os.path.exists(con_subs) and os.path.getsize(con_subs) > 1000:
