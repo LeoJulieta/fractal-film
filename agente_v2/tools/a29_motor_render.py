@@ -671,54 +671,86 @@ def mezclar_sound_design(audio_in, tipo, dur_video, out_audio):
 
 
 def mux_voz(video_in, voz_mp3, out_mp4, musica_baja=True, loop_video=True,
-            musica_tipo="original", ducking=True, sound_design="nada"):
-    """Voz sobre el video. musica_baja=True mezcla la musica del video bajo
-    la voz; False deja solo la voz. musica_tipo ajusta el volumen de fondo:
+            musica_tipo="original", ducking=True, sound_design="nada",
+            musica_archivo=None):
+    """Voz sobre el video. musica_baja=True mezcla la musica bajo la voz;
+    False deja solo la voz. musica_tipo ajusta el volumen de fondo:
     original=0.22, suave=0.15, energetica=0.30, corporativa=0.18.
     ducking=True (E52, nivel lujo): la musica baja AUTOMATICAMENTE cuando
     habla la voz (sidechaincompress, como en publicidad real).
     sound_design (E53): riser/hit/transicion sintético al inicio del audio.
-    Si el video dura mas que el audio, el audio se repite en loop para
-    cubrir la duracion completa del video."""
+    musica_archivo (fix E70.2b 2026-12-23): si el video NO trae pista de
+    audio y se pasa un archivo de musica, se usa como cama (loop si es mas
+    corta que el video). FIX: la VOZ ya NO se loop-ea (bug: repetia el
+    gancho y cortaba a mitad de frase). La voz suena UNA vez; la cola la
+    cubre la musica (o silencio limpio si no hay musica). loop_video queda
+    deprecado (no-op, se acepta por compatibilidad)."""
     dv = duracion(video_in)
     da = duracion(voz_mp3)
     vol_map = {"original": 0.22, "suave": 0.15, "energetica": 0.30,
                "corporativa": 0.18, "sin_musica": 0.0}
     bg_vol = vol_map.get(musica_tipo, 0.22)
-    if musica_baja and not _tiene_audio(video_in):
-        musica_baja = False  # video sin musica (p.ej. hook A10): solo voz
+
+    video_trae_audio = _tiene_audio(video_in)
+    # Cama de musica (fix E70.2b): la del video si la trae; si el video no
+    # trae audio, musica_archivo (si existe). Si no hay ninguna, solo voz.
+    usar_cama_video = bool(musica_baja and video_trae_audio)
+    usar_cama_archivo = bool(musica_baja and not video_trae_audio
+                             and musica_archivo and os.path.isfile(musica_archivo))
+    if musica_baja and not video_trae_audio and not usar_cama_archivo:
+        musica_baja = False  # sin musica disponible: solo voz (cola limpia)
+
     cmd = [FFMPEG, "-y", "-i", video_in]
-    # Si el video es mas largo que el audio, repetir el audio en loop.
-    # IMPORTANTE: -stream_loop -1 es infinito -> SIEMPRE llevar -t con la
-    # duracion objetivo (video), si no ffmpeg no termina nunca (bug 900s timeout).
-    # BUG 2026-12-18: -stream_loop iba ANTES de -i video_in, es decir, se
-    # loop-eaba el VIDEO (inutil) y el AUDIO quedaba corto (7.6s en video de
-    # 60s). Ahora va justo antes de -i voz_mp3 para repetir la voz.
-    loop_activo = bool(loop_video and dv > da > 0)
-    if loop_activo:
-        cmd += ["-stream_loop", "-1"]
-    cmd += ["-i", voz_mp3,
-            "-map", "0:v:0", "-c:v", "copy"]
+    # FIX 2026-12-23 (E70.2b): la VOZ NUNCA se loop-ea. Antes, si la voz era
+    # mas corta que el video se repetia en loop (-stream_loop -1), lo que
+    # hacia que el short repitiera el gancho y cortara a mitad de frase.
+    # Ahora la voz suena UNA sola vez y la cola la cubre la cama (musica).
+    cmd += ["-i", voz_mp3]
+    # Cama por archivo (solo si el video no trae audio): input 2. Loop solo
+    # si la musica es mas corta que el video; -t dv (abajo) acota la salida.
+    if usar_cama_archivo:
+        d_music = duracion(musica_archivo)
+        if dv > d_music > 0:
+            cmd += ["-stream_loop", "-1"]
+        cmd += ["-i", musica_archivo]
+    cmd += ["-map", "0:v:0", "-c:v", "copy"]
+    # Fuente de la cama: [0:a] (audio del video) o [2:a] (archivo).
+    cama = "0:a" if usar_cama_video else ("2:a" if usar_cama_archivo else None)
+    if os.environ.get("MUX_DEBUG"):
+        print("MUX_DEBUG video_trae_audio=%s usar_cama_video=%s "
+              "usar_cama_archivo=%s musica_archivo=%s cama=%s dv=%.2f da=%.2f"
+              % (video_trae_audio, usar_cama_video, usar_cama_archivo,
+                 musica_archivo, cama, dv, da), flush=True)
     # Pre-mezclar sound design sobre la voz si se pide
     voz_final = voz_mp3
     if sound_design != "nada" and voz_mp3:
         voz_sd = voz_mp3.rsplit(".", 1)[0] + "_sd.mp3"
         voz_final = mezclar_sound_design(voz_mp3, sound_design, da, voz_sd)
-    if musica_baja and ducking:
+    if cama and ducking:
         # Ducking pro: la voz comprime la musica (threshold 0.05 ~ -26dB,
         # ratio 6, ataque 20ms, release 250ms). amix al final re-une.
+        # FIX E70.2b (causa raiz medida 2026-12-23): sidechaincompress TRUNCA
+        # su salida a la duracion del SIDECHAIN (la voz). Si la voz es mas
+        # corta que el video, la cama de musica se cortaba con la voz y la
+        # cola quedaba SIN audio (audio 24.75s en video 29s -> cobertura
+        # 85.3%% FALLA). Solucion: pad-dear la voz a la duracion del video
+        # (apad=whole_dur=dv) ANTES del asplit, asi el sidechain mide dv y la
+        # cama musica cubre TODO el video. La cola queda sin ducking, que es
+        # lo correcto: ai no hay voz no hay nada que duck-ear.
         cmd += ["-filter_complex",
-                "[0:a]volume=%.2f[bg];[1:a]volume=1.0,asplit=2[vo][sc];"
+                "[%s]volume=%.2f[bg];[1:a]volume=1.0,apad=whole_dur=%.2f,"
+                "asplit=2[vo][sc];"
                 "[bg][sc]sidechaincompress=threshold=0.05:ratio=6:"
                 "attack=20:release=250[duck];"
                 "[duck][vo]amix=inputs=2:duration=longest:normalize=0[a]"
-                % bg_vol,
+                % (cama, bg_vol, dv),
                 "-map", "[a]", "-c:a", "aac", "-b:a", "192k",
                 "-ar", "48000", "-ac", "2"]
-    elif musica_baja:
+    elif cama:
         cmd += ["-filter_complex",
-                "[0:a]volume=%.2f[bg];[1:a]volume=1.0[vo];"
-                "[bg][vo]amix=inputs=2:duration=longest:normalize=0[a]" % bg_vol,
+                "[%s]volume=%.2f[bg];[1:a]volume=1.0[vo];"
+                "[bg][vo]amix=inputs=2:duration=longest:normalize=0[a]"
+                % (cama, bg_vol),
                 "-map", "[a]", "-c:a", "aac", "-b:a", "192k",
                 "-ar", "48000", "-ac", "2"]
     else:

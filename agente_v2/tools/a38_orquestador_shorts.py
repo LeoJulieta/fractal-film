@@ -319,10 +319,20 @@ def crear_video_shorts(tema, senal_nicho=None, audiencia="emprendedor",
     # Mux voz + sonido
     final_mp4 = os.path.join(d, "video_final.mp4")
     if tiene_voz:
+        # E70.2b fix: el video de Remotion no trae pista de audio, asi que se
+        # pasa una cama de musica (public/music.wav) para que la voz suene una
+        # sola vez y la cola la cubra la musica (no loop de voz).
+        musica_path = None
+        for cand in (os.path.join(ROOT, "public", "music.wav"),
+                     os.path.join(ROOT, "out", "audio", "music.wav")):
+            if os.path.isfile(cand):
+                musica_path = cand
+                break
         MOTOR.mux_voz(
             video_para_mux, voz_mp3, final_mp4,
             musica_baja=True, musica_tipo="original",
             sound_design="riser",
+            musica_archivo=musica_path,
         )
     else:
         # Solo video sin voz

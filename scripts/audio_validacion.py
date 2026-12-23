@@ -269,14 +269,16 @@ def analizar_audio(video_path, duracion_video=None, srt_path=None):
                             and not (info["volumen_max_db"] is not None
                                      and info["volumen_max_db"] > 0.0))
 
-    # 4) silencios inesperados: >1.5s, o al inicio/final. El total se
-    # informa pero solo se penaliza si supera 40% (pausas entre frases
-    # normales no invalidan la voz).
+    # 4) silencios inesperados: hueco >1.5s EN MEDIO o al inicio. El silencio
+    # FINAL (cola) es un end-card intencional (fix E70.2b 2026-12-23: la voz
+    # suena una sola vez y la cola la cubre la musica o un silencio limpio) ->
+    # NO se penaliza. El total se informa pero solo se penaliza si supera 40%.
     dur = video_dur or info["duracion"] or 1.0
     for s in silences:
-        if (s["duration"] > 1.5
-                or s["start"] < 0.5
-                or s["end"] > dur - 0.5):
+        es_cola = s["end"] > dur - 0.5  # silencio que toca el final = end-card
+        if es_cola:
+            continue
+        if s["duration"] > 1.5 or s["start"] < 0.5:
             info["silencio_inesperado"].append(s)
     info["silencio_total_pct"] = round(info["silencio_total"] / dur, 4)
     info["silencio_ok"] = (len(info["silencio_inesperado"]) == 0
