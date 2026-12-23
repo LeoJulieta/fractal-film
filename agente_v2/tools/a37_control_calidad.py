@@ -276,8 +276,9 @@ def evaluar(video_path, planos_path=None, breve_path=None, a13=None,
         "detalles": detalles,
         "planos_verificados": bool(planos_path),
         "breve_verificado": bool(breve_path),
-        "listo_para_publicar": (score >= 75 and
-                                voz_gate.get("estado") != "FALLA"),
+        "listo_para_publicar": (score >= 75
+                                and voz_gate.get("estado") != "FALLA"
+                                and audio_info.get("estado") == "OK"),
         "recomendaciones": [],
     }
 

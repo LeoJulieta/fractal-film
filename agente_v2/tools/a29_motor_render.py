@@ -215,38 +215,81 @@ def _kokoro_sintetizar(texto, out_path, voz_key="es_f"):
         if not chunks_texto:
             chunks_texto = [texto]
 
-        # Sintetizar cada chunk por separado
+        # Sintetizar cada chunk por separado. Guardia de contenido: si un chunk
+        # devuelve NaN o silencio (Kokoro falla con algunas filas de estilo),
+        # se reintenta con otra fila de estilo y mas fino; solo si sigue sin
+        # contenido se descarta el chunk (nunca se cuela silencio en la voz).
+        def _chunk_con_contenido(audio):
+            if audio is None or len(audio) == 0:
+                return False
+            if np.issubdtype(audio.dtype, np.floating):
+                if float(np.mean(np.isnan(audio))) > 0.02:
+                    return False
+            finito = np.where(np.isnan(audio) | np.isinf(audio), 0.0, audio)
+            rms = (float(np.sqrt(np.mean(np.square(finito))))
+                   if len(finito) else 0.0)
+            return rms > 0.004
+
+        def _sintetizar_chunk(chunk_texto, lang, style_all):
+            phon = None
+            for l in (lang, "en-us"):
+                try:
+                    phon = tok.phonemize(chunk_texto, lang=l)
+                    break
+                except Exception:
+                    continue
+            if not phon:
+                return None
+            tokens = tok.tokenize(phon)
+            if not tokens or len(tokens) > 500:
+                return None
+            # Si aun es muy largo, truncar a MAX_TOKENS
+            if len(tokens) > MAX_TOKENS:
+                tokens = tokens[:MAX_TOKENS]
+            n_estilos = style_all.shape[0]
+            base = min(len(tokens), n_estilos - 1)
+            candidatos = []
+            for idx in (base, 0, n_estilos // 2, 1, n_estilos - 1):
+                if idx not in candidatos:
+                    candidatos.append(idx)
+            for idx in candidatos:
+                ref_s = style_all[idx]
+                ids = np.array([[0] + list(tokens) + [0]], dtype=np.int64)
+                audio = sess.run(None, {
+                    "input_ids": ids,
+                    "style": ref_s,
+                    "speed": np.ones(1, dtype=np.float32),
+                })[0][0]
+                if _chunk_con_contenido(audio):
+                    return np.nan_to_num(audio, nan=0.0, posinf=1.0,
+                                         neginf=-1.0)
+            # Reintento mas fino: partir el chunk a la mitad
+            palabras = chunk_texto.split()
+            if len(palabras) >= 2:
+                medio = len(palabras) // 2
+                a = _sintetizar_chunk(" ".join(palabras[:medio]), lang,
+                                     style_all)
+                b = _sintetizar_chunk(" ".join(palabras[medio:]), lang,
+                                     style_all)
+                if a is not None and b is not None:
+                    return np.concatenate([a, b])
+            return None
+
+        chunks_fallos = []
         audio_parts = []
         for chunk in chunks_texto:
             chunk = chunk.strip()
             if not chunk:
                 continue
-            phon = None
-            for l in (lang, "en-us"):
-                try:
-                    phon = tok.phonemize(chunk, lang=l)
-                    break
-                except Exception:
-                    continue
-            if not phon:
+            audio = _sintetizar_chunk(chunk, lang, style_all)
+            if audio is None:
+                chunks_fallos.append(chunk[:60])
                 continue
-            tokens = tok.tokenize(phon)
-            if not tokens or len(tokens) > 500:
-                continue
-            # Si aun es muy largo, truncar a MAX_TOKENS
-            if len(tokens) > MAX_TOKENS:
-                tokens = tokens[:MAX_TOKENS]
-            ref_s = style_all[min(len(tokens), style_all.shape[0] - 1)]
-            ids = np.array([[0] + list(tokens) + [0]], dtype=np.int64)
-            audio = sess.run(None, {
-                "input_ids": ids,
-                "style": ref_s,
-                "speed": np.ones(1, dtype=np.float32),
-            })[0][0]
-            # Guardia NaN/Inf
-            audio = np.nan_to_num(audio, nan=0.0, posinf=1.0, neginf=-1.0)
             audio_parts.append(audio)
 
+        if chunks_fallos:
+            print("AVISO Kokoro: %d chunk(s) sin contenido tras reintentos: %s"
+                  % (len(chunks_fallos), chunks_fallos[:3]))
         if not audio_parts:
             return False
         audio = np.concatenate(audio_parts)

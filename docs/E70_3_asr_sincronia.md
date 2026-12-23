@@ -100,3 +100,68 @@ a `generar_srt` en vez de la duración del video.
 - ASR `base` con errores puntuales ("hueva"); no se usó para re-escribir subs.
 - Análisis sobre UN Short (E69); no es estadística de múltiples corridas.
 - Sin cambios en código productivo en esta etapa.
+
+---
+
+## 9. ACTUALIZACIÓN 2026-12-23: fix aplicado y VERIFICADO (etapa INTEGRADO)
+
+### 9.1 Fixes aplicados (con autorización del usuario)
+
+1. **`generar_srt` con duración REAL de la voz** (commit `bf3af35`): a38 pasa
+   `MOTOR.duracion(voz_mp3)` (ffprobe) en lugar de la duración del video.
+2. **Guard de contenido Kokoro en a29** (commit de este tramo): si un chunk
+   devuelve NaN o silencio (RMS ≤ 0.004 o >2% NaN), se reintenta con otras
+   filas de estilo `[base, 0, n/2, 1, n-1]` y luego parte el chunk a la mitad;
+   solo si nada produce contenido se descarta el chunk (nunca NaN→0.0 como
+   silencio válido). Si TODOS los chunks fallan, `generar_voz` devuelve False
+   y cae al fallback sintético.
+3. **Gate a37**: cualquier detalle de audio que empiece con "FALLA" bloquea
+   `listo_para_publicar` (antes daba 95/100 y "listo" pese al silencio).
+
+### 9.2 Re-render E70.2b verificado (run `20261223_120256_247598`)
+
+- QC a37: **100/100 EXCELENTE**, "Sin silencios inesperados (total 0.00s = 0.0%)".
+- `silencedetect` independiente (−40 dB, d≥0.5 s) sobre `voz.mp3` y
+  `video_final.mp4`: **cero silencios**. (El run fallido del 22/12 tenía un
+  hueco de 4.746 s en voz.mp3.)
+- Voz: Kokoro `es_f`, 24.75 s, 399 chars, fuente registrada `kokoro`.
+
+### 9.3 Test ASR con whisper base (word_timestamps vs SRT)
+
+Script: `scripts/e70_2b_verificar_sync.py` (cue-por-cue, fuzzy match ≥0.75,
+ventana ±4 s). Salida cruda: `out/orquestador_shorts/run_20261223_120256_247598/asr_base_e70_2b_fix.json`.
+
+| Métrica | Pre-fix (E69) | Post-fix (E70.2b) |
+|---|---|---|
+| Offset medio | −4.12 s | **−0.498 s** |
+| Offset máximo (abs) | −7.70 s | **0.939 s** |
+| Cues con \|offset\| ≤ 1.0 s | 0/6 emparejados | **10/10 emparejados** |
+| Veredicto | DEFASE_CONFIRMADO | **ACOUSTIC_SYNC_VALIDATED** |
+
+Offsets por cue: `[0.0, −0.165, −0.214, −0.631, −0.843, −0.708, −0.939, −0.922, −0.142, −0.419]`.
+Caveats honestos: (a) el cue 4 ("frecuente") no emparejó por error de
+transcripción del ASR ("responde lo frecuente" → "respondelo"), no por
+desfase — sus vecinos cue 3 y cue 5 están a −0.214 s y −0.631 s; (b) el
+patrón sistemático negativo (−0.5 s medio) indica que la voz va levemente
+por delante de sus cues, dentro del umbral ±1.0 s; (c) sigue siendo UN solo
+Short, no estadística de múltiples corridas.
+
+### 9.4 Hallazgo NUEVO fuera de alcance (reportado, NO corregido)
+
+**Loop de voz al final del video**: la voz dura 24.75 s pero el video 29.0 s;
+`mux_voz` loop-ea la voz corta para cubrir el video (comportamiento desde el
+fix del 18/12). El ASR confirma repetición del gancho desde 24.96 s
+("tres automatizaciones… Primero,") que **corta a mitad de frase a los 28.9 s**.
+Es un defecto editorial para producto comercial, pero corregirlo exige tocar
+`mux_voz` (código productivo, fuera del alcance autorizado de este tramo).
+Pendiente de decisión del usuario.
+
+### 9.5 Etapa actualizada
+
+| Etapa | Estado |
+|---|---|
+| PREPARADO | ✅ stack whisper local + scripts |
+| PROBADO | ✅ tiny/base medidos; desfase cuantificado |
+| INTEGRADO | ✅ **fix generar_srt + guard chunking + gate a37; verificado en render real** |
+| OPERADO | ⬜ (requiere corridas sostenidas con evidencia) |
+| `ACOUSTIC_SYNC_VALIDATED` | ✅ **SÍ para el run E70.2b post-fix** (caveats 9.3) |
