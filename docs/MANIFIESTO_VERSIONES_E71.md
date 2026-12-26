@@ -12,7 +12,7 @@
 | Repo | Visibilidad | HEAD (main) | Acceso verificado | Rol canónico (fusión GPT) |
 |---|---|---|---|---|
 | **fractal-film** | Público | `9ccb341` | local (working dir) | **MOTOR AUDIOVISUAL CANÓNICO** (A28–A38, render, dirección, QC) |
-| **agente-autonomo** | Privado | `737fdcf` | clon local + push OK | **Runtime privado** (agente principal, tendencias, guiones, publicación, métricas, aprobaciones, aprendizaje) |
+| **agente-autonomo** | Privado | `77321a1` | clon local + push OK | **Runtime privado** (agente principal, tendencias, guiones, publicación, métricas, aprobaciones, aprendizaje) |
 | **agente-runner** | Público | `9a1634fd66` | ls-remote OK | **Orquestación + experimentación** (workflows, jobs, labs, hipótesis, receipts) |
 | **opencode-sandbox** | Privado | `af515bd377` | ls-remote OK | Pruebas aisladas + revisión independiente (S49–S55 = DISEÑO SOLAMENTE) |
 | **infraestructura-ia-inventario** | Privado | `c271159446` | ls-remote OK | Centro documental (reglas, hashes, decisiones, autorizaciones) |
@@ -112,12 +112,11 @@ Supabase = memoria de métricas/evidencia/observaciones/aprobaciones (transversa
 | enjambre_evolutivo.py | 737fdcf (5 agentes; sin ejecución periódica aún → P4) |
 | ASR FULL en camino programado | Pendiente (P2: whisper/torch + pasar SRT) |
 | Política voz Kokoro en runtime privado | No demostrada (P2) |
-| Aprobaciones atómicas + notify-approval seguro | Pendiente (P0) |
+| Aprobaciones atómicas + notify-approval seguro | ✅ MAQUINA DE ESTADOS IMPLEMENTADA (`77321a1`): PENDING->CLAIMED->EXECUTING->COMPLETED/FAILED con lease 10min, claim/complete/fail, recupero de leases vencidos. `verificar_aprobaciones()` NO marca resolved_at prematuramente (fix bug P0). notify-approval P0 (JWT/firma + escapar HTML) desplegado previamente. **PENDIENTE**: smoke E2E real contra Supabase para validar transiciones.
 
 ## 8. Próximos pasos de E71 (orden de GPT, aprobado por el usuario)
 1. ✅ **Manifiesto** (este doc) — fija versión canónica + divergencias.
 2. **P1**: alinear `motor_render.py` (agente-autonomo) con el a29 canónico `54f9d9109c` + pruebas de
    regresión del mux (cobertura, cola de voz, música, silencios, subtítulos).
-3. **P0**: `approval_manager` (toma atómica, no marcar resuelto antes de ejecutar) +
-   `notify-approval` (verificar JWT/firma + escapar HTML).
-4. **P2**: Whisper/SRT en el camino programado + allowlist de voz Kokoro gobernando el runtime privado.
+3. ✅ **P0 - approval_manager**: maquina de estados + lease implementada (`77321a1`, pushed). Verificar ap robaciones ya no marca resuelto antes de ejecutar. `notify-approval` (JWT/firma + escapar HTML) desplegado. **SMOKE E2E REAL contra Supabase = pendiente** (validar transiciones con un item de prueba).
+   4. **P2**: Whisper/SRT en el camino programado + allowlist de voz Kokoro gobernando el runtime privado.

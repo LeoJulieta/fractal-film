@@ -522,3 +522,14 @@ Errores ya corregidos (no repetir): sintaxis Overpass `["a"|"b"]` NO válida
 - **docs/investigacion_tts_y_notificaciones.md**: TTS con mas voces (Kokoro integrado, ZONOS3 pendiente U1 = 43 idiomas+clonacion, Qwen3-TTS/VoxCPM2/Kitten candidatos sin licencia verificada) + Muse AI Meta (beneficio BAJO, sin API, no recomendado) + DeepSeek Harness. Búsqueda de voces ABIERTA (excepcion E68 autorizada).
 - **E70.4 gate titulos**: scripts/gate_titulos_duplicados.py v1.0.0, 7/7 tests PASS, PROBADO NO INTEGRADO (docs/E70_4_gate_titulos.md).
 - **Identidad de modelo (regla usuario)**: autor de estas tareas = Qwen4 35B A3B (NVIDIA NIM, gratis), alias "Muse Ember". Aciertos/errores documentados en cada doc.
+
+### Actualizacion 2026-12-26 (E71 P0: maquina de estados + lease para aprobaciones)
+- **MÁQUINA DE ESTADOS IMPLEMENTADA** en `approval_manager.py` (commit `77321a1`, pushed a `agente-autonomo` main):
+  - Flujo completo PENDING -> CLAIMED -> EXECUTING -> COMPLETED / FAILED con lease TTL 10min.
+  - Columnas nuevas (migracion E71 aplicada en Supabase `btvfhopootvkqnpbctsq`, `upToDate=true`): `estado`, `lease_expira_en`, `reclamado_en`, `id_ejecucion`, `intentos` + index.
+  - `verificar_aprobaciones()` ahora DEVUELVE items claimables (`status=approved`, `resolved_at IS NULL`, `estado=PENDING`, lease libre/vencido) **SIN marcar `resolved_at` prematuramente** — cierra el bug P0 de perder aprobaciones si la ejecucion falla.
+  - `claim_aprobacion()` (PENDING->CLAIMED, lease+id_ejecucion+intentos=0), `renovar_lease()`, `marcar_ejecutando()` (CLAIMED->EXECUTING), `marcar_completado()` (EXECUTING->COMPLETED+resolved_at), `marcar_fallido()` (EXECUTING->FAILED o vuelve a PENDING si quedan intentos, max 3), `reclamar_leases_vencidos()` (recupera item de agente muerto), `ejecutar_aprobacion()` orquesta claim->execute->complete/fail.
+  - `asegurar_estados_iniciales()` backfill idempotente (filas con estado=NULL -> PENDING).
+  - `py_compile OK`. Costo USD 0.
+- **NOTA**: `verificar_aprobaciones()` ya no marca resolved_at; `ejecutar_aprobacion()` es ahora el unico punto que cierra el item (COMPLETED solo con exito). El wrapper P0 anterior (libera reclamo en fallo) fue reemplazado por el flujo completo con lease.
+- **Pendientes E71 (siguiente manana)**: (1) ejecutar un ciclo real de verificar_aprobaciones+ejecutar_aprobacion contra un item de prueba para validar las transiciones en Supabase (smoke E2E), (2) actualizar docs/P0_SEGURIDAD_APROBACIONES.md con la maquina de estados, (3) reportar a ChatGPT.
