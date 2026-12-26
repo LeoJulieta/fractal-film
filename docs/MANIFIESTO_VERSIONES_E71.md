@@ -120,3 +120,31 @@ Supabase = memoria de métricas/evidencia/observaciones/aprobaciones (transversa
    regresión del mux (cobertura, cola de voz, música, silencios, subtítulos).
 3. ✅ **P0 - approval_manager**: maquina de estados + lease implementada (`77321a1`, pushed). Verificar ap robaciones ya no marca resuelto antes de ejecutar. `notify-approval` (JWT/firma + escapar HTML) desplegado. **SMOKE E2E REAL contra Supabase = pendiente** (validar transiciones con un item de prueba).
    4. **P2**: Whisper/SRT en el camino programado + allowlist de voz Kokoro gobernando el runtime privado.
+
+## 9. CIERRE E71–E75 (consolidado 2026-12-26, directiva ChatGPT: 3 tareas administrativas)
+
+> Fase E71–E75 cerrada como **PROBADA por mock**. La maquina de estados de aprobaciones queda en
+> **PAUSA** (sin conectar a operaciones autonomas que publiquen contenido o modifiquen recursos
+> externos sin supervisión). Reapertura condicionada a Supabase de pruebas autorizado.
+
+| Etapa | Alcance | Verificación | Estado |
+|---|---|---|---|
+| **E71** | Maquina de estados + lease para pending_approvals (PENDING->CLAIMED->EXECUTING->COMPLETED/FAILED, lease 10min, fencing por token, max 3 intentos) | Smoke mock `scripts/test_estados_e71.py` 15/15 PASS | **PROBADO (mock)** — commit `ca8ec94` (rama e72_concurrencia_idempotencia, NO mergeada a main) |
+| **E72** | Auditoria adversaria de concurrencia e idempotencia (T1-T5) | `scripts/test_estados_e72.py` T1-T5 validadas (mock), 0 fallos | **PROBADO (mock)** |
+| **E73** | Contrato de integracion Supabase (esquema, transiciones atomicas, restricciones unicas) | 4/4 PASS. Advertencia: sin politicas RLS (no critico) | **PROBADO (mock)** |
+| **E74** | **E2E REAL contra Supabase** | NO PUDO EJECUTARSE: falta credencial service role del runtime (sbp_ no sirve para PostgREST). Directiva ChatGPT: no perseguir | **NO EJECUTADA** |
+| **E75** | Integracion orquestador (recorrido completo solicitud->aprobacion->claim->ejecucion->resultado->liberacion) | 23/23 PASS (mock). Hallazgo: reclamado_en se conserva al cerrar (traza auditoria) | **PROBADO (mock)** |
+
+**Limitaciones declaradas (conservadas de PROGRESO.md):**
+1. Mock Supabase no replica PostgREST real (validacion estatica + mock en memoria).
+2. RLS (Row Level Security) pendiente de verificacion.
+3. Fencing por timestamps (reclamado_en) no es token fuerte frente a workers distribuidos.
+4. Exactly-once NO garantizado (documentado expresamente en E72).
+5. Sin ejecucion real de efectos externos (E74 no ejecutada).
+
+**Respaldo git**: rama `e72_concurrencia_idempotencia` commit `ee1e359` en
+`LeoJulieta/agente-autonomo` (pusheada, NO mergeada, NO PR). Trabajo recuperable.
+
+**Estrategia ChatGPT (26-dic)**: "Primero vender lo que funciona. Despues medir. Finalmente automatizar
+la mejora." Los datos de audiencia > auto-puntuaciones del agente. Maquina de aprobaciones en pausa
+hasta reabrirse con Supabase de pruebas.
