@@ -112,7 +112,7 @@ Supabase = memoria de métricas/evidencia/observaciones/aprobaciones (transversa
 | enjambre_evolutivo.py | 737fdcf (5 agentes; sin ejecución periódica aún → P4) |
 | ASR FULL en camino programado | Pendiente (P2: whisper/torch + pasar SRT) |
 | Política voz Kokoro en runtime privado | No demostrada (P2) |
-| Aprobaciones atómicas + notify-approval seguro | ✅ MAQUINA DE ESTADOS IMPLEMENTADA (`77321a1`): PENDING->CLAIMED->EXECUTING->COMPLETED/FAILED con lease 10min, claim/complete/fail, recupero de leases vencidos. `verificar_aprobaciones()` NO marca resolved_at prematuramente (fix bug P0). notify-approval P0 (JWT/firma + escapar HTML) desplegado previamente. **PENDIENTE**: smoke E2E real contra Supabase para validar transiciones.
+| Aprobaciones atómicas + notify-approval seguro | ✅ MAQUINA DE ESTADOS IMPLEMENTADA (`77321a1` + smoke `e3d49ab`): PENDING->CLAIMED->EXECUTING->COMPLETED/FAILED con lease 10min, claim/complete/fail, recupero de leases vencidos. `verificar_aprobaciones()` NO marca resolved_at prematuramente (fix bug P0). `claim` NO resetea intentos (respeta max 3 -> FAILED). Smoke mock `scripts/test_estados_e71.py` 15/15 PASS (sin secretos). notify-approval P0 (JWT/firma + escapar HTML) desplegado previamente. **PENDIENTE**: smoke E2E REAL contra Supabase (necesita service role key del runtime).
 
 ## 8. Próximos pasos de E71 (orden de GPT, aprobado por el usuario)
 1. ✅ **Manifiesto** (este doc) — fija versión canónica + divergencias.
