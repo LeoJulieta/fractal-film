@@ -534,3 +534,46 @@ Errores ya corregidos (no repetir): sintaxis Overpass `["a"|"b"]` NO válida
 - **NOTA**: `verificar_aprobaciones()` ya no marca resolved_at; `ejecutar_aprobacion()` es ahora el unico punto que cierra el item (COMPLETED solo con exito). El wrapper P0 anterior (libera reclamo en fallo) fue reemplazado por el flujo completo con lease.
 - **Smoke test mock (commit `e3d49ab`, pushed)**: `scripts/test_estados_e71.py` con supabase fake en memoria (sin secretos, sin escritura a produccion) — 15/15 PASS. Valida: T1 verificar NO marca resolved_at (fix P0), T2 ejecutar->COMPLETED+resolved_at+lease liberado, T3 lease vencido->PENDING recuperado, T4 fallo->PENDING con intentos++ y 3er fallo->FAILED. **Fix clave**: `claim_aprobacion` ya NO resetea `intentos` (antes bucle infinito; ahora respeta el maximo de 3). Requiere `PYTHONIOENCODING=utf-8` (consola cp1252 no imprime la check).
 - **Pendientes E71**: (1) smoke contra Supabase REAL (necesita service role key del runtime, no presente local; `sbp_` token no sirve para PostgREST) — validar transiciones con un item real y limpiarlo; (2) actualizar docs/P0_SEGURIDAD_APROBACIONES.md con la maquina de estados; (3) reportar a ChatGPT.
+
+### Actualizacion 2026-12-26 (CIERRE DE FASE E71/E72/E73/E75 - maquina de estados aprobaciones)
+**Directiva ChatGPT (chat 'Evaluacion y pruebas E72'): cerrar la fase de validacion mock. Autorizacion: cerrar. Estado final: fase mock CERRADA, E2E real PENDIENTE.**
+
+**Clasificacion final:**
+- E71 (maquina de estados + lease): **PROBADO** (15/15 mock).
+- E72 (concurrencia + idempotencia): **PROBADO** (T1-T5, 23 checks mock).
+- E73 (contrato de integracion Supabase): **PROBADO** (4/4 mock/estatico).
+- E75 (integracion con orquestador): **PROBADO** (23/23 mock, recorrido solicitud-aprobacion-claim-ejecucion-resultado-liberacion).
+- E74 (E2E real): **BLOQUEADO POR DEPENDENCIA EXTERNA** (falta credencial service role en el runtime; no se solicita ni se consigue, acorde directiva).
+
+**Commit local (rama e72_concurrencia_idempotencia, agente-autonomo):** `ee1e359d90d63ee367c0e49303c6b1c42e6d87fc` - 7 archivos, +1421/-95. **SIN PUSH** (requiere aprobacion del usuario; la directiva dice 'no desplegar'). HEAD previo de la rama: 6195a62.
+
+**Archivos del commit:**
+- `approval_manager.py` (M): short-circuit COMPLETED (T2) y FAILED (T5), fencing por token `reclamado_en`, idempotencia parcial T4 (`effect_already_applied = id_ejecucion y intentos==0`), lock compartido a nivel _Client.
+- `scripts/test_estados_e71.py` (M): smoke 15/15, fix `_match` or_.
+- `scripts/test_estados_e72.py` (A): T1-T5, fake Supabase con or_ y lock compartido.
+- `scripts/test_contrato_supabase_e73.py` (A): valida esquema/indices/transiciones/restricciones.
+- `scripts/test_integracion_orquestador_e75.py` (A): recorrido completo T1-T7 (23/23).
+- `supabase/migrations/20261226_E71_maquina_estados_approvals.sql` (A): migracion E71 ahora versionada (antes aplicada solo en Supabase, no en git).
+- `docs/P0_SEGURIDAD_APROBACIONES.md` (M): secciones 5 (E72) y 6 (E75) con limitaciones.
+
+**Cambios pendientes SIN versionar (documentados, intencionales):**
+- `supabase/.temp/` y `supabase/config.toml`: estado local de la CLI de Supabase (solo project-ref btvfhopootvkqnpbctsq, sin secretos). NO se versionan.
+
+**Limitaciones documentadas expresamente (directiva):**
+1. Mock Supabase no replica PostgREST real (validacion estatica + mock en memoria).
+2. RLS (Row Level Security) pendiente de verificacion: la migracion E71 no crea politicas RLS; el acceso se maneja a nivel de aplicacion.
+3. Fencing basado en timestamps (`reclamado_en`): si el reloj del servidor retrocede, un lease podria re-validarse incorrectamente.
+4. Idempotencia externa NO garantizada: no es exactly-once; el efecto debe ser idempotente por `id_ejecucion` o cuarentena/revision manual.
+5. Ausencia de E2E real: todas las pruebas son mock; no se toco Supabase de produccion ni se ejecuto el efecto real (agregar_fuente, merge PR, etc.).
+
+**Hallazgo de diseño (no es bug):** `reclamado_en` (token de fencing) se CONSERVA al cerrar un item (COMPLETED/FAILED) como traza de auditoria; solo se limpia cuando el item vuelve a ser claimable (reintento/recuperacion a PENDING). Patron coherente en marcar_fallido/reclamar_leases_vencidos vs marcar_completado.
+
+**Regresion:** E71 (15/15) + E72 (T1-T5) + E73 (4/4) + E75 (23/23) OK tras los cambios. `approval_manager.py` compila (py_compile).
+
+**Condicion de reapertura:** disponibilidad de un entorno Supabase de pruebas AUTORIZADO (con credencial service role) para ejecutar E74 (E2E real controlado: crear registro de prueba, ejecutar, verificar, limpiar).
+
+**Reglas cumplidas:** costo USD 0 (regla 1), verificacion previa sandbox/mock (regla 6), registro perpetuo (regla 7), sin push/publicacion sin aprobacion (regla 9), no se inicio otra etapa de desarrollo de la maquina de estados sin necesidad concreta (directiva).
+
+**Proximo objetivo (directiva ChatGPT):** retomar la evolucion comercial de fractal-film y la obtencion del primer ingreso. La maquina de aprobaciones queda en PAUSA con limitaciones documentadas y ruta clara para retomarla.
+
+*Actualizado: 2026-12-26 (cierre de fase E71/E72/E73/E75).*
