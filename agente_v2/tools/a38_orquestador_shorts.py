@@ -54,6 +54,14 @@ DIR_SONIDO = _load("a35_director_sonido", "a35_director_sonido.py")
 COLORISTA = _load("a36_colorista", "a36_colorista.py")
 CALIDAD = _load("a37_control_calidad", "a37_control_calidad.py")
 
+# E76: aprendizaje de metricas reales de YouTube (a44). Fail-soft: si no existe
+# el modulo o el snapshot, el orquestador sigue funcionando sin senal E76.
+# (ojo: safe() se define mas abajo, aqui no se usa)
+try:
+    E76 = _load("a44_metricas_reales", "a44_metricas_reales.py")
+except Exception:
+    E76 = None
+
 # Cargar motor de render (a29)
 _sp29 = _ilu.spec_from_file_location("a29_motor_render", os.path.join(TOOLS, "a29_motor_render.py"))
 MOTOR = _ilu.module_from_spec(_sp29)
@@ -110,7 +118,7 @@ def verificar_a13(entrada, salida, umbral_psnr=45.0):
 def crear_video_shorts(tema, senal_nicho=None, audiencia="emprendedor",
                        angulo="tutorial", duracion_seg=60,
                        usar_broll=False, termino_broll=None,
-                       cine=True):
+                       cine=True, usar_e76=True):
     """
     Orquesta la creacion completa de un Short de nivel produccion.
     
@@ -121,6 +129,37 @@ def crear_video_shorts(tema, senal_nicho=None, audiencia="emprendedor",
     os.makedirs(d, exist_ok=True)
 
     resultados = {"run_id": run_id, "tema": tema, "pasos": {}, "archivos": {}}
+
+    # PASO 0 (E76): senal de metricas reales de YouTube si el llamador no dio una.
+    # Aprende del historial yt_trends_history (6 meses, 1054 videos auditados).
+    # Fail-soft: cualquier fallo deja la senal como el llamador la paso (None ok).
+    e76_info = {"usada": False, "motivo": None}
+    if usar_e76 and E76 is not None and not senal_nicho:
+        try:
+            import os as _os
+            snap = getattr(E76, "SNAPSHOT", None)
+            if snap and _os.path.isfile(snap):
+                filas = E76.cargar_snapshot()
+                modo = "snapshot"
+            else:
+                filas = E76.descargar_historial_supabase()
+                modo = "supabase-vivo"
+            rec = E76.analizar(filas)
+            senal_nicho = E76.senal_para_a38(rec)
+            resultados["e76"] = {
+                "usada": True, "modo": modo, "senal": senal_nicho,
+                "resumen": rec.get("resumen"),
+                "categorias_prioritarias": rec.get("recomendacion_orquestador", {}).get("categorias_prioritarias"),
+                "dias_recomendados": rec.get("recomendacion_orquestador", {}).get("dias_publicacion"),
+                "horas_recomendadas": rec.get("recomendacion_orquestador", {}).get("horas_publicacion"),
+            }
+            print(safe("[0/7] E76 metricas reales: senal=%s" % safe(senal_nicho)))
+        except Exception as e:
+            e76_info = {"usada": False, "motivo": safe(str(e))[:80]}
+            resultados["e76"] = e76_info
+            print(safe("[0/7] E76 no disponible (%s), continuo sin senal" % safe(str(e))[:60]))
+    elif usar_e76 and E76 is None:
+        resultados["e76"] = {"usada": False, "motivo": "modulo a44 no cargo"}
 
     # PASO 1: Director Creativo -> brief
     print(safe("[1/7] Director Creativo: generando brief para '%s'..." % tema))
@@ -420,12 +459,14 @@ def main():
     ap.add_argument("--termino_broll", default=None, help="Termino de busqueda para b-roll")
     ap.add_argument("--no-cine", action="store_true",
                     help="Desactivar mejoras cinematicas A13 (por defecto activas)")
+    ap.add_argument("--sin-e76", action="store_true",
+                    help="Desactivar senal de metricas reales E76 (por defecto activa)")
     a = ap.parse_args()
     crear_video_shorts(
         a.tema, senal_nicho=a.senal, audiencia=a.audiencia,
         angulo=a.angulo, duracion_seg=a.duracion,
         usar_broll=a.broll, termino_broll=a.termino_broll,
-        cine=not a.no_cine)
+        cine=not a.no_cine, usar_e76=not a.sin_e76)
     return 0
 
 
