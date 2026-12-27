@@ -171,16 +171,23 @@ def generar_guion_llm(tema, angulo_desc, duracion_seg, max_tokens=700):
         router = importlib.util.module_from_spec(_sp)
         _sp.loader.exec_module(router)
         prompt = (
-            "Eres guionista de Shorts verticales. Tema: %s. Angulo: %s. "
-            "Duracion total: %ss. Devuelve SOLO JSON valido (sin markdown) con "
-            "5 lineas de voz: [{\"orden\":1,\"t\":\"0-3s\",\"texto\":\"...\"},...] "
-            "Gancho fuerte linea 1, cierre con llamado a la accion linea 5. "
+            "Eres guionista de Shorts verticales. "
+            "TEMA (NO lo cambies ni te desvieres, todo debe ser SOBRE esto): %s. "
+            "Angulo: %s. Duracion total: %ss. "
+            "Devuelve SOLO JSON valido (sin markdown) con 5 lineas de voz: "
+            "[{\"orden\":1,\"t\":\"0-3s\",\"texto\":\"...\"},...]. "
+            "REGLAS DE RETENCION (datos reales 2026, aplicalas): "
+            "(1) Linea 1 = gancho con UN NUMERO o una PREGUNTA concreta sobre el tema "
+            "(los titulos con numero rinden 9.1%% vs 5.9%%; demo/resultado primero 5.5x). "
+            "(2) arco problema->solucion->cierre, no lista suelta. "
+            "(3) usa nombres propios/datos concretos del tema (no genericos). "
+            "(4) cierre linea 5 con llamado a la accion. "
             "Max 10 palabras por linea y maximo ~%d caracteres en TOTAL "
             "(%d caracteres por segundo de habla en espanol). "
             "No escribas mas: el texto debe caber en %ds de audio. "
-            "Idioma espanol neutro." % (
-                tema, angulo_desc, duracion_seg,
-                int(duracion_seg * 15), duracion_seg, duracion_seg))
+            "Idioma espanol neutro. Si el tema no permite un numero, usa una pregunta."
+            % (tema, angulo_desc, duracion_seg,
+               int(duracion_seg * 15), duracion_seg, duracion_seg))
     except Exception as e:
         print(safe("GUION LLM: router no disponible (%s); alternativa "
                    "template" % safe(str(e))[:60]))
