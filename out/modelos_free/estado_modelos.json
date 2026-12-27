@@ -1,14 +1,14 @@
 {
-  "generado": "2026-12-21T12:50:16",
+  "generado": "2026-12-27T01:18:51",
   "nota": "Clasificacion SIN borrado: ver historial por modelo. ACTIVE/DEGRADED/UNAVAILABLE/INVALID/UNTESTED.",
-  "totales": 24,
+  "totales": 69,
   "modelos": {
     "openrouter/openai/gpt-oss-120b": {
       "estado": "ACTIVE",
       "ultimo_resultado": "ok",
-      "ultimo_ts": "2026-12-21",
-      "ultimo_motivo": "latencia 780.5ms",
-      "registros": 4,
+      "ultimo_ts": "2026-12-23",
+      "ultimo_motivo": "latencia 1405.5ms",
+      "registros": 51,
       "historial": [
         {
           "ts": "2026-12-18",
@@ -36,6 +36,335 @@
           "modelo": "openrouter/openai/gpt-oss-120b",
           "resultado": "ok",
           "motivo": "latencia 780.5ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-21",
+          "modelo": "openrouter/openai/gpt-oss-120b",
+          "resultado": "ok",
+          "motivo": "latencia 1478.2ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-21",
+          "modelo": "openrouter/openai/gpt-oss-120b",
+          "resultado": "ok",
+          "motivo": "latencia 1310.8ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-21",
+          "modelo": "openrouter/openai/gpt-oss-120b",
+          "resultado": "ok",
+          "motivo": "latencia 1199.8ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "openrouter/openai/gpt-oss-120b",
+          "resultado": "ok",
+          "motivo": "latencia 947.2ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "openrouter/openai/gpt-oss-120b",
+          "resultado": "ok",
+          "motivo": "latencia 2511.9ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "openrouter/openai/gpt-oss-120b",
+          "resultado": "ok",
+          "motivo": "latencia 1633.7ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "openrouter/openai/gpt-oss-120b",
+          "resultado": "ok",
+          "motivo": "latencia 1154.2ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "openrouter/openai/gpt-oss-120b",
+          "resultado": "ok",
+          "motivo": "latencia 1523.7ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "openrouter/openai/gpt-oss-120b",
+          "resultado": "ok",
+          "motivo": "latencia 1501.1ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "openrouter/openai/gpt-oss-120b",
+          "resultado": "ok",
+          "motivo": "latencia 1059.5ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "openrouter/openai/gpt-oss-120b",
+          "resultado": "ok",
+          "motivo": "latencia 1503.6ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "openrouter/openai/gpt-oss-120b",
+          "resultado": "ok",
+          "motivo": "latencia 1072.0ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "openrouter/openai/gpt-oss-120b",
+          "resultado": "ok",
+          "motivo": "latencia 1476.5ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "openrouter/openai/gpt-oss-120b",
+          "resultado": "ok",
+          "motivo": "latencia 1322.8ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "openrouter/openai/gpt-oss-120b",
+          "resultado": "ok",
+          "motivo": "latencia 1108.5ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "openrouter/openai/gpt-oss-120b",
+          "resultado": "ok",
+          "motivo": "latencia 2360.5ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "openrouter/openai/gpt-oss-120b",
+          "resultado": "ok",
+          "motivo": "latencia 1415.0ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "openrouter/openai/gpt-oss-120b",
+          "resultado": "ok",
+          "motivo": "latencia 1147.5ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "openrouter/openai/gpt-oss-120b",
+          "resultado": "ok",
+          "motivo": "latencia 1152.6ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "openrouter/openai/gpt-oss-120b",
+          "resultado": "ok",
+          "motivo": "latencia 1144.7ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "openrouter/openai/gpt-oss-120b",
+          "resultado": "ok",
+          "motivo": "latencia 2014.4ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "openrouter/openai/gpt-oss-120b",
+          "resultado": "ok",
+          "motivo": "latencia 1731.8ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "openrouter/openai/gpt-oss-120b",
+          "resultado": "ok",
+          "motivo": "latencia 933.8ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "openrouter/openai/gpt-oss-120b",
+          "resultado": "ok",
+          "motivo": "latencia 1130.5ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "openrouter/openai/gpt-oss-120b",
+          "resultado": "ok",
+          "motivo": "latencia 1002.5ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "openrouter/openai/gpt-oss-120b",
+          "resultado": "ok",
+          "motivo": "latencia 1581.0ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "openrouter/openai/gpt-oss-120b",
+          "resultado": "ok",
+          "motivo": "latencia 1013.7ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "openrouter/openai/gpt-oss-120b",
+          "resultado": "ok",
+          "motivo": "latencia 1110.6ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "openrouter/openai/gpt-oss-120b",
+          "resultado": "ok",
+          "motivo": "latencia 1659.9ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "openrouter/openai/gpt-oss-120b",
+          "resultado": "ok",
+          "motivo": "latencia 2051.1ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "openrouter/openai/gpt-oss-120b",
+          "resultado": "ok",
+          "motivo": "latencia 1708.2ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "openrouter/openai/gpt-oss-120b",
+          "resultado": "ok",
+          "motivo": "latencia 1483.4ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "openrouter/openai/gpt-oss-120b",
+          "resultado": "ok",
+          "motivo": "latencia 1263.6ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "openrouter/openai/gpt-oss-120b",
+          "resultado": "ok",
+          "motivo": "latencia 1270.7ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "openrouter/openai/gpt-oss-120b",
+          "resultado": "ok",
+          "motivo": "latencia 997.4ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "openrouter/openai/gpt-oss-120b",
+          "resultado": "ok",
+          "motivo": "latencia 1193.3ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "openrouter/openai/gpt-oss-120b",
+          "resultado": "ok",
+          "motivo": "latencia 1788.8ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "openrouter/openai/gpt-oss-120b",
+          "resultado": "ok",
+          "motivo": "latencia 1130.3ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-23",
+          "modelo": "openrouter/openai/gpt-oss-120b",
+          "resultado": "ok",
+          "motivo": "latencia 1216.8ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-23",
+          "modelo": "openrouter/openai/gpt-oss-120b",
+          "resultado": "ok",
+          "motivo": "latencia 1234.7ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-23",
+          "modelo": "openrouter/openai/gpt-oss-120b",
+          "resultado": "ok",
+          "motivo": "latencia 884.1ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-23",
+          "modelo": "openrouter/openai/gpt-oss-120b",
+          "resultado": "ok",
+          "motivo": "latencia 1538.5ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-23",
+          "modelo": "openrouter/openai/gpt-oss-120b",
+          "resultado": "ok",
+          "motivo": "latencia 912.3ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-23",
+          "modelo": "openrouter/openai/gpt-oss-120b",
+          "resultado": "ok",
+          "motivo": "latencia 1530.7ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-23",
+          "modelo": "openrouter/openai/gpt-oss-120b",
+          "resultado": "ok",
+          "motivo": "latencia 1547.6ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-23",
+          "modelo": "openrouter/openai/gpt-oss-120b",
+          "resultado": "ok",
+          "motivo": "latencia 1348.0ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-23",
+          "modelo": "openrouter/openai/gpt-oss-120b",
+          "resultado": "ok",
+          "motivo": "latencia 1405.5ms",
           "fuente": "gateway_latencia"
         }
       ]
@@ -267,9 +596,9 @@
     "groq/qwen/qwen3.8-27b": {
       "estado": "ACTIVE",
       "ultimo_resultado": "ok",
-      "ultimo_ts": "2026-12-21",
-      "ultimo_motivo": "latencia 861.7ms",
-      "registros": 5,
+      "ultimo_ts": "2026-12-23",
+      "ultimo_motivo": "latencia 782.6ms",
+      "registros": 52,
       "historial": [
         {
           "ts": "2026-12-21",
@@ -305,15 +634,344 @@
           "resultado": "ok",
           "motivo": "latencia 861.7ms",
           "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-21",
+          "modelo": "groq/qwen/qwen3.8-27b",
+          "resultado": "ok",
+          "motivo": "latencia 1120.3ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-21",
+          "modelo": "groq/qwen/qwen3.8-27b",
+          "resultado": "ok",
+          "motivo": "latencia 701.2ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-21",
+          "modelo": "groq/qwen/qwen3.8-27b",
+          "resultado": "ok",
+          "motivo": "latencia 622.6ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "groq/qwen/qwen3.8-27b",
+          "resultado": "ok",
+          "motivo": "latencia 949.6ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "groq/qwen/qwen3.8-27b",
+          "resultado": "ok",
+          "motivo": "latencia 1095.9ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "groq/qwen/qwen3.8-27b",
+          "resultado": "ok",
+          "motivo": "latencia 666.7ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "groq/qwen/qwen3.8-27b",
+          "resultado": "ok",
+          "motivo": "latencia 654.6ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "groq/qwen/qwen3.8-27b",
+          "resultado": "ok",
+          "motivo": "latencia 1068.5ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "groq/qwen/qwen3.8-27b",
+          "resultado": "ok",
+          "motivo": "latencia 878.7ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "groq/qwen/qwen3.8-27b",
+          "resultado": "ok",
+          "motivo": "latencia 541.1ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "groq/qwen/qwen3.8-27b",
+          "resultado": "ok",
+          "motivo": "latencia 1765.5ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "groq/qwen/qwen3.8-27b",
+          "resultado": "ok",
+          "motivo": "latencia 1398.1ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "groq/qwen/qwen3.8-27b",
+          "resultado": "ok",
+          "motivo": "latencia 716.5ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "groq/qwen/qwen3.8-27b",
+          "resultado": "ok",
+          "motivo": "latencia 775.1ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "groq/qwen/qwen3.8-27b",
+          "resultado": "ok",
+          "motivo": "latencia 907.0ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "groq/qwen/qwen3.8-27b",
+          "resultado": "ok",
+          "motivo": "latencia 765.5ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "groq/qwen/qwen3.8-27b",
+          "resultado": "ok",
+          "motivo": "latencia 728.8ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "groq/qwen/qwen3.8-27b",
+          "resultado": "ok",
+          "motivo": "latencia 715.5ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "groq/qwen/qwen3.8-27b",
+          "resultado": "ok",
+          "motivo": "latencia 1764.6ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "groq/qwen/qwen3.8-27b",
+          "resultado": "ok",
+          "motivo": "latencia 561.2ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "groq/qwen/qwen3.8-27b",
+          "resultado": "ok",
+          "motivo": "latencia 797.5ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "groq/qwen/qwen3.8-27b",
+          "resultado": "ok",
+          "motivo": "latencia 650.8ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "groq/qwen/qwen3.8-27b",
+          "resultado": "ok",
+          "motivo": "latencia 640.9ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "groq/qwen/qwen3.8-27b",
+          "resultado": "ok",
+          "motivo": "latencia 801.7ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "groq/qwen/qwen3.8-27b",
+          "resultado": "ok",
+          "motivo": "latencia 739.6ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "groq/qwen/qwen3.8-27b",
+          "resultado": "ok",
+          "motivo": "latencia 699.5ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "groq/qwen/qwen3.8-27b",
+          "resultado": "ok",
+          "motivo": "latencia 1682.3ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "groq/qwen/qwen3.8-27b",
+          "resultado": "ok",
+          "motivo": "latencia 2816.0ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "groq/qwen/qwen3.8-27b",
+          "resultado": "ok",
+          "motivo": "latencia 727.9ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "groq/qwen/qwen3.8-27b",
+          "resultado": "ok",
+          "motivo": "latencia 622.6ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "groq/qwen/qwen3.8-27b",
+          "resultado": "ok",
+          "motivo": "latencia 584.2ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "groq/qwen/qwen3.8-27b",
+          "resultado": "ok",
+          "motivo": "latencia 1249.8ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "groq/qwen/qwen3.8-27b",
+          "resultado": "ok",
+          "motivo": "latencia 602.4ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "groq/qwen/qwen3.8-27b",
+          "resultado": "ok",
+          "motivo": "latencia 849.1ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "groq/qwen/qwen3.8-27b",
+          "resultado": "ok",
+          "motivo": "latencia 652.5ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "groq/qwen/qwen3.8-27b",
+          "resultado": "ok",
+          "motivo": "latencia 840.1ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "groq/qwen/qwen3.8-27b",
+          "resultado": "ok",
+          "motivo": "latencia 581.3ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "groq/qwen/qwen3.8-27b",
+          "resultado": "ok",
+          "motivo": "latencia 718.5ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-23",
+          "modelo": "groq/qwen/qwen3.8-27b",
+          "resultado": "ok",
+          "motivo": "latencia 899.6ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-23",
+          "modelo": "groq/qwen/qwen3.8-27b",
+          "resultado": "ok",
+          "motivo": "latencia 574.8ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-23",
+          "modelo": "groq/qwen/qwen3.8-27b",
+          "resultado": "ok",
+          "motivo": "latencia 1246.0ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-23",
+          "modelo": "groq/qwen/qwen3.8-27b",
+          "resultado": "ok",
+          "motivo": "latencia 653.2ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-23",
+          "modelo": "groq/qwen/qwen3.8-27b",
+          "resultado": "ok",
+          "motivo": "latencia 630.4ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-23",
+          "modelo": "groq/qwen/qwen3.8-27b",
+          "resultado": "ok",
+          "motivo": "latencia 813.6ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-23",
+          "modelo": "groq/qwen/qwen3.8-27b",
+          "resultado": "ok",
+          "motivo": "latencia 1301.9ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-23",
+          "modelo": "groq/qwen/qwen3.8-27b",
+          "resultado": "ok",
+          "motivo": "latencia 1253.7ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-23",
+          "modelo": "groq/qwen/qwen3.8-27b",
+          "resultado": "ok",
+          "motivo": "latencia 782.6ms",
+          "fuente": "gateway_latencia"
         }
       ]
     },
     "nim/qwen/qwen4-35b-a3b": {
       "estado": "ACTIVE",
       "ultimo_resultado": "ok",
-      "ultimo_ts": "2026-12-21",
-      "ultimo_motivo": "latencia 30652.7ms",
-      "registros": 3,
+      "ultimo_ts": "2026-12-23",
+      "ultimo_motivo": "latencia 96399.7ms",
+      "registros": 50,
       "historial": [
         {
           "ts": "2026-12-21",
@@ -334,6 +992,335 @@
           "modelo": "nim/qwen/qwen4-35b-a3b",
           "resultado": "ok",
           "motivo": "latencia 30652.7ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-21",
+          "modelo": "nim/qwen/qwen4-35b-a3b",
+          "resultado": "ok",
+          "motivo": "latencia 1417.1ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-21",
+          "modelo": "nim/qwen/qwen4-35b-a3b",
+          "resultado": "ok",
+          "motivo": "latencia 1094.6ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-21",
+          "modelo": "nim/qwen/qwen4-35b-a3b",
+          "resultado": "ok",
+          "motivo": "latencia 1104.2ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "nim/qwen/qwen4-35b-a3b",
+          "resultado": "ok",
+          "motivo": "latencia 1118.2ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "nim/qwen/qwen4-35b-a3b",
+          "resultado": "ok",
+          "motivo": "latencia 1661.5ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "nim/qwen/qwen4-35b-a3b",
+          "resultado": "ok",
+          "motivo": "latencia 5200.4ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "nim/qwen/qwen4-35b-a3b",
+          "resultado": "ok",
+          "motivo": "latencia 2986.5ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "nim/qwen/qwen4-35b-a3b",
+          "resultado": "ok",
+          "motivo": "latencia 26568.8ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "nim/qwen/qwen4-35b-a3b",
+          "resultado": "ok",
+          "motivo": "latencia 51563.6ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "nim/qwen/qwen4-35b-a3b",
+          "resultado": "ok",
+          "motivo": "latencia 35883.7ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "nim/qwen/qwen4-35b-a3b",
+          "resultado": "ok",
+          "motivo": "latencia 90753.1ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "nim/qwen/qwen4-35b-a3b",
+          "resultado": "ok",
+          "motivo": "latencia 91240.5ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "nim/qwen/qwen4-35b-a3b",
+          "resultado": "ok",
+          "motivo": "latencia 53536.9ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "nim/qwen/qwen4-35b-a3b",
+          "resultado": "ok",
+          "motivo": "latencia 100974.0ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "nim/qwen/qwen4-35b-a3b",
+          "resultado": "ok",
+          "motivo": "latencia 95534.6ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "nim/qwen/qwen4-35b-a3b",
+          "resultado": "ok",
+          "motivo": "latencia 84714.3ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "nim/qwen/qwen4-35b-a3b",
+          "resultado": "ok",
+          "motivo": "latencia 81195.2ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "nim/qwen/qwen4-35b-a3b",
+          "resultado": "ok",
+          "motivo": "latencia 89029.0ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "nim/qwen/qwen4-35b-a3b",
+          "resultado": "ok",
+          "motivo": "latencia 115650.2ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "nim/qwen/qwen4-35b-a3b",
+          "resultado": "ok",
+          "motivo": "latencia 128377.6ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "nim/qwen/qwen4-35b-a3b",
+          "resultado": "ok",
+          "motivo": "latencia 85495.7ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "nim/qwen/qwen4-35b-a3b",
+          "resultado": "ok",
+          "motivo": "latencia 77932.2ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "nim/qwen/qwen4-35b-a3b",
+          "resultado": "ok",
+          "motivo": "latencia 31596.3ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "nim/qwen/qwen4-35b-a3b",
+          "resultado": "ok",
+          "motivo": "latencia 39794.4ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "nim/qwen/qwen4-35b-a3b",
+          "resultado": "ok",
+          "motivo": "latencia 25930.8ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "nim/qwen/qwen4-35b-a3b",
+          "resultado": "ok",
+          "motivo": "latencia 1467.0ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "nim/qwen/qwen4-35b-a3b",
+          "resultado": "ok",
+          "motivo": "latencia 1273.0ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "nim/qwen/qwen4-35b-a3b",
+          "resultado": "ok",
+          "motivo": "latencia 1638.1ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "nim/qwen/qwen4-35b-a3b",
+          "resultado": "ok",
+          "motivo": "latencia 1733.2ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "nim/qwen/qwen4-35b-a3b",
+          "resultado": "ok",
+          "motivo": "latencia 1433.1ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "nim/qwen/qwen4-35b-a3b",
+          "resultado": "ok",
+          "motivo": "latencia 1400.5ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "nim/qwen/qwen4-35b-a3b",
+          "resultado": "ok",
+          "motivo": "latencia 4082.4ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "nim/qwen/qwen4-35b-a3b",
+          "resultado": "ok",
+          "motivo": "latencia 1481.6ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "nim/qwen/qwen4-35b-a3b",
+          "resultado": "ok",
+          "motivo": "latencia 1452.4ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "nim/qwen/qwen4-35b-a3b",
+          "resultado": "ok",
+          "motivo": "latencia 3611.3ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "nim/qwen/qwen4-35b-a3b",
+          "resultado": "ok",
+          "motivo": "latencia 1460.1ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "nim/qwen/qwen4-35b-a3b",
+          "resultado": "ok",
+          "motivo": "latencia 1433.9ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "nim/qwen/qwen4-35b-a3b",
+          "resultado": "ok",
+          "motivo": "latencia 1532.6ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-23",
+          "modelo": "nim/qwen/qwen4-35b-a3b",
+          "resultado": "ok",
+          "motivo": "latencia 1233.5ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-23",
+          "modelo": "nim/qwen/qwen4-35b-a3b",
+          "resultado": "ok",
+          "motivo": "latencia 1376.3ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-23",
+          "modelo": "nim/qwen/qwen4-35b-a3b",
+          "resultado": "ok",
+          "motivo": "latencia 2400.5ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-23",
+          "modelo": "nim/qwen/qwen4-35b-a3b",
+          "resultado": "ok",
+          "motivo": "latencia 1887.6ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-23",
+          "modelo": "nim/qwen/qwen4-35b-a3b",
+          "resultado": "ok",
+          "motivo": "latencia 97590.1ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-23",
+          "modelo": "nim/qwen/qwen4-35b-a3b",
+          "resultado": "ok",
+          "motivo": "latencia 88209.4ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-23",
+          "modelo": "nim/qwen/qwen4-35b-a3b",
+          "resultado": "ok",
+          "motivo": "latencia 105074.9ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-23",
+          "modelo": "nim/qwen/qwen4-35b-a3b",
+          "resultado": "ok",
+          "motivo": "latencia 112675.5ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-23",
+          "modelo": "nim/qwen/qwen4-35b-a3b",
+          "resultado": "ok",
+          "motivo": "latencia 96399.7ms",
           "fuente": "gateway_latencia"
         }
       ]
@@ -407,12 +1394,867 @@
         }
       ]
     },
+    "coder-rapido": {
+      "estado": "ACTIVE",
+      "ultimo_resultado": "ok",
+      "ultimo_ts": "2026-12-27",
+      "ultimo_motivo": "HTTP 200",
+      "registros": 1,
+      "historial": [
+        {
+          "ts": "2026-12-27",
+          "modelo": "coder-rapido",
+          "proveedor": "ollama",
+          "resultado": "OK",
+          "motivo": "HTTP 200",
+          "latencia_s": 25.438,
+          "http_status": 200,
+          "fuente": "probe_live_20261227"
+        }
+      ]
+    },
+    "qwen3.5:4b": {
+      "estado": "ACTIVE",
+      "ultimo_resultado": "ok",
+      "ultimo_ts": "2026-12-27",
+      "ultimo_motivo": "HTTP 200",
+      "registros": 1,
+      "historial": [
+        {
+          "ts": "2026-12-27",
+          "modelo": "qwen3.5:4b",
+          "proveedor": "ollama",
+          "resultado": "OK",
+          "motivo": "HTTP 200",
+          "latencia_s": 23.641,
+          "http_status": 200,
+          "fuente": "probe_live_20261227"
+        }
+      ]
+    },
+    "nvidia/nemotron-3-ultra-550b-a55b": {
+      "estado": "UNTESTED",
+      "ultimo_resultado": "fail",
+      "ultimo_ts": "2026-12-27",
+      "ultimo_motivo": "HTTP 404",
+      "registros": 1,
+      "historial": [
+        {
+          "ts": "2026-12-27",
+          "modelo": "nvidia/nemotron-3-ultra-550b-a55b",
+          "proveedor": "nvidia",
+          "resultado": "FAIL",
+          "motivo": "HTTP 404",
+          "latencia_s": 0.728,
+          "http_status": 404,
+          "fuente": "probe_live_20261227"
+        }
+      ]
+    },
+    "nvidia/nemotron-3.5-super-vl-120b-a12b": {
+      "estado": "ACTIVE",
+      "ultimo_resultado": "ok",
+      "ultimo_ts": "2026-12-27",
+      "ultimo_motivo": "HTTP 200",
+      "registros": 1,
+      "historial": [
+        {
+          "ts": "2026-12-27",
+          "modelo": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+          "proveedor": "nvidia",
+          "resultado": "OK",
+          "motivo": "HTTP 200",
+          "latencia_s": 1.028,
+          "http_status": 200,
+          "fuente": "probe_live_20261227"
+        }
+      ]
+    },
+    "qwen/qwen4-35b-a3b": {
+      "estado": "ACTIVE",
+      "ultimo_resultado": "ok",
+      "ultimo_ts": "2026-12-27",
+      "ultimo_motivo": "HTTP 200",
+      "registros": 1,
+      "historial": [
+        {
+          "ts": "2026-12-27",
+          "modelo": "qwen/qwen4-35b-a3b",
+          "proveedor": "nvidia",
+          "resultado": "OK",
+          "motivo": "HTTP 200",
+          "latencia_s": 1.176,
+          "http_status": 200,
+          "fuente": "probe_live_20261227"
+        }
+      ]
+    },
+    "deepseek-ai/deepseek-v3": {
+      "estado": "UNTESTED",
+      "ultimo_resultado": "fail",
+      "ultimo_ts": "2026-12-27",
+      "ultimo_motivo": "HTTP 404",
+      "registros": 1,
+      "historial": [
+        {
+          "ts": "2026-12-27",
+          "modelo": "deepseek-ai/deepseek-v3",
+          "proveedor": "nvidia",
+          "resultado": "FAIL",
+          "motivo": "HTTP 404",
+          "latencia_s": 0.558,
+          "http_status": 404,
+          "fuente": "probe_live_20261227"
+        }
+      ]
+    },
+    "meta-llama/llama-3.3-70b-instruct": {
+      "estado": "UNTESTED",
+      "ultimo_resultado": "fail",
+      "ultimo_ts": "2026-12-27",
+      "ultimo_motivo": "HTTP 404",
+      "registros": 1,
+      "historial": [
+        {
+          "ts": "2026-12-27",
+          "modelo": "meta-llama/llama-3.3-70b-instruct",
+          "proveedor": "nvidia",
+          "resultado": "FAIL",
+          "motivo": "HTTP 404",
+          "latencia_s": 0.556,
+          "http_status": 404,
+          "fuente": "probe_live_20261227"
+        }
+      ]
+    },
+    "minimaxai/minimax-m3.1-flash": {
+      "estado": "UNTESTED",
+      "ultimo_resultado": "fail",
+      "ultimo_ts": "2026-12-27",
+      "ultimo_motivo": "Excepcion: TimeoutError",
+      "registros": 1,
+      "historial": [
+        {
+          "ts": "2026-12-27",
+          "modelo": "minimaxai/minimax-m3.1-flash",
+          "proveedor": "nvidia",
+          "resultado": "FAIL",
+          "motivo": "Excepcion: TimeoutError",
+          "latencia_s": 30.379,
+          "http_status": null,
+          "fuente": "probe_live_20261227"
+        }
+      ]
+    },
+    "stepfun-ai/step-5-preview": {
+      "estado": "UNTESTED",
+      "ultimo_resultado": "fail",
+      "ultimo_ts": "2026-12-27",
+      "ultimo_motivo": "Excepcion: TimeoutError",
+      "registros": 1,
+      "historial": [
+        {
+          "ts": "2026-12-27",
+          "modelo": "stepfun-ai/step-5-preview",
+          "proveedor": "nvidia",
+          "resultado": "FAIL",
+          "motivo": "Excepcion: TimeoutError",
+          "latencia_s": 30.356,
+          "http_status": null,
+          "fuente": "probe_live_20261227"
+        }
+      ]
+    },
+    "z-ai/glm-5.3-flash": {
+      "estado": "UNTESTED",
+      "ultimo_resultado": "fail",
+      "ultimo_ts": "2026-12-27",
+      "ultimo_motivo": "Excepcion: TimeoutError",
+      "registros": 1,
+      "historial": [
+        {
+          "ts": "2026-12-27",
+          "modelo": "z-ai/glm-5.3-flash",
+          "proveedor": "nvidia",
+          "resultado": "FAIL",
+          "motivo": "Excepcion: TimeoutError",
+          "latencia_s": 30.35,
+          "http_status": null,
+          "fuente": "probe_live_20261227"
+        }
+      ]
+    },
+    "qwen/qwen3.8-27b": {
+      "estado": "ACTIVE",
+      "ultimo_resultado": "ok",
+      "ultimo_ts": "2026-12-27",
+      "ultimo_motivo": "HTTP 200",
+      "registros": 1,
+      "historial": [
+        {
+          "ts": "2026-12-27",
+          "modelo": "qwen/qwen3.8-27b",
+          "proveedor": "groq",
+          "resultado": "OK",
+          "motivo": "HTTP 200",
+          "latencia_s": 0.767,
+          "http_status": 200,
+          "fuente": "probe_live_20261227"
+        }
+      ]
+    },
+    "openai/gpt-oss-120b": {
+      "estado": "ACTIVE",
+      "ultimo_resultado": "ok",
+      "ultimo_ts": "2026-12-27",
+      "ultimo_motivo": "HTTP 200",
+      "registros": 1,
+      "historial": [
+        {
+          "ts": "2026-12-27",
+          "modelo": "openai/gpt-oss-120b",
+          "proveedor": "groq",
+          "resultado": "OK",
+          "motivo": "HTTP 200",
+          "latencia_s": 0.617,
+          "http_status": 200,
+          "fuente": "probe_live_20261227"
+        }
+      ]
+    },
+    "openai/gpt-oss-20b": {
+      "estado": "ACTIVE",
+      "ultimo_resultado": "ok",
+      "ultimo_ts": "2026-12-27",
+      "ultimo_motivo": "HTTP 200",
+      "registros": 1,
+      "historial": [
+        {
+          "ts": "2026-12-27",
+          "modelo": "openai/gpt-oss-20b",
+          "proveedor": "groq",
+          "resultado": "OK",
+          "motivo": "HTTP 200",
+          "latencia_s": 0.489,
+          "http_status": 200,
+          "fuente": "probe_live_20261227"
+        }
+      ]
+    },
+    "deepseek/deepseek-chat-v3-0324:free": {
+      "estado": "UNTESTED",
+      "ultimo_resultado": "fail",
+      "ultimo_ts": "2026-12-27",
+      "ultimo_motivo": "HTTP 404",
+      "registros": 1,
+      "historial": [
+        {
+          "ts": "2026-12-27",
+          "modelo": "deepseek/deepseek-chat-v3-0324:free",
+          "proveedor": "openrouter",
+          "resultado": "FAIL",
+          "motivo": "HTTP 404",
+          "latencia_s": 0.679,
+          "http_status": 404,
+          "fuente": "probe_live_20261227"
+        }
+      ]
+    },
+    "meta-llama/llama-3.3-70b-instruct:free": {
+      "estado": "UNTESTED",
+      "ultimo_resultado": "fail",
+      "ultimo_ts": "2026-12-27",
+      "ultimo_motivo": "HTTP 404",
+      "registros": 1,
+      "historial": [
+        {
+          "ts": "2026-12-27",
+          "modelo": "meta-llama/llama-3.3-70b-instruct:free",
+          "proveedor": "openrouter",
+          "resultado": "FAIL",
+          "motivo": "HTTP 404",
+          "latencia_s": 0.237,
+          "http_status": 404,
+          "fuente": "probe_live_20261227"
+        }
+      ]
+    },
+    "qwen/qwen3-235b-a22b:free": {
+      "estado": "UNTESTED",
+      "ultimo_resultado": "fail",
+      "ultimo_ts": "2026-12-27",
+      "ultimo_motivo": "HTTP 404",
+      "registros": 1,
+      "historial": [
+        {
+          "ts": "2026-12-27",
+          "modelo": "qwen/qwen3-235b-a22b:free",
+          "proveedor": "openrouter",
+          "resultado": "FAIL",
+          "motivo": "HTTP 404",
+          "latencia_s": 0.263,
+          "http_status": 404,
+          "fuente": "probe_live_20261227"
+        }
+      ]
+    },
+    "microsoft/phi-4-reasoning-plus:free": {
+      "estado": "UNTESTED",
+      "ultimo_resultado": "fail",
+      "ultimo_ts": "2026-12-27",
+      "ultimo_motivo": "HTTP 404",
+      "registros": 1,
+      "historial": [
+        {
+          "ts": "2026-12-27",
+          "modelo": "microsoft/phi-4-reasoning-plus:free",
+          "proveedor": "openrouter",
+          "resultado": "FAIL",
+          "motivo": "HTTP 404",
+          "latencia_s": 0.284,
+          "http_status": 404,
+          "fuente": "probe_live_20261227"
+        }
+      ]
+    },
+    "z-ai/glm-4.5:free": {
+      "estado": "UNTESTED",
+      "ultimo_resultado": "fail",
+      "ultimo_ts": "2026-12-27",
+      "ultimo_motivo": "HTTP 404",
+      "registros": 1,
+      "historial": [
+        {
+          "ts": "2026-12-27",
+          "modelo": "z-ai/glm-4.5:free",
+          "proveedor": "openrouter",
+          "resultado": "FAIL",
+          "motivo": "HTTP 404",
+          "latencia_s": 0.296,
+          "http_status": 404,
+          "fuente": "probe_live_20261227"
+        }
+      ]
+    },
+    "command-a-03-2025": {
+      "estado": "ACTIVE",
+      "ultimo_resultado": "ok",
+      "ultimo_ts": "2026-12-27",
+      "ultimo_motivo": "HTTP 200",
+      "registros": 1,
+      "historial": [
+        {
+          "ts": "2026-12-27",
+          "modelo": "command-a-03-2025",
+          "proveedor": "cohere",
+          "resultado": "OK",
+          "motivo": "HTTP 200",
+          "latencia_s": 0.737,
+          "http_status": 200,
+          "fuente": "probe_live_20261227"
+        }
+      ]
+    },
+    "command-a-plus-05-2026": {
+      "estado": "ACTIVE",
+      "ultimo_resultado": "ok",
+      "ultimo_ts": "2026-12-27",
+      "ultimo_motivo": "HTTP 200",
+      "registros": 1,
+      "historial": [
+        {
+          "ts": "2026-12-27",
+          "modelo": "command-a-plus-05-2026",
+          "proveedor": "cohere",
+          "resultado": "OK",
+          "motivo": "HTTP 200",
+          "latencia_s": 0.587,
+          "http_status": 200,
+          "fuente": "probe_live_20261227"
+        }
+      ]
+    },
+    "command-r7b-12-2024": {
+      "estado": "ACTIVE",
+      "ultimo_resultado": "ok",
+      "ultimo_ts": "2026-12-27",
+      "ultimo_motivo": "HTTP 200",
+      "registros": 1,
+      "historial": [
+        {
+          "ts": "2026-12-27",
+          "modelo": "command-r7b-12-2024",
+          "proveedor": "cohere",
+          "resultado": "OK",
+          "motivo": "HTTP 200",
+          "latencia_s": 0.702,
+          "http_status": 200,
+          "fuente": "probe_live_20261227"
+        }
+      ]
+    },
+    "north-mini-code-1.0": {
+      "estado": "ACTIVE",
+      "ultimo_resultado": "ok",
+      "ultimo_ts": "2026-12-27",
+      "ultimo_motivo": "HTTP 200",
+      "registros": 1,
+      "historial": [
+        {
+          "ts": "2026-12-27",
+          "modelo": "north-mini-code-1.0",
+          "proveedor": "cohere",
+          "resultado": "OK",
+          "motivo": "HTTP 200",
+          "latencia_s": 0.546,
+          "http_status": 200,
+          "fuente": "probe_live_20261227"
+        }
+      ]
+    },
+    "gemini-3.8-flash": {
+      "estado": "UNTESTED",
+      "ultimo_resultado": "fail",
+      "ultimo_ts": "2026-12-27",
+      "ultimo_motivo": "HTTP 400",
+      "registros": 1,
+      "historial": [
+        {
+          "ts": "2026-12-27",
+          "modelo": "gemini-3.8-flash",
+          "proveedor": "google",
+          "resultado": "FAIL",
+          "motivo": "HTTP 400",
+          "latencia_s": 0.443,
+          "http_status": 400,
+          "fuente": "probe_live_20261227"
+        }
+      ]
+    },
+    "gemini-3.5-flash": {
+      "estado": "UNTESTED",
+      "ultimo_resultado": "fail",
+      "ultimo_ts": "2026-12-27",
+      "ultimo_motivo": "HTTP 400",
+      "registros": 1,
+      "historial": [
+        {
+          "ts": "2026-12-27",
+          "modelo": "gemini-3.5-flash",
+          "proveedor": "google",
+          "resultado": "FAIL",
+          "motivo": "HTTP 400",
+          "latencia_s": 1.096,
+          "http_status": 400,
+          "fuente": "probe_live_20261227"
+        }
+      ]
+    },
+    "gemini-flash-latest": {
+      "estado": "UNTESTED",
+      "ultimo_resultado": "fail",
+      "ultimo_ts": "2026-12-27",
+      "ultimo_motivo": "HTTP 400",
+      "registros": 1,
+      "historial": [
+        {
+          "ts": "2026-12-27",
+          "modelo": "gemini-flash-latest",
+          "proveedor": "google",
+          "resultado": "FAIL",
+          "motivo": "HTTP 400",
+          "latencia_s": 1.108,
+          "http_status": 400,
+          "fuente": "probe_live_20261227"
+        }
+      ]
+    },
+    "gemini-flash-lite-latest": {
+      "estado": "UNTESTED",
+      "ultimo_resultado": "fail",
+      "ultimo_ts": "2026-12-27",
+      "ultimo_motivo": "HTTP 400",
+      "registros": 1,
+      "historial": [
+        {
+          "ts": "2026-12-27",
+          "modelo": "gemini-flash-lite-latest",
+          "proveedor": "google",
+          "resultado": "FAIL",
+          "motivo": "HTTP 400",
+          "latencia_s": 0.377,
+          "http_status": 400,
+          "fuente": "probe_live_20261227"
+        }
+      ]
+    },
+    "gemini-3.1-flash-lite": {
+      "estado": "UNTESTED",
+      "ultimo_resultado": "fail",
+      "ultimo_ts": "2026-12-27",
+      "ultimo_motivo": "HTTP 400",
+      "registros": 1,
+      "historial": [
+        {
+          "ts": "2026-12-27",
+          "modelo": "gemini-3.1-flash-lite",
+          "proveedor": "google",
+          "resultado": "FAIL",
+          "motivo": "HTTP 400",
+          "latencia_s": 0.366,
+          "http_status": 400,
+          "fuente": "probe_live_20261227"
+        }
+      ]
+    },
+    "gemini-4-hydrogen": {
+      "estado": "UNTESTED",
+      "ultimo_resultado": "fail",
+      "ultimo_ts": "2026-12-27",
+      "ultimo_motivo": "HTTP 400",
+      "registros": 1,
+      "historial": [
+        {
+          "ts": "2026-12-27",
+          "modelo": "gemini-4-hydrogen",
+          "proveedor": "google",
+          "resultado": "FAIL",
+          "motivo": "HTTP 400",
+          "latencia_s": 0.344,
+          "http_status": 400,
+          "fuente": "probe_live_20261227"
+        }
+      ]
+    },
+    "nvidia/nemotron-3-ultra-550b": {
+      "estado": "ACTIVE",
+      "ultimo_resultado": "ok",
+      "ultimo_ts": "2026-12-27",
+      "ultimo_motivo": "HTTP 200",
+      "registros": 1,
+      "historial": [
+        {
+          "ts": "2026-12-27",
+          "modelo": "nvidia/nemotron-3-ultra-550b",
+          "proveedor": "blockrun",
+          "resultado": "OK",
+          "motivo": "HTTP 200",
+          "latencia_s": 1.545,
+          "http_status": 200,
+          "fuente": "probe_live_20261227"
+        }
+      ]
+    },
+    "nvidia/nemotron-3-super-120b": {
+      "estado": "UNTESTED",
+      "ultimo_resultado": "fail",
+      "ultimo_ts": "2026-12-27",
+      "ultimo_motivo": "HTTP 429",
+      "registros": 1,
+      "historial": [
+        {
+          "ts": "2026-12-27",
+          "modelo": "nvidia/nemotron-3-super-120b",
+          "proveedor": "blockrun",
+          "resultado": "FAIL",
+          "motivo": "HTTP 429",
+          "latencia_s": 0.745,
+          "http_status": 429,
+          "fuente": "probe_live_20261227"
+        }
+      ]
+    },
+    "nvidia/nemotron-3.5-lightning": {
+      "estado": "UNTESTED",
+      "ultimo_resultado": "fail",
+      "ultimo_ts": "2026-12-27",
+      "ultimo_motivo": "HTTP 429",
+      "registros": 1,
+      "historial": [
+        {
+          "ts": "2026-12-27",
+          "modelo": "nvidia/nemotron-3.5-lightning",
+          "proveedor": "blockrun",
+          "resultado": "FAIL",
+          "motivo": "HTTP 429",
+          "latencia_s": 0.635,
+          "http_status": 429,
+          "fuente": "probe_live_20261227"
+        }
+      ]
+    },
+    "nvidia/minimax-m3.1-flash": {
+      "estado": "ACTIVE",
+      "ultimo_resultado": "ok",
+      "ultimo_ts": "2026-12-27",
+      "ultimo_motivo": "HTTP 200",
+      "registros": 1,
+      "historial": [
+        {
+          "ts": "2026-12-27",
+          "modelo": "nvidia/minimax-m3.1-flash",
+          "proveedor": "blockrun",
+          "resultado": "OK",
+          "motivo": "HTTP 200",
+          "latencia_s": 0.834,
+          "http_status": 200,
+          "fuente": "probe_live_20261227"
+        }
+      ]
+    },
+    "stepfun/step-5-preview": {
+      "estado": "UNTESTED",
+      "ultimo_resultado": "fail",
+      "ultimo_ts": "2026-12-27",
+      "ultimo_motivo": "HTTP 429",
+      "registros": 1,
+      "historial": [
+        {
+          "ts": "2026-12-27",
+          "modelo": "stepfun/step-5-preview",
+          "proveedor": "blockrun",
+          "resultado": "FAIL",
+          "motivo": "HTTP 429",
+          "latencia_s": 0.735,
+          "http_status": 429,
+          "fuente": "probe_live_20261227"
+        }
+      ]
+    },
+    "thinkingmachines/inkling-2-small": {
+      "estado": "ACTIVE",
+      "ultimo_resultado": "ok",
+      "ultimo_ts": "2026-12-27",
+      "ultimo_motivo": "HTTP 200",
+      "registros": 1,
+      "historial": [
+        {
+          "ts": "2026-12-27",
+          "modelo": "thinkingmachines/inkling-2-small",
+          "proveedor": "blockrun",
+          "resultado": "OK",
+          "motivo": "HTTP 200",
+          "latencia_s": 0.877,
+          "http_status": 200,
+          "fuente": "probe_live_20261227"
+        }
+      ]
+    },
+    "nemotron-ultra": {
+      "estado": "UNTESTED",
+      "ultimo_resultado": "fail",
+      "ultimo_ts": "2026-12-27",
+      "ultimo_motivo": "HTTP 401",
+      "registros": 1,
+      "historial": [
+        {
+          "ts": "2026-12-27",
+          "modelo": "nemotron-ultra",
+          "proveedor": "kilo",
+          "resultado": "FAIL",
+          "motivo": "HTTP 401",
+          "latencia_s": 0.584,
+          "http_status": 401,
+          "fuente": "probe_live_20261227"
+        }
+      ]
+    },
+    "nemotron-super-vl": {
+      "estado": "UNTESTED",
+      "ultimo_resultado": "fail",
+      "ultimo_ts": "2026-12-27",
+      "ultimo_motivo": "HTTP 401",
+      "registros": 1,
+      "historial": [
+        {
+          "ts": "2026-12-27",
+          "modelo": "nemotron-super-vl",
+          "proveedor": "kilo",
+          "resultado": "FAIL",
+          "motivo": "HTTP 401",
+          "latencia_s": 0.493,
+          "http_status": 401,
+          "fuente": "probe_live_20261227"
+        }
+      ]
+    },
+    "nemotron-lightning": {
+      "estado": "UNTESTED",
+      "ultimo_resultado": "fail",
+      "ultimo_ts": "2026-12-27",
+      "ultimo_motivo": "HTTP 401",
+      "registros": 1,
+      "historial": [
+        {
+          "ts": "2026-12-27",
+          "modelo": "nemotron-lightning",
+          "proveedor": "kilo",
+          "resultado": "FAIL",
+          "motivo": "HTTP 401",
+          "latencia_s": 0.482,
+          "http_status": 401,
+          "fuente": "probe_live_20261227"
+        }
+      ]
+    },
+    "muse-ember": {
+      "estado": "UNTESTED",
+      "ultimo_resultado": "fail",
+      "ultimo_ts": "2026-12-27",
+      "ultimo_motivo": "HTTP 401",
+      "registros": 1,
+      "historial": [
+        {
+          "ts": "2026-12-27",
+          "modelo": "muse-ember",
+          "proveedor": "kilo",
+          "resultado": "FAIL",
+          "motivo": "HTTP 401",
+          "latencia_s": 0.472,
+          "http_status": 401,
+          "fuente": "probe_live_20261227"
+        }
+      ]
+    },
+    "flint": {
+      "estado": "UNTESTED",
+      "ultimo_resultado": "fail",
+      "ultimo_ts": "2026-12-27",
+      "ultimo_motivo": "HTTP 401",
+      "registros": 1,
+      "historial": [
+        {
+          "ts": "2026-12-27",
+          "modelo": "flint",
+          "proveedor": "kilo",
+          "resultado": "FAIL",
+          "motivo": "HTTP 401",
+          "latencia_s": 0.457,
+          "http_status": 401,
+          "fuente": "probe_live_20261227"
+        }
+      ]
+    },
+    "toolcall": {
+      "estado": "UNTESTED",
+      "ultimo_resultado": "fail",
+      "ultimo_ts": "2026-12-27",
+      "ultimo_motivo": "HTTP 401",
+      "registros": 1,
+      "historial": [
+        {
+          "ts": "2026-12-27",
+          "modelo": "toolcall",
+          "proveedor": "kilo",
+          "resultado": "FAIL",
+          "motivo": "HTTP 401",
+          "latencia_s": 0.451,
+          "http_status": 401,
+          "fuente": "probe_live_20261227"
+        }
+      ]
+    },
+    "Qwen/Qwen3.8-Flash-Next": {
+      "estado": "UNTESTED",
+      "ultimo_resultado": "fail",
+      "ultimo_ts": "2026-12-27",
+      "ultimo_motivo": "Excepcion: TimeoutError",
+      "registros": 1,
+      "historial": [
+        {
+          "ts": "2026-12-27",
+          "modelo": "Qwen/Qwen3.8-Flash-Next",
+          "proveedor": "aihorde",
+          "resultado": "FAIL",
+          "motivo": "Excepcion: TimeoutError",
+          "latencia_s": 30.766,
+          "http_status": null,
+          "fuente": "probe_live_20261227"
+        }
+      ]
+    },
+    "koboldcpp/Apertus-v1.5-8B": {
+      "estado": "UNTESTED",
+      "ultimo_resultado": "fail",
+      "ultimo_ts": "2026-12-27",
+      "ultimo_motivo": "HTTP 404",
+      "registros": 1,
+      "historial": [
+        {
+          "ts": "2026-12-27",
+          "modelo": "koboldcpp/Apertus-v1.5-8B",
+          "proveedor": "aihorde",
+          "resultado": "FAIL",
+          "motivo": "HTTP 404",
+          "latencia_s": 1.501,
+          "http_status": 404,
+          "fuente": "probe_live_20261227"
+        }
+      ]
+    },
+    "koboldcpp/gemma-4-E4B-it": {
+      "estado": "UNTESTED",
+      "ultimo_resultado": "fail",
+      "ultimo_ts": "2026-12-27",
+      "ultimo_motivo": "Excepcion: TimeoutError",
+      "registros": 1,
+      "historial": [
+        {
+          "ts": "2026-12-27",
+          "modelo": "koboldcpp/gemma-4-E4B-it",
+          "proveedor": "aihorde",
+          "resultado": "FAIL",
+          "motivo": "Excepcion: TimeoutError",
+          "latencia_s": 30.631,
+          "http_status": null,
+          "fuente": "probe_live_20261227"
+        }
+      ]
+    },
+    "DeepSeek-R1": {
+      "estado": "UNTESTED",
+      "ultimo_resultado": "fail",
+      "ultimo_ts": "2026-12-27",
+      "ultimo_motivo": "HTTP 404",
+      "registros": 1,
+      "historial": [
+        {
+          "ts": "2026-12-27",
+          "modelo": "DeepSeek-R1",
+          "proveedor": "sambanova",
+          "resultado": "FAIL",
+          "motivo": "HTTP 404",
+          "latencia_s": 0.954,
+          "http_status": 404,
+          "fuente": "probe_live_20261227"
+        }
+      ]
+    },
+    "Llama-3.1-405B": {
+      "estado": "UNTESTED",
+      "ultimo_resultado": "fail",
+      "ultimo_ts": "2026-12-27",
+      "ultimo_motivo": "HTTP 404",
+      "registros": 1,
+      "historial": [
+        {
+          "ts": "2026-12-27",
+          "modelo": "Llama-3.1-405B",
+          "proveedor": "sambanova",
+          "resultado": "FAIL",
+          "motivo": "HTTP 404",
+          "latencia_s": 0.773,
+          "http_status": 404,
+          "fuente": "probe_live_20261227"
+        }
+      ]
+    },
     "router": {
       "estado": "ACTIVE",
       "ultimo_resultado": "ok",
-      "ultimo_ts": "2026-12-21",
-      "ultimo_motivo": "latencia 1070.7ms",
-      "registros": 2,
+      "ultimo_ts": "2026-12-23",
+      "ultimo_motivo": "latencia 36248.6ms",
+      "registros": 49,
       "historial": [
         {
           "ts": "2026-12-21",
@@ -426,6 +2268,335 @@
           "modelo": "router",
           "resultado": "ok",
           "motivo": "latencia 1070.7ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-21",
+          "modelo": "router",
+          "resultado": "ok",
+          "motivo": "latencia 1611.8ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-21",
+          "modelo": "router",
+          "resultado": "ok",
+          "motivo": "latencia 1382.9ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-21",
+          "modelo": "router",
+          "resultado": "ok",
+          "motivo": "latencia 1406.1ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "router",
+          "resultado": "ok",
+          "motivo": "latencia 1113.2ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "router",
+          "resultado": "ok",
+          "motivo": "latencia 1155.7ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "router",
+          "resultado": "ok",
+          "motivo": "latencia 4216.0ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "router",
+          "resultado": "ok",
+          "motivo": "latencia 1147.3ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "router",
+          "resultado": "ok",
+          "motivo": "latencia 1090.8ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "router",
+          "resultado": "ok",
+          "motivo": "latencia 1916.3ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "router",
+          "resultado": "ok",
+          "motivo": "latencia 1273.9ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "router",
+          "resultado": "ok",
+          "motivo": "latencia 1372.1ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "router",
+          "resultado": "ok",
+          "motivo": "latencia 1533.8ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "router",
+          "resultado": "ok",
+          "motivo": "latencia 3035.7ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "router",
+          "resultado": "ok",
+          "motivo": "latencia 1275.0ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "router",
+          "resultado": "ok",
+          "motivo": "latencia 1375.6ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "router",
+          "resultado": "ok",
+          "motivo": "latencia 1418.1ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "router",
+          "resultado": "ok",
+          "motivo": "latencia 1117.0ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "router",
+          "resultado": "ok",
+          "motivo": "latencia 1115.5ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "router",
+          "resultado": "ok",
+          "motivo": "latencia 1480.5ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "router",
+          "resultado": "ok",
+          "motivo": "latencia 1181.4ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "router",
+          "resultado": "ok",
+          "motivo": "latencia 1354.9ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "router",
+          "resultado": "ok",
+          "motivo": "latencia 1194.0ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "router",
+          "resultado": "ok",
+          "motivo": "latencia 1115.4ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "router",
+          "resultado": "ok",
+          "motivo": "latencia 1313.9ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "router",
+          "resultado": "ok",
+          "motivo": "latencia 1319.8ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "router",
+          "resultado": "ok",
+          "motivo": "latencia 1098.6ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "router",
+          "resultado": "ok",
+          "motivo": "latencia 1212.8ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "router",
+          "resultado": "ok",
+          "motivo": "latencia 1101.8ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "router",
+          "resultado": "ok",
+          "motivo": "latencia 995.3ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "router",
+          "resultado": "ok",
+          "motivo": "latencia 1052.6ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "router",
+          "resultado": "ok",
+          "motivo": "latencia 1733.8ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "router",
+          "resultado": "ok",
+          "motivo": "latencia 1211.2ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "router",
+          "resultado": "ok",
+          "motivo": "latencia 1066.4ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "router",
+          "resultado": "ok",
+          "motivo": "latencia 1087.6ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "router",
+          "resultado": "ok",
+          "motivo": "latencia 1174.1ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "router",
+          "resultado": "ok",
+          "motivo": "latencia 1414.4ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "router",
+          "resultado": "ok",
+          "motivo": "latencia 1487.7ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-22",
+          "modelo": "router",
+          "resultado": "ok",
+          "motivo": "latencia 1116.4ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-23",
+          "modelo": "router",
+          "resultado": "ok",
+          "motivo": "latencia 1047.5ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-23",
+          "modelo": "router",
+          "resultado": "ok",
+          "motivo": "latencia 1295.8ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-23",
+          "modelo": "router",
+          "resultado": "ok",
+          "motivo": "latencia 1048.7ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-23",
+          "modelo": "router",
+          "resultado": "ok",
+          "motivo": "latencia 1386.2ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-23",
+          "modelo": "router",
+          "resultado": "ok",
+          "motivo": "latencia 8196.0ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-23",
+          "modelo": "router",
+          "resultado": "ok",
+          "motivo": "latencia 42994.4ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-23",
+          "modelo": "router",
+          "resultado": "ok",
+          "motivo": "latencia 34763.1ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-23",
+          "modelo": "router",
+          "resultado": "ok",
+          "motivo": "latencia 1280.6ms",
+          "fuente": "gateway_latencia"
+        },
+        {
+          "ts": "2026-12-23",
+          "modelo": "router",
+          "resultado": "ok",
+          "motivo": "latencia 36248.6ms",
           "fuente": "gateway_latencia"
         }
       ]

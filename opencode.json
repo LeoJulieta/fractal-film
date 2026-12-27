@@ -628,8 +628,9 @@
       "effect": "allow"
     },
     {
-      "action": "allow",
-      "resource": "provider.cohere"
+      "action": "provider.use",
+      "resource": "cohere",
+      "effect": "allow"
     },
     {
       "action": "provider.use",

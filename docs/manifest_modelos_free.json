@@ -63,6 +63,14 @@
       "iceman-free": "PASS (ses_d64b77388ffe)",
       "subq-savant-1.4-free": "PASS (ses_d64b77387ffe)",
       "big-pickle": "PASS (ses_d64b77386ffe)"
+    },
+    "cambios_2026_12_27": {
+      "accion": "politica_cohere_reparada",
+      "detalle": "policy cohere indice 17 de V1 roto {\"action\":\"allow\",\"resource\":\"provider.cohere\"} a V2 {\"action\":\"provider.use\",\"resource\":\"cohere\",\"effect\":\"allow\"}",
+      "archivos": ["fractal-film/opencode.json", "opencode.json"],
+      "hot_reload_confirmado": true,
+      "modelos_nuevos": 0,
+      "motivo": "probe en vivo 2026-12-27: todos los modelos que pasaban ya estaban en opencode.json; no hubo modelos nuevos que agregar"
     }
   }
 }

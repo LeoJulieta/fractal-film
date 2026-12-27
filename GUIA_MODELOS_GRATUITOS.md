@@ -4,7 +4,7 @@
 
 ## Qué está configurado
 
-**OpenCode solo muestra proveedores gratuitos** (16 permitidos, los pagados están OCULTOS por policy).
+**OpenCode solo muestra proveedores gratuitos** (18 permitidos; cohere habilitado con policy V2 corregida 2026-12-27, los pagados están OCULTOS por policy).
 Catálogo vivo verificado 2026-12-11: **203 modelos visibles** → 2026-12-15: **547 visibles**
 (ojo: incluye el catálogo fusionado de `kilo` con modelos de pago — usar solo los `:free`/`-free`).
 
@@ -75,6 +75,15 @@ propio `settings.baseURL` (función `settings` a nivel de modelo, verificada).
 | `elite-anon/muse-ember` | Kilo | 1M ctx |
 
 **Uso:** `subagent(model="elite-anon/nemotron-ultra-550b", prompt="...")`
+
+### Cambio 2026-12-27 — política cohere reparada
+
+La policy de cohere (índice 17) usaba el formato V1 roto
+`{"action": "allow", "resource": "provider.cohere"}` y se la corrigió a V2
+`{"action": "provider.use", "resource": "cohere", "effect": "allow"}` en
+`fractal-film/opencode.json` y `opencode.json` (raíz), sincronizados y con
+hot-reload confirmado vía `tools.opencode.models`. Cohere ahora aparece como
+proveedor usable en `/models` (4 modelos: command-a-03-2025, command-a-plus-05-2026, command-r7b-12-2024, north-mini-code-1.0).
 
 > ⚠️ **OVHcloud eliminado 2026-12-12**: cuota anual agotada (x-ratelimit-limit-year: 1, reset ~20 días). Modelos qwen397b, deepseek-v41-flash, gptoss-120b, llama33-70b removidos de elite-anon.
 

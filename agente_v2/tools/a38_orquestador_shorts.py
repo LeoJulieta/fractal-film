@@ -115,6 +115,20 @@ def verificar_a13(entrada, salida, umbral_psnr=45.0):
     return ev
 
 
+def construir_titulo_e76(rec, tema):
+    """Sugiere un titulo usando el patron top de E76 (numeros + keywords).
+    Fail-soft: si no hay patron util, devuelve None (el llamador usa el tema)."""
+    if not rec:
+        return None
+    pt = rec.get("patrones_titulo", {})
+    top = [w for w in pt.get("top", [])
+           if w not in ("the", "and", "that", "this", "with", "from",
+                        "about", "your", "you", "have", "has")][:3]
+    if not top:
+        return None
+    return "%d %s sobre %s" % (3, " ".join(top), tema)
+
+
 def crear_video_shorts(tema, senal_nicho=None, audiencia="emprendedor",
                        angulo="tutorial", duracion_seg=60,
                        usar_broll=False, termino_broll=None,
@@ -154,6 +168,20 @@ def crear_video_shorts(tema, senal_nicho=None, audiencia="emprendedor",
                 "horas_recomendadas": rec.get("recomendacion_orquestador", {}).get("horas_publicacion"),
             }
             print(safe("[0/7] E76 metricas reales: senal=%s" % safe(senal_nicho)))
+            # E76 INTEGRADO (2026-12-27): recomendacion de publicacion + titulo
+            # sugerido usando el patron top de a44 (numeros + keywords). Aditivo,
+            # fail-soft: si algo falla, el run sigue con la senal basica.
+            try:
+                ro = rec.get("recomendacion_orquestador", {})
+                resultados["e76"]["recomendacion_publicacion"] = {
+                    "categoria_prioritaria": (ro.get("categorias_prioritarias") or [None])[0],
+                    "dias_recomendados": ro.get("dias_publicacion", []),
+                    "horas_recomendadas": ro.get("horas_publicacion", []),
+                    "evitar": ro.get("evitar", {}),
+                    "titulo_sugerido": construir_titulo_e76(rec, tema),
+                }
+            except Exception:
+                pass
         except Exception as e:
             e76_info = {"usada": False, "motivo": safe(str(e))[:80]}
             resultados["e76"] = e76_info
