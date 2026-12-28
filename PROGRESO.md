@@ -577,3 +577,28 @@ Errores ya corregidos (no repetir): sintaxis Overpass `["a"|"b"]` NO válida
 **Proximo objetivo (directiva ChatGPT):** retomar la evolucion comercial de fractal-film y la obtencion del primer ingreso. La maquina de aprobaciones queda en PAUSA con limitaciones documentadas y ruta clara para retomarla.
 
 *Actualizado: 2026-12-26 (cierre de fase E71/E72/E73/E75).*
+
+---
+
+## a46_video_imagenes_reales.py — PEXELS ELIMINADO, solo infraestructura propia (2026-12-28)
+
+**Objetivo cumplido:** quitar todo rastro de Pexels y dejar la fabrica propia (PIL + Remotion) como unica fuente de b-roll, con concordancia texto narrado / voz / visuales.
+
+**Cambios aplicados:**
+- `_descargar_pexels` ELIMINADA (36 lineas, 60221 -> 58803 bytes). `_http_get` y `_pollinations_disponible` conservados.
+- Docstring v4 actualizado: grep `pexels|Pexels` = **0 coincidencias**. Ya no menciona "fuente 5 del v1" con claves API externas.
+- `main()` corregido: `a = ap.parse_args()` (antes no existia -> causa raiz del crash) + `crear_video(a.tema, a.duracion, a.voz, a.angulo)`.
+- Orden de fuentes v2.1: **1. fabrica local PIL (`_generar_imagen_local`) -> 2. Pollinations (circuit breaker tras 2 fallos) -> 3. Remotion fractal (`_clip_respaldo`) -> negro.**
+- Fabrica PIL con categorias por palabra completa (peso 2): comida, deporte, mundo, negocio, tecnologia, naturaleza, etc.
+
+**E2E FINAL verificado EXIT=0** (run_20261228_020717_e7501a):
+- `video_final.mp4` 766132 bytes, 11.67s, 1080x1920 H264/AAC.
+- 5/5 imagenes reales (`local_<categoria>`). Fuentes: `pollinations=0, local=5, remotion=0, respaldo=0`.
+- Guion LLM groq 5 lineas, voz Kokoro 11.65s (autorizada comercial E70.1b), subs APPLIED.
+- Circuit breaker Pollinations disparo correctamente (402/400 -> caido -> fabrica PIL toma el relevo).
+
+**Commit:** `981fb5d` (local, SIN push — requiere aprobacion del usuario).
+
+**Reglas cumplidas:** costo USD 0 (regla 1), verificacion previa sandbox/E2E (regla 6), registro perpetuo BITACORA_VIVA.md (regla 7), sin push sin aprobacion (regla 9).
+
+*Actualizado: 2026-12-28 (a46 Pexels eliminado, E2E EXIT=0).*
