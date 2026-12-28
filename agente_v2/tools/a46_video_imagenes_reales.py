@@ -1,6 +1,18 @@
 #!/usr/bin/env python3
 """
-a46_video_imagenes_reales.py - VIDEO CON IMAGENES REALES ACORDES AL GUION (v2).
+a46_video_imagenes_reales.py - VIDEO CON IMAGENES REALES ACORDES AL GUION (v3).
+
+VERSION v3 (2026-12-28, PASO 2 - integracion motor Remotion):
+  La base del video ahora es el motor Remotion ORIGINAL (a29.render_short:
+  composicion `Short` 1080x1920, el mismo raymarch WebGL que Main, no
+  slides) + facultades E50-E53 (a29.aplicar_facultades: camara push,
+  grado cine, textura suave). Los clips por linea (fabrica PIL /
+  Pollinations) se superponen como TARJETAS centradas de 756px sobre la
+  base, de modo que el fractal queda visible alrededor y cada linea
+  narrada sigue teniendo su imagen acorde. FAIL-SOFT: si Remotion no esta
+  disponible o falla, se conserva el concat clasico de clips (v2) ->
+  nunca se queda sin video. Ademas, QC final con a37 (score 0-100 + gate
+  de voz comercial E70.1b + gate temporal de subs), fail-soft.
 
 VERSION MEJORADA (2026-12-27) respondiendo al pedido del usuario:
 un video con imagenes REALES (no abstractas como el fractal de Remotion) y
@@ -85,6 +97,12 @@ def _load(nombre, archivo):
 
 MOTOR = _load("a29_motor_render", "a29_motor_render.py")
 DIR_CREATIVO = _load("a32_director_creativo", "a32_director_creativo.py")
+# v3 (Paso 2): control de calidad a37 para el QC final. Fail-soft: si el
+# import falla (dependencias ausentes), el video se entrega sin QC.
+try:
+    CONTROL_CALIDAD = _load("a37_control_calidad", "a37_control_calidad.py")
+except Exception:
+    CONTROL_CALIDAD = None
 
 
 def safe(s):
@@ -598,6 +616,165 @@ def _detectar_categoria(keywords, tema=None):
     return "default"
 
 
+def _dibujar_iconos_categoria(img, categoria, W, H, rng, colores):
+    """Agrega una silueta/icono RECONOCIBLE de la categoria como marca de agua
+    grande y semitransparente (tercio superior), enriqueciendo la imagen para
+    que sea 'consciente del contenido' de forma visual, no solo gradiente
+    abstracto. Dibuja en una capa RGBA y compone sobre img.
+    Fail-soft: si algo falla, devuelve img original sin romper la imagen."""
+    try:
+        from PIL import Image, ImageDraw
+        import math
+        overlay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        d = ImageDraw.Draw(overlay)
+        sil = (255, 255, 255, 30)                    # silueta blanca ~12% opaca
+        if colores:
+            c0 = colores[0]
+            acc = (c0[0], c0[1], c0[2], 60)          # acento del color de la categoria
+        else:
+            acc = sil
+        cx = W // 2
+        cy = int(H * 0.30)                           # icono en el tercio superior
+        S = 320                                      # tamaño base del icono
+
+        def circle(x, y, r, fill=None, outline=None, width=0):
+            d.ellipse([x - r, y - r, x + r, y + r], fill=fill, outline=outline, width=width)
+
+        # ---------------- iconos por categoria ----------------
+        if categoria == "comida":
+            # plato + tenedor + cuchillo
+            circle(cx, cy, S // 2, outline=sil, width=10)
+            circle(cx, cy, int(S // 2 * 0.62), outline=sil, width=6)
+            fx = cx - S // 2 - 45
+            d.line([(fx, cy - 90), (fx, cy + 90)], fill=sil, width=8)
+            for t in (-22, 0, 22):
+                d.line([(fx + t, cy - 90), (fx + t, cy - 45)], fill=sil, width=6)
+            kx = cx + S // 2 + 45
+            d.line([(kx, cy - 90), (kx, cy + 90)], fill=sil, width=8)
+            d.polygon([(kx, cy - 95), (kx + 20, cy - 45), (kx, cy - 5)], fill=sil)
+
+        elif categoria == "deporte":
+            # pelota de futbol (circulo + pentagono central + radios)
+            circle(cx, cy, S // 2, outline=sil, width=10)
+            pr = S // 5
+            pts = []
+            for i in range(5):
+                ang = -math.pi / 2 + i * 2 * math.pi / 5
+                pts.append((cx + pr * math.cos(ang), cy + pr * math.sin(ang)))
+            d.polygon(pts, fill=sil)
+            for i in range(5):
+                ang = -math.pi / 2 + i * 2 * math.pi / 5
+                d.line([(cx + pr * math.cos(ang), cy + pr * math.sin(ang)),
+                        (cx + (S // 2) * math.cos(ang), cy + (S // 2) * math.sin(ang))],
+                       fill=sil, width=6)
+
+        elif categoria == "tecnologia":
+            # robot: cabeza + ojos + antena + boca
+            d.rounded_rectangle([cx - S // 2, cy - S // 3, cx + S // 2, cy + S // 3],
+                                radius=40, outline=sil, width=10)
+            circle(cx - S // 5, cy - S // 12, S // 12, fill=sil)
+            circle(cx + S // 5, cy - S // 12, S // 12, fill=sil)
+            d.line([(cx, cy - S // 3), (cx, cy - S // 3 - 55)], fill=sil, width=8)
+            circle(cx, cy - S // 3 - 65, 14, fill=acc)
+            d.rectangle([cx - S // 6, cy + S // 6, cx + S // 6, cy + S // 4], outline=sil, width=6)
+
+        elif categoria == "dinero":
+            # pila de monedas + signo $
+            for i in range(3):
+                y = cy - 50 + i * 50
+                d.ellipse([cx - S // 2, y - 32, cx + S // 2, y + 32], outline=sil, width=8)
+            d.line([(cx, cy - 80), (cx, cy + 80)], fill=acc, width=8)
+
+        elif categoria == "salud":
+            # corazon
+            r = S // 4
+            d.ellipse([cx - S // 2, cy - S // 2, cx - S // 2 + 2 * r, cy - S // 2 + 2 * r], fill=sil)
+            d.ellipse([cx + S // 2 - 2 * r, cy - S // 2, cx + S // 2, cy - S // 2 + 2 * r], fill=sil)
+            d.polygon([(cx - S // 2, cy - S // 2 + r), (cx + S // 2, cy - S // 2 + r),
+                       (cx, cy + S // 2)], fill=sil)
+
+        elif categoria == "ciencia":
+            # matraz erlenmeyer + burbujas
+            d.polygon([(cx - S // 3, cy + S // 2), (cx + S // 3, cy + S // 2),
+                       (cx + S // 8, cy - S // 8), (cx - S // 8, cy - S // 8)],
+                      outline=sil, width=8)
+            d.rectangle([cx - S // 8, cy - S // 2, cx + S // 8, cy - S // 8], outline=sil, width=8)
+            circle(cx - 30, cy + S // 6, 12, fill=acc)
+            circle(cx + 28, cy + S // 4, 16, fill=acc)
+
+        elif categoria == "musica":
+            # nota musical (redonda + palo + bandera)
+            circle(cx - 60, cy + 60, 45, fill=sil)
+            d.line([(cx - 15, cy + 60), (cx - 15, cy - 110)], fill=sil, width=10)
+            d.polygon([(cx - 15, cy - 110), (cx + 75, cy - 78), (cx - 15, cy - 46)], fill=sil)
+
+        elif categoria == "viaje":
+            # globo terraqueo (circulo + meridiano + ecuador)
+            circle(cx, cy, S // 2, outline=sil, width=10)
+            d.ellipse([cx - S // 4, cy - S // 2, cx + S // 4, cy + S // 2], outline=sil, width=6)
+            d.line([(cx - S // 2, cy), (cx + S // 2, cy)], fill=sil, width=6)
+
+        elif categoria == "naturaleza":
+            # montana + arbol
+            d.polygon([(cx - 140, cy + S // 2), (cx - 20, cy - 60), (cx + 100, cy + S // 2)],
+                      outline=sil, width=8)
+            d.rectangle([cx + 60, cy + S // 2 - 70, cx + 95, cy + S // 2], fill=sil)
+            d.polygon([(cx - 10, cy + S // 2 - 70), (cx + 78, cy - S // 2),
+                       (cx + 165, cy + S // 2 - 70)], fill=sil)
+
+        elif categoria == "ciudad":
+            # skyline con ventanas
+            heights = [180, 300, 240, 360, 200]
+            bw = S // len(heights)
+            x0 = cx - S // 2
+            for i, hgt in enumerate(heights):
+                x = x0 + i * bw
+                d.rectangle([x, cy + S // 2 - hgt, x + bw - 14, cy + S // 2], outline=sil, width=6)
+                for wy in range(cy + S // 2 - hgt + 24, cy + S // 2 - 24, 44):
+                    d.rectangle([x + 12, wy, x + bw - 26, wy + 20], fill=acc)
+
+        elif categoria == "noche":
+            # luna llena con crateres + estrellas
+            circle(cx, cy, S // 2, fill=sil)
+            circle(cx - 60, cy - 40, 30, fill=acc)
+            circle(cx + 50, cy + 30, 22, fill=acc)
+            circle(cx + 10, cy - 70, 16, fill=acc)
+            for _ in range(6):
+                ex = rng.randint(40, W - 40)
+                ey = rng.randint(40, int(H * 0.5))
+                d.polygon([(ex, ey - 14), (ex + 5, ey - 5), (ex + 14, ey), (ex + 5, ey + 5),
+                           (ex, ey + 14), (ex - 5, ey + 5), (ex - 14, ey), (ex - 5, ey - 5)],
+                          fill=acc)
+
+        elif categoria == "agua":
+            # gota de agua
+            d.polygon([(cx, cy - S // 2), (cx - S // 3, cy + S // 8), (cx + S // 3, cy + S // 8)],
+                      fill=sil)
+            circle(cx, cy + S // 8, S // 3, fill=sil)
+
+        elif categoria == "fuego":
+            # llama (gota + nucleo interior)
+            d.polygon([(cx, cy - S // 2), (cx - S // 3, cy + S // 4), (cx + S // 3, cy + S // 4)],
+                      fill=sil)
+            circle(cx, cy + S // 4, S // 3, fill=sil)
+            d.polygon([(cx, cy - S // 8), (cx - S // 6, cy + S // 4), (cx + S // 6, cy + S // 4)],
+                      fill=acc)
+
+        elif categoria == "historia":
+            # columna griega (2 fustes + capitel + base)
+            d.rectangle([cx - S // 3, cy - S // 2, cx - S // 3 + 34, cy + S // 2], fill=sil)
+            d.rectangle([cx + S // 3 - 34, cy - S // 2, cx + S // 3, cy + S // 2], fill=sil)
+            d.rectangle([cx - S // 3 - 24, cy - S // 2 - 24, cx + S // 3 + 24, cy - S // 2], fill=sil)
+            d.rectangle([cx - S // 3 - 24, cy + S // 2, cx + S // 3 + 24, cy + S // 2 + 24], fill=sil)
+
+        # default / resto: sin icono especifico (el patron geometrico ya cubre)
+
+        out = Image.alpha_composite(img.convert("RGBA"), overlay).convert("RGB")
+        return out
+    except Exception:
+        return img
+
+
 def _generar_imagen_local(out_path, segundos, categoria="default", texto_overlay=None, semilla=0):
     """Genera una imagen 1080x1920 local usando PIL (sin dependencias externas).
     Crea un fondo con gradiente de la categoria + patron visual + texto opcional.
@@ -706,6 +883,10 @@ def _generar_imagen_local(out_path, segundos, categoria="default", texto_overlay
                 else:
                     draw.line([(x, y), (x + size, y + rng.randint(-80, 80))], fill=color, width=3)
         
+        # Enriquecer con icono/silueta reconocible de la categoria (fail-soft)
+        img = _dibujar_iconos_categoria(img, categoria, W, H, rng, colores)
+        draw = ImageDraw.Draw(img)
+
         # Agregar texto overlay (el texto de la linea narrada -> refuerza concordancia)
         # Se hace wrap en multiples lines y se centra, con caja semitransparente.
         if texto_overlay:
@@ -835,6 +1016,77 @@ def _pollinations_disponible():
         return False
 
 
+# ---------------------------------------------------------------------------
+# v3 (Paso 2): integracion del motor Remotion original como base del video.
+# ---------------------------------------------------------------------------
+def _base_remotion(d, duracion_total, camara="push", grado="cine",
+                   textura="suave"):
+    """PASO 4a (v3): base de video con el motor Remotion ORIGINAL.
+
+    Usa a29.render_short (composicion `Short` 1080x1920, el mismo raymarch
+    WebGL que Main, no slides) y le aplica las facultades E50-E53
+    (a29.aplicar_facultades): camara push, grado cine, textura suave.
+    FAIL-SOFT: devuelve None si Remotion no esta disponible (ej. GitHub
+    Actions sin node_modules) o si el render falla -> el llamador usa el
+    concat clasico de clips PIL (v2).
+    """
+    import math
+    base = os.path.join(d, "base_remotion.mp4")
+    try:
+        segundos = int(math.ceil(max(5.0, float(duracion_total))))
+        ok = MOTOR.render_short(None, base, desde=0, segundos=segundos)
+        if not ok or not os.path.isfile(base) or os.path.getsize(base) < 50000:
+            return None
+        fac = os.path.join(d, "base_remotion_fac.mp4")
+        MOTOR.aplicar_facultades(base, fac, camara=camara, grado=grado,
+                                 textura=textura, con_voz=False)
+        if os.path.isfile(fac) and os.path.getsize(fac) > 50000:
+            return fac
+        return base
+    except Exception as e:
+        print(safe("  base Remotion no disponible (%s)" % safe(str(e))[:70]))
+        return None
+
+
+def _overlay_clips(base_mp4, clips_info, out_mp4, ancho_card=756):
+    """PASO 4b (v3): superpone los clips por linea como tarjetas centradas
+    sobre la base Remotion (el fractal queda visible alrededor de la
+    tarjeta). clips_info: lista de (ruta_clip, inicio_seg, fin_seg).
+
+    Cada clip se re-escala a `ancho_card` px de ancho y se desplaza en el
+    tiempo con setpts=PTS+inicio/TB, y se muestra solo dentro de su
+    ventana con overlay enable=between(t,inicio,fin).
+    FAIL-SOFT: devuelve None si falla -> el llamador usa la base sola.
+    """
+    try:
+        inputs = []
+        for c, _, _ in clips_info:
+            inputs += ["-i", c]
+        parts = []
+        prev = "0:v"
+        for idx, (c, s0, s1) in enumerate(clips_info, 1):
+            parts.append("[%d:v]scale=%d:-2,fps=30,setpts=PTS+%.3f/TB[c%d]"
+                         % (idx, ancho_card, s0, idx))
+            parts.append("[%s][c%d]overlay=x=(W-w)/2:y=(H-h)/2:"
+                         "enable='between(t,%.3f,%.3f)'[v%d]"
+                         % (prev, idx, s0, s1, idx))
+            prev = "v%d" % idx
+        fc = ";".join(parts)
+        cmd = [MOTOR.FFMPEG, "-y", "-i", base_mp4] + inputs + [
+            "-filter_complex", fc, "-map", "[%s]" % prev,
+            "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
+            "-pix_fmt", "yuv420p", "-r", "30", out_mp4]
+        rc, log = MOTOR._run(cmd, timeout=1800)
+        if rc != 0 or not os.path.isfile(out_mp4) or os.path.getsize(out_mp4) < 5000:
+            print(safe("  overlay ffmpeg rc=%s" % rc))
+            return None
+        return out_mp4
+    except Exception as e:
+        print(safe("  overlay fallo (%s) -> se usa la base sola"
+                   % safe(str(e))[:70]))
+        return None
+
+
 def crear_video(tema, duracion_seg=30, voz_key="es_f", angulo="lista5"):
     run_id = datetime.now().strftime("%Y%m%d_%H%M%S") + "_" + uuid.uuid4().hex[:6]
     d = os.path.join(OUT, "run_%s" % run_id)
@@ -882,8 +1134,11 @@ def crear_video(tema, duracion_seg=30, voz_key="es_f", angulo="lista5"):
     # PASO 3: imagen REAL por linea + clip de su duracion proporcional
     total_chars = sum(len(l) for l in lineas) or 1
     clips = []
+    clips_info = []   # v3: (ruta_clip, inicio_seg, fin_seg) para overlay
+    t_cursor = 0.0    # v3: cursor temporal acumulado de cada linea
     n_reales = 0
-    fuentes_usadas = {"local": 0, "pollinations": 0, "remotion": 0, "respaldo": 0}
+    fuentes_usadas = {"local": 0, "pollinations": 0, "remotion": 0,
+                      "respaldo": 0, "remotion_base": 0}
     # Circuit breaker de Pollinations: tras 2 fallos consecutivos se descarta
     # para el resto del video (evita perder tiempo en servicio caido).
     pollinations_fallos = 0
@@ -965,6 +1220,10 @@ def crear_video(tema, duracion_seg=30, voz_key="es_f", angulo="lista5"):
                 fuentes_usadas["respaldo"] += 1
         if os.path.isfile(clip_i) and os.path.getsize(clip_i) > 3000:
             clips.append(clip_i)
+            # v3: ventana temporal de la linea para el overlay sobre la base
+            clips_info.append((clip_i, t_cursor, min(t_cursor + dur_i,
+                                                     dur_voz + 5.0)))
+            t_cursor += dur_i
             if real:
                 n_reales += 1
             res["imagenes"].append({
@@ -993,24 +1252,47 @@ def crear_video(tema, duracion_seg=30, voz_key="es_f", angulo="lista5"):
         print(safe("ERROR: no se pudo generar ningun clip"))
         return res
 
-    # PASO 4: concatenar clips (concat demuxer + fallback re-encode)
-    base_mp4 = os.path.join(d, "base.mp4")
-    list_txt = os.path.join(d, "concat.txt")
-    with open(list_txt, "w", encoding="utf-8") as f:
-        for c in clips:
-            f.write("file '%s'\n" % c.replace("\\", "/"))
-    rc, log = MOTOR._run([MOTOR.FFMPEG, "-y", "-f", "concat", "-safe", "0",
-                          "-i", list_txt, "-c", "copy", base_mp4], timeout=300)
-    if rc != 0 or not os.path.isfile(base_mp4) or os.path.getsize(base_mp4) < 5000:
+    # PASO 4 (v3, Paso 2): BASE del video con el motor Remotion ORIGINAL
+    # (a29.render_short: composicion Short 1080x1920, mismo raymarch WebGL
+    # que Main) + facultades E50-E53 (camara push, grado cine, textura
+    # suave). Los clips por linea se superponen como tarjetas centradas
+    # (756px) para que el fractal quede visible alrededor.
+    # FAIL-SOFT: si Remotion no esta disponible o falla, se conserva el
+    # concat clasico de clips (v2) -> nunca se queda sin video.
+    base_final = None
+    res["fuente_base"] = "concat"
+    base_rem = _base_remotion(d, dur_voz)
+    if base_rem:
+        res["fuente_base"] = "remotion"
+        fuentes_usadas["remotion_base"] = 1
+        ov = _overlay_clips(base_rem, clips_info,
+                            os.path.join(d, "base_overlay.mp4"))
+        base_final = ov if ov else base_rem
+        if not ov:
+            res["fuente_base"] = "remotion_sin_overlay"
+        print(safe("[4/6] Base Remotion: %s (overlay=%s)" % (
+            res["fuente_base"], "OK" if ov else "SIN_OVERLAY")))
+    if base_final is None:
+        # Fallback v2: concatenar clips (concat demuxer + fallback re-encode)
+        base_mp4 = os.path.join(d, "base.mp4")
+        list_txt = os.path.join(d, "concat.txt")
+        with open(list_txt, "w", encoding="utf-8") as f:
+            for c in clips:
+                f.write("file '%s'\n" % c.replace("\\", "/"))
         rc, log = MOTOR._run([MOTOR.FFMPEG, "-y", "-f", "concat", "-safe", "0",
-                              "-i", list_txt, "-vf", "scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2",
-                              "-c:v", "libx264", "-pix_fmt", "yuv420p", "-r", "30",
-                              base_mp4], timeout=300)
-    ok_concat = os.path.isfile(base_mp4) and os.path.getsize(base_mp4) > 5000
-    res["pasos"]["concat"] = "OK" if ok_concat else "FALLO"
-    print(safe("[4/6] Concat clips: %s" % res["pasos"]["concat"]))
-    if not ok_concat:
-        return res
+                              "-i", list_txt, "-c", "copy", base_mp4], timeout=300)
+        if rc != 0 or not os.path.isfile(base_mp4) or os.path.getsize(base_mp4) < 5000:
+            rc, log = MOTOR._run([MOTOR.FFMPEG, "-y", "-f", "concat", "-safe", "0",
+                                  "-i", list_txt, "-vf", "scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2",
+                                  "-c:v", "libx264", "-pix_fmt", "yuv420p", "-r", "30",
+                                  base_mp4], timeout=300)
+        ok_concat = os.path.isfile(base_mp4) and os.path.getsize(base_mp4) > 5000
+        res["pasos"]["concat"] = "OK" if ok_concat else "FALLO"
+        print(safe("[4/6] Concat clips (fallback v2): %s" % res["pasos"]["concat"]))
+        if not ok_concat:
+            return res
+        base_final = base_mp4
+    res["pasos"]["base"] = res["fuente_base"]
 
     # PASO 5: mux voz (+ cama de musica si existe)
     final_mp4 = os.path.join(d, "video_final.mp4")
@@ -1021,12 +1303,12 @@ def crear_video(tema, duracion_seg=30, voz_key="es_f", angulo="lista5"):
             musica = cand
             break
     try:
-        MOTOR.mux_voz(base_mp4, voz_mp3, final_mp4, musica_baja=True,
+        MOTOR.mux_voz(base_final, voz_mp3, final_mp4, musica_baja=True,
                       musica_tipo="original", musica_archivo=musica)
     except Exception as e:
         print(safe("  mux_voz fallo (%s), copiando base" % safe(str(e))[:60]))
         import shutil
-        shutil.copy(base_mp4, final_mp4)
+        shutil.copy(base_final, final_mp4)
     res["pasos"]["mux_voz"] = "OK" if os.path.isfile(final_mp4) else "FALLO"
     print(safe("[5/6] Mux voz: %s" % res["pasos"]["mux_voz"]))
 
@@ -1045,6 +1327,31 @@ def crear_video(tema, duracion_seg=30, voz_key="es_f", angulo="lista5"):
         res["pasos"]["subtitulos"] = "FAILED_FALLBACK"
     print(safe("[6/6] Subtitulos: %s" % res["pasos"]["subtitulos"]))
 
+    # PASO 7 (v3): control de calidad a37 sobre el video final
+    # (score 0-100 + gate de voz comercial E70.1b + gate temporal de subs).
+    # Fail-soft: un fallo de QC no invalida el video entregado.
+    if CONTROL_CALIDAD is not None:
+        try:
+            informe, qc_path = CONTROL_CALIDAD.evaluar(
+                final_mp4,
+                srt_path=srt if os.path.isfile(srt) else None,
+                voz_fuente=res.get("voz_fuente"))
+            res["qc"] = {
+                "puntuacion": informe.get("puntuacion"),
+                "nivel": informe.get("nivel"),
+                "listo_para_publicar": informe.get("listo_para_publicar"),
+                "informe": qc_path,
+            }
+            print(safe("[QC] a37: %s/100 - %s | listo_para_publicar=%s" % (
+                informe.get("puntuacion"), informe.get("nivel"),
+                informe.get("listo_para_publicar"))))
+        except Exception as e:
+            res["qc"] = {"error": safe(str(e))[:120]}
+            print(safe("[QC] a37 fallo (fail-soft): %s" % safe(str(e))[:80]))
+    else:
+        res["qc"] = {"estado": "NO_DISPONIBLE"}
+        print(safe("[QC] a37 no disponible (import fallo), se omite"))
+
     # Resumen + evidencia
     res["video_final"] = final_mp4
     res["tamano_bytes"] = os.path.getsize(final_mp4) if os.path.isfile(final_mp4) else 0
@@ -1055,11 +1362,15 @@ def crear_video(tema, duracion_seg=30, voz_key="es_f", angulo="lista5"):
     res["resumen"] = resumen_path
 
     print(safe("\nVIDEO COMPLETO: %s" % final_mp4))
-    print(safe("Tamano: %d bytes | Duracion: %.2fs | Imagenes reales: %s" % (
-        res["tamano_bytes"], res["duracion_final"], res["pasos"]["imagenes_reales"])))
-    print(safe("Fuentes: pollinations=%d, local=%d, remotion=%d, respaldo=%d" % (
+    print(safe("Tamano: %d bytes | Duracion: %.2fs | Imagenes reales: %s | Base: %s" % (
+        res["tamano_bytes"], res["duracion_final"],
+        res["pasos"]["imagenes_reales"], res.get("fuente_base", "?"))))
+    print(safe("Fuentes: pollinations=%d, local=%d, remotion=%d, respaldo=%d, remotion_base=%d" % (
         fuentes_usadas["pollinations"],
-        fuentes_usadas["local"], fuentes_usadas["remotion"], fuentes_usadas["respaldo"])))
+        fuentes_usadas["local"], fuentes_usadas["remotion"],
+        fuentes_usadas["respaldo"], fuentes_usadas["remotion_base"])))
+    if res.get("qc"):
+        print(safe("QC a37: %s" % json.dumps(res["qc"], ensure_ascii=False)[:160]))
     return res
 
 
